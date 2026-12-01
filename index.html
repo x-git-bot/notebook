@@ -21,7 +21,7 @@
   --tx:#e9e7e2;--mu:#8f939b;--faint:#4a4e56;--ov:rgba(0,0,0,.62);
   --red:#e5766f;--green:#6cc496;--gold:#d6ad62;--violet:#d6ad62;
   --lamp:#d6ad62;--on-lamp:#1c1507;
-  --head:'Schibsted Grotesk','Noto Sans Bengali',system-ui,sans-serif;--sub:var(--head);
+  --head:var(--sans);--sub:var(--sans);
   --sans:'Instrument Sans','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light;
@@ -32,7 +32,7 @@
   --lamp:#14181d;--on-lamp:#ffffff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15px;line-height:1.5;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 0 0;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15px;line-height:1.5;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 0 0;-webkit-font-smoothing:antialiased;font-synthesis:none;text-rendering:optimizeLegibility}
 button{font:inherit;color:inherit;cursor:pointer}
 p{font-family:var(--sans)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
@@ -88,8 +88,8 @@ h1.t{font-family:var(--head);font-weight:700;font-size:28px;letter-spacing:-.025
 .subj{display:flex;align-items:center;gap:6px;cursor:pointer;padding:12px 8px}
 .subj:active{background:var(--s2)}
 .tile{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;font-family:var(--head);font-weight:700;font-size:17px;margin-right:4px;color:color-mix(in srgb,var(--h) 75%,var(--tx));background:color-mix(in srgb,var(--h) 16%,var(--s1));border:1px solid color-mix(in srgb,var(--h) 28%,var(--line))}
-.nm{flex:1;min-width:0;font-family:var(--sub);font-weight:600;font-size:16px;letter-spacing:-.01em;line-height:1.3;overflow-wrap:break-word}
-.nm small{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px;font-family:var(--sans);font-weight:500;font-size:12.5px;color:var(--mu);letter-spacing:0}
+.nm{flex:1;min-width:0;font-family:var(--sub);font-weight:600;font-size:16px;letter-spacing:0;line-height:1.3;overflow-wrap:break-word}
+.nm small{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px;font-family:var(--sans);font-weight:500;font-size:13px;color:var(--mu);letter-spacing:0}
 .meter{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:9px}
 .meter i{display:block;height:100%;width:100%;background:var(--gold);transform:scaleX(var(--f,0));transform-origin:0 50%}
 .meter i.ok{background:var(--green)}
@@ -98,11 +98,11 @@ h1.t{font-family:var(--head);font-weight:700;font-size:28px;letter-spacing:-.025
 .subs{min-height:10px}
 .sub{display:flex;align-items:center;gap:6px;padding:9px 0 9px 2px;border-top:1px solid var(--line);cursor:pointer}
 .card>.sub:first-child{border-top:0}
-.sub .nm{font-family:var(--sans);font-weight:600;font-size:14.5px;letter-spacing:0}
+.sub .nm{font-family:var(--sans);font-weight:600;font-size:15px;letter-spacing:0}
 .dot{display:block;width:11px;height:11px;border-radius:50%;border:1.8px solid var(--red);flex:none}
 .dot.st-completed,.dot.on{background:var(--green);border-color:var(--green)}
 .dot.st-revision{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 35%,transparent)}
-.chip{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;color:var(--tx);font-size:11.5px;font-weight:650;line-height:1.5}
+.chip{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;color:var(--tx);font-size:12px;font-weight:600;line-height:1.5}
 .chip.late,.chip.no{border-color:color-mix(in srgb,var(--red) 45%,transparent);color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
 .chip.ok{border-color:color-mix(in srgb,var(--green) 45%,transparent);color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
 .okc{color:var(--green)}.noc{color:var(--red)}
@@ -221,6 +221,21 @@ iframe.full.withnav{height:calc(100vh - 116px - env(safe-area-inset-top) - env(s
 .stc.ok b{color:var(--mu);text-decoration:line-through;text-decoration-color:var(--faint)}
 .stl .add{margin-top:14px}
 .btn.js{width:100%;margin-top:9px}
+
+/* tidy rows: titles, dots and buttons sit on one line; edit controls only show in Edit mode */
+body:not(.editing) :is(.grip,[data-a="rowEdit"]){display:none}
+.topic-h{align-items:flex-start}
+.topic-h .nm{padding-top:6px}
+.topic-h>.ic{margin-top:0}
+.sub{align-items:flex-start}
+.sub .nm{padding-top:7px}
+.sub>.dot{margin:15px 11.5px 0}
+.sub>.ic{margin-top:0}
+.stl-h{cursor:pointer;margin:0 0 18px 0;gap:4px}
+.stl.shut .stl-h{margin-bottom:0}
+.stl-t{flex:1;min-width:0}
+.stl-sum{font-size:13px;font-weight:500;color:var(--mu);margin-top:2px}
+.stl-h .chev{width:30px;height:30px;color:var(--mu)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -498,13 +513,11 @@ function viewHome() {
       <div class="tile" style="--h:${c1}">${esc(Array.from(s.name.trim())[0] || '?').toUpperCase()}</div>
       <div class="nm">${esc(s.name)}<small><span>${tc} topic${tc === 1 ? '' : 's'}</span><span>${tot} sub topic${tot === 1 ? '' : 's'}</span>${dn ? `<span class="okc">${dn} complete</span>` : ''}</small>
         ${tot ? `<div class="meter"><i class="${f >= 1 ? 'ok' : ''}" style="--f:${f.toFixed(3)}"></i></div>` : ''}</div>
-      <button class="ic" data-a="renSubject" data-id="${s.id}">${ic('edit')}</button>
-      <button class="ic" data-a="delSubject" data-id="${s.id}">${ic('x')}</button></div>`;
+      <button class="ic" data-a="rowEdit" data-kind="Subject" data-id="${s.id}">${ic('edit')}</button></div>`;
   }).join('');
   const pr = prompts.map(p => `<div class="card pr">
     <div class="topic-h"><div class="nm">${esc(p.title)}</div>
-      <button class="ic" data-a="editPrompt" data-id="${p.id}">${ic('edit')}</button>
-      <button class="ic" data-a="delPrompt" data-id="${p.id}">${ic('x')}</button></div>
+      <button class="ic" data-a="rowEdit" data-kind="Prompt" data-id="${p.id}">${ic('edit')}</button></div>
     <div class="pr-t">${esc(p.text.slice(0, 150))}</div>
     <div class="row" style="justify-content:flex-start;margin-top:12px">
       <button class="btn ghost mini" data-a="copyPrompt" data-id="${p.id}">Copy</button>
@@ -515,7 +528,7 @@ function viewHome() {
       <button class="ic" data-a="theme" title="Light / dark">${ic(resolvedTheme() === 'light' ? 'moon' : 'sun')}</button>
       <button class="ic" data-a="logout" title="Lock">${ic('power')}</button></div></div>
     <div class="label" style="margin:-6px 2px 4px">${greet()} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div>
-    <div class="sec">Subjects<em>${tree.subjects.length}</em></div>
+    <div class="sec">Subjects<em>${tree.subjects.length}</em><span style="margin-left:auto">${editLbl()}</span></div>
     ${list ? `<div data-box="subject">${list}</div>` : `<div class="empty">No subjects yet.<br>Add one to start organising your notes.</div>`}
     <button class="add" data-a="addSubject">+ Add subject</button>
     <div class="sec">Prompts<em>${prompts.length}</em></div>
@@ -536,18 +549,16 @@ function viewSubject(sid) {
   const s = findSubject(sid); if (!s) return go('/');
   const topics = s.topics.map(t => `<div class="card drag-item" data-type="topic" data-id="${t.id}">
     <div class="topic-h"><button class="ic grip" data-a="noop">${ic('grip')}</button><button class="ic chev ${colSet.has(t.id) ? 'c' : ''}" data-a="toggleTopic" data-id="${t.id}">${ic('chev')}</button><div class="nm" data-a="toggleTopic" data-id="${t.id}">${esc(t.name)}<small><span>${t.subs.length} sub topic${t.subs.length === 1 ? '' : 's'}</span><span class="chip ${topicDone(t) ? 'ok' : 'no'}" style="cursor:default">${topicDone(t) ? 'Complete' : 'Incomplete'} · ${doneN(t)}/${t.subs.length}</span></small></div>
-      <button class="ic" data-a="renTopic" data-id="${t.id}">${ic('edit')}</button>
-      <button class="ic" data-a="delTopic" data-id="${t.id}">${ic('x')}</button></div>
+      <button class="ic" data-a="rowEdit" data-kind="Topic" data-id="${t.id}">${ic('edit')}</button></div>
     <div class="subs" data-box="sub" ${colSet.has(t.id) ? 'style="display:none"' : ''}>${t.subs.map(x => `<div class="sub drag-item" data-type="sub" data-id="${x.id}" data-a="openSub">
       <button class="ic grip" data-a="noop">${ic('grip')}</button>
       <span class="dot st-${x.status}"></span><div class="nm">${esc(x.name)}<small><span class="chip ${x.status === 'completed' ? 'ok' : 'no'}" data-a="setStatus" data-id="${x.id}">${stLabel(x)}</span>${x.stats && (x.stats.c + x.stats.w) ? `<span>Right ${x.stats.c} · Wrong ${x.stats.w}</span>` : ''}</small></div>
-      <button class="ic" data-a="renSub" data-id="${x.id}">${ic('edit')}</button>
-      <button class="ic" data-a="delSub" data-id="${x.id}">${ic('x')}</button></div>`).join('')}</div>
+      <button class="ic" data-a="rowEdit" data-kind="Sub" data-id="${x.id}">${ic('edit')}</button></div>`).join('')}</div>
     <button class="add" data-a="addSub" data-id="${t.id}" ${colSet.has(t.id) ? 'style="display:none"' : ''}>+ Add sub topic</button></div>`).join('');
   app.innerHTML = `<div class="wrap">
     <button class="back" data-a="home">← Subjects</button>
     <h1 class="t">${esc(s.name)}</h1>
-    <button class="btn ghost mini" style="margin-top:8px" data-a="dlSubject" data-id="${s.id}">Download subject</button>
+    <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn ghost mini" data-a="dlSubject" data-id="${s.id}">Download subject</button>${editLbl()}</div>
     <div class="label" style="margin:20px 2px 12px;display:flex;justify-content:space-between"><span>Topics</span><span><span data-a="colAll" data-id="${s.id}" style="cursor:pointer">Collapse all</span> · <span data-a="expAll" data-id="${s.id}" style="cursor:pointer">Expand all</span></span></div>
     ${s.topics.length ? `<div data-box="topic">${topics}</div>` : `<div class="empty">No topics yet.<br>Add a topic to group your sub topics.</div>`}
     <button class="add" data-a="addTopic" data-id="${s.id}">+ Add topic</button></div>`;
@@ -859,6 +870,11 @@ function viewRoutine() {
     <button class="btn" data-a="editSub" data-id="routine">Add HTML</button></div>`;
 }
 
+/* ---------- edit mode: one Edit button per page, one pencil per row ---------- */
+let editing = false;
+const editLbl = () => `<button class="btn ghost mini ${editing ? 'on' : ''}" data-a="toggleEdit">${editing ? 'Done' : 'Edit'}</button>`;
+const ROWK = { Subject: ['renSubject', 'delSubject', 'Rename'], Topic: ['renTopic', 'delTopic', 'Rename'], Sub: ['renSub', 'delSub', 'Rename'], Prompt: ['editPrompt', 'delPrompt', 'Edit'], Tl: ['stEditTl', 'stDelTl', 'Edit'] };
+
 /* ---------- strategy tab: step-by-step timelines (history by date, plans, anything) ---------- */
 let stg = null;   // { tl: [ { id, name, date, steps: [ { id, t, d, s } ] } ] }  s: 0 red, 1 gold (revising), 2 green (done)
 const STC = ['', 'rv', 'ok'];
@@ -875,15 +891,23 @@ async function viewStrategy() {
   }
   paintStg();
 }
+let stOpen = new Set();
+try { stOpen = new Set(JSON.parse(localStorage.getItem('nn_stopen') || '[]')); } catch {}
+const saveOpen = () => localStorage.setItem('nn_stopen', JSON.stringify([...stOpen]));
 function paintStg() {
-  const cards = stg.tl.map(t => `<div class="stl">
-    <div class="stl-h"><h2>${esc(t.name)}</h2>${t.date ? `<span class="stl-d">${esc(t.date)}</span>` : ''}
-      <button class="ic" data-a="stEditTl" data-id="${t.id}">${ic('edit')}</button><button class="ic" data-a="stDelTl" data-id="${t.id}">${ic('x')}</button></div>
-    ${t.steps.map((x, i) => `<div class="stp"><button class="stn ${STC[x.s || 0]}" data-a="stCycle" data-id="${t.id}" data-sid="${x.id}">${i + 1}</button>
-      <div class="stc ${x.s === 2 ? 'ok' : ''}" data-a="stEditStep" data-id="${t.id}" data-sid="${x.id}"><b>${esc(x.t)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ''}</div></div>`).join('') || '<div class="empty" style="padding:14px 0">No steps yet.</div>'}
-    <button class="add" data-a="stAddStep" data-id="${t.id}">+ Add step</button></div>`).join('');
+  const cards = stg.tl.map(t => {
+    const open = stOpen.has(t.id), n = t.steps.length, dn = t.steps.filter(x => x.s === 2).length;
+    const body = open ? (t.steps.map((x, i) => `<div class="stp"><button class="stn ${STC[x.s || 0]}" data-a="stCycle" data-id="${t.id}" data-sid="${x.id}">${i + 1}</button>
+      <div class="stc ${x.s === 2 ? 'ok' : ''}" data-a="stEditStep" data-id="${t.id}" data-sid="${x.id}"><b>${esc(x.t)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ''}</div></div>`).join('') || '<div class="empty" style="padding:14px 0">No steps yet.</div>')
+      + `<button class="add" data-a="stAddStep" data-id="${t.id}">+ Add step</button>` : '';
+    return `<div class="stl ${open ? '' : 'shut'}">
+      <div class="stl-h" data-a="stToggle" data-id="${t.id}"><span class="ic chev ${open ? '' : 'c'}">${ic('chev')}</span>
+        <div class="stl-t"><h2>${esc(t.name)}</h2><div class="stl-sum">${n} step${n === 1 ? '' : 's'}${dn ? ` · ${dn} done` : ''}</div></div>
+        ${t.date ? `<span class="stl-d">${esc(t.date)}</span>` : ''}
+        <button class="ic" data-a="rowEdit" data-kind="Tl" data-id="${t.id}">${ic('edit')}</button></div>${body}</div>`;
+  }).join('');
   app.innerHTML = `<div class="wrap">
-    <h1 class="t">Strategy</h1>
+    <div class="top" style="margin-bottom:8px"><h1 class="t" style="margin:6px 0">Strategy</h1>${editLbl()}</div>
     ${cards || '<div class="empty">No timelines yet.<br>Add one, or paste your data with JavaScript.</div>'}
     <button class="add" data-a="stAddTl">+ Add timeline</button>
     <button class="add" data-a="stJs">${ic('edit')}<span style="display:inline-block;margin-left:8px">Add with JavaScript</span></button></div>`;
@@ -948,7 +972,7 @@ const actions = {
   expAll: id => { findSubject(id).topics.forEach(t => colSet.delete(t.id)); saveCol(); route(); },
   async stAddTl() {
     const v = await stForm('New timeline', [{ ph: 'Title (e.g. French Revolution)' }, { ph: 'Date (e.g. 2 Dec, 2026 or 1789-1799)' }]); if (!v) return;
-    stg.tl.push({ id: uid(), name: v[0], date: v[1], steps: [] }); paintStg(); await saveStg();
+    const nt = { id: uid(), name: v[0], date: v[1], steps: [] }; stg.tl.push(nt); stOpen.add(nt.id); saveOpen(); paintStg(); await saveStg();
   },
   async stEditTl(id) {
     const { t } = stFind(id); if (!t) return;
@@ -979,6 +1003,25 @@ const actions = {
     const add = await stJsModal(); if (!add) return;
     stg.tl.push(...add); paintStg(); toast(`Added ${add.length} timeline${add.length === 1 ? '' : 's'}`); await saveStg();
   },
+  toggleEdit() {
+    editing = !editing; document.body.classList.toggle('editing', editing);
+    document.querySelectorAll('[data-a="toggleEdit"]').forEach(b => { b.textContent = editing ? 'Done' : 'Edit'; b.classList.toggle('on', editing); });
+  },
+  rowEdit(id, d) {
+    const k = ROWK[d.kind]; if (!k) return;
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="box" style="max-width:300px"><div class="seg" style="flex-direction:column;margin:0">
+      <button class="btn ghost" id="r1" style="width:100%;padding:14px">${k[2]}</button>
+      <button class="btn danger" id="r2" style="width:100%;padding:14px">Delete</button>
+      <button class="btn ghost" id="r0" style="width:100%;padding:14px">Cancel</button></div></div>`;
+    document.body.appendChild(m);
+    const close = () => m.remove();
+    m.querySelector('#r0').onclick = close;
+    m.querySelector('#r1').onclick = () => { close(); actions[k[0]](id, d); };
+    m.querySelector('#r2').onclick = () => { close(); actions[k[1]](id, d); };
+    m.onclick = e => { if (e.target === m) close(); };
+  },
+  stToggle(id) { stOpen.has(id) ? stOpen.delete(id) : stOpen.add(id); saveOpen(); paintStg(); },
   theme: () => { localStorage.setItem('nn_theme', resolvedTheme() === 'light' ? 'dark' : 'light'); applyTheme(); route(); },
   noop: () => {},
   restore() {
