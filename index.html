@@ -161,17 +161,6 @@ iframe.full.withnav{height:calc(100vh - 116px - env(safe-area-inset-top) - env(s
 .trow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}
 .trow b{font-weight:650;margin:0 8px}
 
-#dial{max-width:240px;margin:2px auto 0}
-.tnum{font-family:var(--head);font-weight:500;font-size:58px;text-align:center;letter-spacing:-.04em;margin-top:10px;line-height:1}
-.tlab{text-align:center;font-size:13.5px;font-weight:600;color:var(--mu);margin:9px 0 4px}
-.d-face{fill:var(--s1);stroke:var(--line2)}
-.d-tick{stroke:var(--faint)}
-.d-tick.mj{stroke:var(--mu)}
-.d-plan{fill:var(--gold);opacity:.14}
-.d-num{fill:var(--mu);font-family:var(--sans);font-size:9px;font-weight:650}
-.d-fix{stroke:var(--tx);opacity:.6}
-.d-hub{fill:var(--tx)}
-.d-knob{cursor:grab}
 
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 16px}
 .cal i,.cal em{font-style:normal;text-align:center;font-size:11.5px;font-weight:650;color:var(--mu);padding-bottom:2px}
@@ -197,8 +186,8 @@ iframe.full.withnav{height:calc(100vh - 116px - env(safe-area-inset-top) - env(s
 @keyframes spin{to{transform:rotate(360deg)}}
 
 #nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:0 6px calc(4px + env(safe-area-inset-bottom))}
-#nav.on{display:grid;grid-template-columns:repeat(4,1fr)}
-#nav::before{content:"";position:absolute;top:-1px;left:6px;height:2px;width:calc((100% - 12px) / 4);background:var(--gold);transform:translateX(calc(var(--idx,0) * 100%));transition:transform .3s var(--ease)}
+#nav.on{display:grid;grid-template-columns:repeat(3,1fr)}
+#nav::before{content:"";position:absolute;top:-1px;left:6px;height:2px;width:calc((100% - 12px) / 3);background:var(--gold);transform:translateX(calc(var(--idx,0) * 100%));transition:transform .3s var(--ease)}
 #nav button{background:none;border:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 6px;font-family:var(--sans);font-size:11.5px;font-weight:600}
 #nav button.on{color:var(--tx)}
 #nav button .si{width:21px;height:21px}
@@ -212,6 +201,26 @@ iframe.full.withnav{height:calc(100vh - 116px - env(safe-area-inset-top) - env(s
 .enter .meter i{animation:growX .7s .1s var(--ease) both}
 .enter .bt i{animation:growX .6s var(--ease) both;transform-origin:0 50%}
 @keyframes growX{from{transform:scaleX(0)}}
+
+/* strategy tab */
+.stl{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px 16px 14px;margin-bottom:14px}
+.stl-h{display:flex;align-items:center;gap:6px;margin:0 0 18px 2px}
+.stl-h h2{margin:0;flex:1;min-width:0;font-family:var(--head);font-weight:700;font-size:22px;letter-spacing:-.02em;line-height:1.2;overflow-wrap:break-word}
+.stl-d{font-size:14px;font-weight:500;color:var(--mu);white-space:nowrap;margin-right:2px}
+.stl-h .ic{width:30px;height:30px}
+.stp{display:grid;grid-template-columns:44px 1fr;column-gap:14px;position:relative;padding-bottom:12px}
+.stp:last-of-type{padding-bottom:0}
+.stp:not(:last-of-type)::after{content:"";position:absolute;left:21px;top:48px;bottom:2px;border-left:2.5px dotted var(--line2)}
+.stn{width:44px;height:44px;border-radius:50%;border:3px solid var(--red);background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:0;font-family:var(--head);font-weight:800;font-size:16px;z-index:1;transition:border-color .2s,background .2s}
+.stn.rv{border-color:var(--gold)}
+.stn.ok{border-color:var(--green)}
+.stc{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:13px 16px;cursor:pointer;min-width:0}
+.stc:active{background:var(--line)}
+.stc b{display:block;font-family:var(--head);font-weight:600;font-size:17px;letter-spacing:-.01em;line-height:1.3;overflow-wrap:break-word}
+.stc span{display:block;margin-top:3px;font-size:14px;font-weight:500;color:var(--mu);overflow-wrap:break-word}
+.stc.ok b{color:var(--mu);text-decoration:line-through;text-decoration-color:var(--faint)}
+.stl .add{margin-top:14px}
+.btn.js{width:100%;margin-top:9px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -442,14 +451,7 @@ function markSvg() {
 }
 const TILES = ['#7c9cff','#d6ad62','#6cc496','#e5766f','#a68cff','#5fc3d6'];
 const tileOf = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.codePointAt(0)) >>> 0; return TILES[h % TILES.length]; };
-const hmHtml = m => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h}<small>h</small>${r ? r + '<small>m</small>' : ''}` : `${r}<small>m</small>`; };
-function streak() { let n = 0, d = today(); if (!dayMin(d)) d = addDays(d, -1); while (n < 1000 && dayMin(d) > 0) { n++; d = addDays(d, -1); } return n; }
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night'; };
-function countUp(el, to, f, ms = 700) {
-  if (!el || !app.classList.contains('enter') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const t0 = performance.now(); el.innerHTML = f(0);
-  (function step(t) { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 4); el.innerHTML = f(Math.round(to * e)); if (k < 1 && el.isConnected) requestAnimationFrame(step); })(t0);
-}
 function viewLogin(err = '') {
   app.dataset.ok = '1'; document.getElementById('nav').className = '';
   app.innerHTML = `<div class="login">
@@ -486,7 +488,7 @@ function viewLogin(err = '') {
 }
 
 function viewHome() {
-  const td = today(), done = dayMin(td), g = goal(), pct = Math.min(100, Math.round(done / (g * 60) * 100)), running = tm.ph !== 'idle', full = done >= g * 60, sk = streak();
+  const td = today();
   let n = 0;
   const list = tree.subjects.map(s => {
     const ids = subIdsOfSubject(s), tc = s.topics.length, tot = ids.length, dn = s.topics.reduce((c, t) => c + doneN(t), 0);
@@ -507,22 +509,12 @@ function viewHome() {
     <div class="row" style="justify-content:flex-start;margin-top:12px">
       <button class="btn ghost mini" data-a="copyPrompt" data-id="${p.id}">Copy</button>
       <button class="btn ghost mini" data-a="copyPromptTpl" data-id="${p.id}">Copy + template</button></div></div>`).join('');
-  const when = running ? `<span class="runpill"><b></b>Timer ${tm.ph === 'run' ? 'running' : 'paused'} · ${mmss(leftSec())}</span>` : `${greet()} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}`;
-  const wk = Array.from({ length: 7 }, (_, i) => { const d = addDays(td, i - 6), v = dayMin(d), f = Math.min(1, v / (g * 60));
-    return `<div class="wk ${d === td ? 'td' : ''} ${v >= g * 60 ? 'hit' : ''}" style="--k:${i}"><i style="--f:${f.toFixed(3)}"></i>${new Date(d + 'T00:00').toLocaleDateString('en-GB', { weekday: 'narrow' })}</div>`; }).join('');
   app.innerHTML = `<div class="wrap">
     <div class="top"><div class="logo">${markSvg()}<span>Notes</span></div>
       <div style="display:flex;align-items:center"><span class="sync" id="off" data-a="prefetch"></span>
       <button class="ic" data-a="theme" title="Light / dark">${ic(resolvedTheme() === 'light' ? 'moon' : 'sun')}</button>
       <button class="ic" data-a="logout" title="Lock">${ic('power')}</button></div></div>
-    <div class="card hero" style="--n:0" data-a="nav" data-id="t">
-      <div><div class="label">${when}</div>
-        <div class="hero-n ${full ? 'okc' : ''}" id="hn">${hmHtml(done)}</div>
-        <div class="hero-s">of ${g}h goal today</div>
-        ${sk ? `<div class="streak">${ic('flame')}${sk} day streak</div>` : ''}</div>
-      <div class="ring ${full ? 'full' : ''}" id="rg" style="--p:${pct}"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring-fg" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"/></svg>
-        <div class="ring-c"><b id="pc">${pct}%</b><span>of goal</span></div></div>
-      <div class="week">${wk}</div></div>
+    <div class="label" style="margin:-6px 2px 4px">${greet()} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div>
     <div class="sec">Subjects<em>${tree.subjects.length}</em></div>
     ${list ? `<div data-box="subject">${list}</div>` : `<div class="empty">No subjects yet.<br>Add one to start organising your notes.</div>`}
     <button class="add" data-a="addSubject">+ Add subject</button>
@@ -533,8 +525,7 @@ function viewHome() {
     <button class="add" style="margin-top:0" data-a="backup">Download full backup</button>
     <button class="add" data-a="restore">Restore from backup file</button></div>`;
   setOff();
-  countUp(document.getElementById('hn'), done, hmHtml); countUp(document.getElementById('pc'), pct, v => v + '%');
-  if (full && localStorage.getItem('nn_cel') !== td) { localStorage.setItem('nn_cel', td); setTimeout(() => toast('Daily goal reached'), 900); }
+
 }
 
 const stLabel = x => x.status === 'completed' ? 'Complete' : 'Incomplete';
@@ -837,240 +828,14 @@ localStorage.removeItem('nn_rem');
   } catch (e) {}
 })();
 
-/* ---------- study timer (Pomodoro), study log, graph, monthly PDF ---------- */
-let studyLog = {}, dd = false;
-let tset = { focus: 25, brk: 5, subj: '', auto: true, n: 0, nd: '' };
-let tm = { ph: 'idle' };
-try { tset = Object.assign(tset, JSON.parse(localStorage.getItem('nn_tset') || '{}')); tm = JSON.parse(localStorage.getItem('nn_timer') || 'null') || tm; } catch {}
-const saveSet = () => localStorage.setItem('nn_tset', JSON.stringify(tset));
-const saveTm = () => localStorage.setItem('nn_timer', JSON.stringify(tm));
-const saveLog = () => api('saveLog', { log: studyLog }).catch(e => toast('Save failed: ' + e.message));
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const mmss = s => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
-const hm = m => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h}h${r ? ' ' + r + 'm' : ''}` : `${r}m`; };
-const goal = () => Number(localStorage.getItem('nn_goal')) || 6;
-const dayMin = d => (studyLog[d] || []).reduce((t, r) => t + (r.a || 0) + (r.m || 0), 0);
-const sumKey = (rows, k) => rows.reduce((t, r) => t + (r[k] || 0), 0);
-const leftSec = () => tm.ph === 'run' ? Math.max(0, Math.ceil((tm.endAt - Date.now()) / 1000)) : tm.ph === 'pause' ? tm.left : 0;
-const buzz = () => { try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {} };
-const tabsHtml = cur => `<div class="tabs2">${[['r', 'Revision'], ['t', 'Timer'], ['l', 'Log']].map(([k, l]) => `<button class="tab ${k === cur ? 'on' : ''}" data-a="tab" data-id="${k}">${l}</button>`).join('')}</div>`;
-
-function addLog(d, subj, min, key) {
-  const s = findSubject(subj), k = subj || 'gen', rows = studyLog[d] || (studyLog[d] = []);
-  let r = rows.find(x => x.k === k); if (!r) { r = { k, s: s ? s.name : 'General', a: 0, m: 0 }; rows.push(r); }
-  r[key] = (r[key] || 0) + min; saveLog();
-}
-async function tmNotify(on) {
-  const ln = LN(); if (!IS_APP || !ln) return;
-  try {
-    await ln.cancel({ notifications: [{ id: 9001 }] });
-    if (on) await ln.schedule({ notifications: [{ id: 9001, title: tm.mode === 'focus' ? 'Focus done' : 'Break over', body: tm.mode === 'focus' ? 'Nice work. Time for a break.' : 'Ready for the next session?', schedule: { at: new Date(tm.endAt), allowWhileIdle: true } }] });
-  } catch (e) {}
-}
-function startTm(mode, minutes, long) {
-  tm = { ph: 'run', mode, long: !!long, dur: minutes * 60, endAt: Date.now() + minutes * 60000, subj: tset.subj };
-  saveTm(); tmNotify(true);
-}
-async function finishTm(done) {
-  const mode = tm.mode, subj = tm.subj, elapsed = tm.dur - (done ? 0 : leftSec());
-  tm = { ph: 'idle' }; saveTm(); tmNotify(false);
-  if (mode === 'focus') {
-    const min = Math.round(elapsed / 60);
-    if (min >= 1) { addLog(today(), subj, min, 'a'); toast(`+${min} min logged`); } else toast('Under 1 min, not logged');
-    if (done) {
-      buzz();
-      if (tset.nd !== today()) { tset.nd = today(); tset.n = 0; }
-      tset.n++; saveSet();
-      if (tset.auto) { const long = tset.n % 4 === 0; startTm('break', long ? 15 : tset.brk, long); }
-    }
-  } else if (done) { buzz(); toast('Break over'); }
-  if (location.hash === '#/r/t') viewTimer();
-}
-function tick() {
-  if (tm.ph !== 'run') return;
-  if (Date.now() >= tm.endAt) return finishTm(true);
-  if (location.hash === '#/r/t') paintDial();
-}
-setInterval(tick, 500);
-document.addEventListener('visibilitychange', tick);
-
-const pt = (a, r) => [(110 + r * Math.sin(a * Math.PI / 180)).toFixed(2), (110 - r * Math.cos(a * Math.PI / 180)).toFixed(2)];
-const wedge = a => a >= 359.9 ? '<circle cx="110" cy="110" r="90"/>' : a <= 0 ? '' : `<path d="M110 110 L110 20 A90 90 0 ${a > 180 ? 1 : 0} 1 ${pt(a, 90).join(' ')} Z"/>`;
-function dialSvg() {
-  const run = tm.ph !== 'idle', brk = run && tm.mode === 'break';
-  const total = run ? tm.dur : tset.focus * 60, left = run ? leftSec() : total;
-  const plan = total / 3600 * 360, done = run ? (total - left) / 3600 * 360 : 0, col = brk ? 'var(--green)' : 'var(--gold)';
-  let ticks = '';
-  for (let i = 0; i < 60; i++) { const mj = i % 5 === 0, p1 = pt(i * 6, 93), p2 = pt(i * 6, mj ? 85 : 89); ticks += `<line class="d-tick ${mj ? 'mj' : ''}" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke-width="${mj ? 1.8 : 1}" stroke-linecap="round"/>`; }
-  const nums = [['15', 90], ['30', 180], ['45', 270]].map(([t, a]) => { const p = pt(a, 71); return `<text class="d-num" x="${p[0]}" y="${(+p[1] + 3.2).toFixed(2)}" text-anchor="middle">${t}</text>`; }).join('');
-  const tip = pt(run ? done : plan, 80), hand = pt(done, 80);
-  return `<svg id="dialsvg" viewBox="0 0 220 220" style="width:100%;touch-action:none;display:block">
-    <circle class="d-face" cx="110" cy="110" r="100"/>
-    <g class="d-plan">${wedge(plan)}</g><g fill="${col}" opacity=".3">${wedge(done)}</g>${ticks}${nums}
-    ${run && done > 0 ? `<line x1="110" y1="110" x2="${hand[0]}" y2="${hand[1]}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>` : ''}
-    <line class="d-fix" x1="110" y1="110" x2="110" y2="22" stroke-width="2" stroke-linecap="round"/>
-    ${run ? (done > 0 ? `<circle cx="${tip[0]}" cy="${tip[1]}" r="5.5" fill="var(--tx)"/>` : '') : `<circle class="d-knob" cx="${tip[0]}" cy="${tip[1]}" r="8" fill="var(--s1)" stroke="${col}" stroke-width="3"/>`}
-    <circle class="d-hub" cx="110" cy="110" r="4"/></svg>`;
-}
-function dialHtml() {
-  const run = tm.ph !== 'idle', brk = run && tm.mode === 'break', left = run ? leftSec() : tset.focus * 60;
-  const lab = run ? (brk ? (tm.long ? 'Long break' : 'Break') : 'Focus') + (tm.ph === 'pause' ? ' · paused' : '') : 'Drag the handle to set minutes';
-  return dialSvg() + `<div class="tnum">${mmss(left)}</div><div class="tlab">${lab}</div>`;
-}
-const dialCls = () => tm.ph === 'idle' ? '' : tm.ph === 'run' ? (tm.mode === 'break' ? 'run brk' : 'run') : (tm.mode === 'break' ? 'brk' : '');
-function paintDial() { const el = document.getElementById('dial'); if (el) { el.innerHTML = dialHtml(); el.className = dialCls(); } }
-function setDial(e) {
-  const svg = document.getElementById('dialsvg'); if (!svg) return;
-  const r = svg.getBoundingClientRect(); let a = Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
-  if (a < 0) a += 360;
-  tset.focus = clamp(Math.round(a / 6) || 60, 1, 60); paintDial();
-  const fl = document.getElementById('fl'); if (fl) fl.textContent = tset.focus + ' min';
-}
-document.addEventListener('pointerdown', e => { if (tm.ph === 'idle' && e.target.closest && e.target.closest('#dialsvg')) { dd = true; setDial(e); } });
-window.addEventListener('pointermove', e => { if (dd) setDial(e); });
-window.addEventListener('pointerup', () => { if (dd) { dd = false; saveSet(); } });
-
-function viewTimer() {
-  const run = tm.ph !== 'idle', cur = run ? tm.subj : tset.subj;
-  const opts = '<option value="">General</option>' + tree.subjects.map(s => `<option value="${s.id}" ${cur === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('') + '<option value="__add">+ Add subject</option>';
-  const today_ = studyLog[today()] || [], sess = tset.nd === today() ? tset.n : 0;
-  const ctl = !run ? `
-    <div class="seg" style="justify-content:center">${[15, 25, 45, 60].map(m => `<button class="btn ghost mini ${tset.focus === m ? 'on' : ''}" data-a="tmSet" data-id="${m}">${m}</button>`).join('')}</div>
-    <div class="trow"><span class="label">Focus</span><span><button class="btn ghost mini" data-a="tmFocus" data-id="-5">-5</button> <b id="fl">${tset.focus} min</b> <button class="btn ghost mini" data-a="tmFocus" data-id="5">+5</button></span></div>
-    <div class="trow"><span class="label">Break</span><span><button class="btn ghost mini" data-a="tmBrk" data-id="-1">-1</button> <b>${tset.brk} min</b> <button class="btn ghost mini" data-a="tmBrk" data-id="1">+1</button></span></div>
-    <div class="trow"><span class="label">Auto break (long every 4th)</span><button class="btn ghost mini ${tset.auto ? 'on' : ''}" data-a="tmAuto">${tset.auto ? 'On' : 'Off'}</button></div>
-    <button class="btn hot big" data-a="tmStart">Start focus</button>`
-    : `<div class="row" style="justify-content:center;margin-top:14px">
-      ${tm.ph === 'run' ? '<button class="btn ghost" data-a="tmPause">Pause</button>' : '<button class="btn hot" data-a="tmResume">Resume</button>'}
-      <button class="btn" data-a="tmStop">${tm.mode === 'focus' ? 'Stop &amp; log' : 'Skip break'}</button></div>`;
-  app.innerHTML = `<div class="wrap">
-    <h1 class="t">Timer</h1>
-    <div id="dial" class="${dialCls()}">${dialHtml()}</div>
-    <select id="tsub" ${run ? 'disabled' : ''}>${opts}</select>
-    ${ctl}
-    <div class="label" style="margin-top:18px;text-align:center">Today · ${hm(dayMin(today()))} · ${sess} session${sess === 1 ? '' : 's'}</div></div>`;
-}
-app.addEventListener('change', async e => {
-  if (e.target.id !== 'tsub') return;
-  if (e.target.value === '__add') {
-    const n = await ask({ title: 'New subject', ok: 'Add' });
-    if (n) { const s = { id: uid(), name: n, topics: [] }; tree.subjects.push(s); tset.subj = s.id; await persist(); }
-    saveSet(); return viewTimer();
-  }
-  tset.subj = e.target.value; saveSet();
-});
-
-/* ---- log tab ---- */
-let lg = { m: new Date(), sel: today() }, gr = { mode: 'month', d: new Date() };
-function askTime(ds) {
-  return new Promise(res => {
-    const d = document.createElement('div'); d.className = 'modal';
-    d.innerHTML = `<div class="box"><h3>Add study time</h3><p>${fmt(ds)} · time you forgot to log</p>
-      <select id="ts"><option value="">General</option>${tree.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
-      <div class="two"><input id="th" type="number" min="0" max="24" placeholder="Hours"><input id="tn" type="number" min="0" max="59" placeholder="Minutes"></div>
-      <div class="row"><button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">Add</button></div></div>`;
-    document.body.appendChild(d);
-    const close = v => { d.remove(); res(v); };
-    d.querySelector('#mc').onclick = () => close(null);
-    d.querySelector('#mo').onclick = () => { const min = (+d.querySelector('#th').value || 0) * 60 + (+d.querySelector('#tn').value || 0); close(min > 0 ? { k: d.querySelector('#ts').value, min } : null); };
-    d.onclick = e => { if (e.target === d) close(null); };
-  });
-}
-function graphHtml() {
-  const g = goal(), rows = []; let title, unit;
-  if (gr.mode === 'month') {
-    const y = gr.d.getFullYear(), mo = gr.d.getMonth(), n = new Date(y, mo + 1, 0).getDate();
-    for (let d = 1; d <= n; d++) rows.push({ l: pad(d), v: dayMin(`${y}-${pad(mo + 1)}-${pad(d)}`) / 60 });
-    title = gr.d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); unit = 'hours per day';
-  } else {
-    const y = gr.d.getFullYear(), now = new Date();
-    for (let mo = 0; mo < 12; mo++) {
-      const n = new Date(y, mo + 1, 0).getDate(); let tot = 0;
-      for (let d = 1; d <= n; d++) tot += dayMin(`${y}-${pad(mo + 1)}-${pad(d)}`);
-      const passed = y < now.getFullYear() || (y === now.getFullYear() && mo < now.getMonth()) ? n : y === now.getFullYear() && mo === now.getMonth() ? now.getDate() : 0;
-      rows.push({ l: new Date(y, mo, 1).toLocaleDateString('en-GB', { month: 'short' }), v: passed ? tot / passed / 60 : 0 });
-    }
-    title = String(y); unit = 'average hours per day';
-  }
-  const mx = Math.max(g * 1.5, ...rows.map(r => r.v)), p = g / mx;
-  return `<div class="cal-h"><button class="ic" data-a="grPrev">${ic('l')}</button><span>${title}</span><button class="ic" data-a="grNext">${ic('r')}</button></div>
-    <div class="seg" style="justify-content:center;margin:10px 0"><button class="btn ghost mini ${gr.mode === 'month' ? 'on' : ''}" data-a="grMode" data-id="month">Month</button><button class="btn ghost mini ${gr.mode === 'year' ? 'on' : ''}" data-a="grMode" data-id="year">Year</button></div>
-    <div class="label" style="margin-bottom:8px">${unit} · <span class="hot-t" data-a="goalSet" style="cursor:pointer">goal ${g}h</span></div>
-    <div class="bars"><div class="base" style="left:calc(28px + (100% - 74px) * ${p.toFixed(4)})"></div>
-    ${rows.map((r, ix) => `<div class="br"><span class="bd">${r.l}</span><div class="bt"><i class="${r.v >= g ? 'ok' : 'no'}" style="--i:${ix};width:${(r.v / mx * 100).toFixed(1)}%"></i></div><span class="bv">${r.v ? r.v.toFixed(1) : ''}</span></div>`).join('')}</div>`;
-}
-const firstLogged = () => Object.keys(studyLog).filter(d => dayMin(d) > 0).sort()[0] || '';
-function dayTone(ds, fl) {
-  const m = dayMin(ds), td = today();
-  if (m >= goal() * 60) return 'ok';
-  if (m > 0) return 'no';
-  return fl && ds >= fl && ds < td ? 'no' : '';
-}
-function viewLog() {
-  const fl = firstLogged();
-  const td = today(), y = lg.m.getFullYear(), mo = lg.m.getMonth();
-  const first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
-  let cells = ['su', 'mo', 'tu', 'we', 'th', 'fr', 'sa'].map(d => `<em>${d}</em>`).join('') + '<i></i>'.repeat(first);
-  for (let d = 1; d <= days; d++) {
-    const ds = `${y}-${pad(mo + 1)}-${pad(d)}`, t = dayMin(ds);
-    cells += `<button class="day ${dayTone(ds, fl)} ${ds === td ? 'today' : ''} ${ds === lg.sel ? 'sel' : ''}" data-a="logDay" data-id="${ds}">${d}${t ? `<span class="hh">${(t / 60).toFixed(1)}</span>` : ''}</button>`;
-  }
-  const rows = studyLog[lg.sel] || [], A = sumKey(rows, 'a'), M = sumKey(rows, 'm'), tr = studyLog[td] || [];
-  const pdfD = gr.mode === 'month' ? gr.d : lg.m;
-  app.innerHTML = `<div class="wrap">
-    <h1 class="t">Log</h1>
-    <div class="card"><div class="label">Today</div><div class="rev"><span class="big ${dayTone(td, fl) === 'ok' ? 'okc' : dayMin(td) ? 'noc' : ''}" style="font-size:24px">${hm(dayMin(td))}</span></div>
-      <div class="label">App ${hm(sumKey(tr, 'a'))} + Manual ${hm(sumKey(tr, 'm'))} · ideal ${goal()}h</div></div>
-    <div class="cal-h"><button class="ic" data-a="logPrev">${ic('l')}</button><span>${lg.m.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</span><button class="ic" data-a="logNext">${ic('r')}</button></div>
-    <div class="cal">${cells}</div>
-    <div class="label" style="margin-bottom:6px">${fmt(lg.sel)} · <span class="${dayTone(lg.sel, fl) === 'ok' ? 'okc' : dayTone(lg.sel, fl) === 'no' ? 'noc' : ''}">${hm(A + M)}</span> = App ${hm(A)} + Manual ${hm(M)}</div>
-    <div class="card" style="padding:6px 14px">${rows.map(r => `<div class="sub"><div class="nm">${esc(r.s)}<small><span>App ${hm(r.a || 0)}</span><span>Manual ${hm(r.m || 0)}</span></small></div><button class="ic" data-a="editLog" data-id="${lg.sel}" data-k="${r.k}">${ic('edit')}</button></div>`).join('') || '<div class="empty">No study time logged for this day.</div>'}</div>
-    <button class="add" data-a="addTime" data-id="${lg.sel}">+ Add time for this date</button>
-    <div style="margin-top:26px">${graphHtml()}</div>
-    <button class="add" style="margin-top:20px" data-a="pdfMonth">${ic('dl')}<span style="display:inline-block;margin-left:8px">Download PDF · ${pdfD.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span></button></div>`;
-}
-
-/* ---- monthly PDF (built by hand, works offline) ---- */
-const pdfEsc = s => String(s).replace(/[^\x20-\x7E]/g, '?').replace(/([\\()])/g, '\\$1');
-function buildPdf(date) {
-  const y = date.getFullYear(), mo = date.getMonth(), n = new Date(y, mo + 1, 0).getDate(), g = goal();
-  const vals = [], bySub = {}; let tot = 0, hit = 0, act = 0;
-  for (let d = 1; d <= n; d++) {
-    const ds = `${y}-${pad(mo + 1)}-${pad(d)}`, m = dayMin(ds); vals.push(m); tot += m; if (m) act++; if (m >= g * 60) hit++;
-    (studyLog[ds] || []).forEach(r => { bySub[r.s] = (bySub[r.s] || 0) + (r.a || 0) + (r.m || 0); });
-  }
-  const sc = Math.max(g * 1.5, Math.max(...vals) / 60), X0 = 110, W = 360;
-  const txt = (s, x, yy, sz = 10, b = 0) => `BT /${b ? 'F2' : 'F1'} ${sz} Tf ${x} ${yy} Td (${pdfEsc(s)}) Tj ET\n`;
-  let c = txt('Study report - ' + date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }), 40, 800, 18, 1);
-  c += txt(`Total ${hm(tot)}  |  Days studied ${act}  |  Average per day ${hm(Math.round(tot / n))}  |  Goal ${g}h reached on ${hit} days`, 40, 776, 9);
-  vals.forEach((m, i) => {
-    const yy = 740 - i * 17, wd = new Date(y, mo, i + 1).toLocaleDateString('en-GB', { weekday: 'short' });
-    c += txt(`${pad(i + 1)} ${wd}`, 40, yy, 9);
-    c += `0.93 0.93 0.93 rg ${X0} ${yy - 3} ${W} 11 re f\n${m >= g * 60 ? '0.18 0.70 0.42' : '0.84 0.10 0.13'} rg ${X0} ${yy - 3} ${(m / 60 / sc * W).toFixed(1)} 11 re f\n`;
-    c += txt(m ? hm(m) : '-', X0 + W + 10, yy, 9);
-  });
-  const bx = (X0 + g / sc * W).toFixed(1);
-  c += `0.30 0.30 0.30 RG 1.2 w ${bx} 756 m ${bx} ${740 - (n - 1) * 17 - 6} l S\n` + txt(`Goal ${g}h`, bx - 16, 760, 8);
-  let sy = 740 - (n - 1) * 17 - 40;
-  c += txt('By subject', 40, sy, 11, 1);
-  Object.entries(bySub).sort((a, b) => b[1] - a[1]).slice(0, 7).forEach(([s, m], i) => { c += txt(`${s}: ${hm(m)}`, 40, sy - 16 - i * 14, 9); });
-  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
-    `<< /Length ${c.length} >>\nstream\n${c}endstream`];
-  let out = '%PDF-1.4\n'; const offs = [];
-  objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
-  const xr = out.length;
-  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
-  return new Blob([out], { type: 'application/pdf' });
-}
+/* study log data is kept on the server and in backups, but there is no timer or log screen any more */
+let studyLog = {};
 
 /* ---------- bottom tabs, collapsible topics, routine page ---------- */
-const NAV = [['home', 'Notes', 'book'], ['t', 'Timer', 'clock'], ['l', 'Log', 'chart'], ['routine', 'Routine', 'list']];
+const NAV = [['home', 'Notes', 'book'], ['strategy', 'Strategy', 'chart'], ['routine', 'Routine', 'list']];
 function setNav(k, id) {
   const n = document.getElementById('nav'); if (!n) return;
-  const cur = k === 'routine' ? 'routine' : k === 'r' && id === 't' ? 't' : k === 'r' && id === 'l' ? 'l' : 'home', idx = NAV.findIndex(x => x[0] === cur);
+  const cur = k === 'routine' ? 'routine' : k === 'st' ? 'strategy' : 'home', idx = NAV.findIndex(x => x[0] === cur);
   n.className = (k === 'e' || k === 'v') ? '' : 'on';
   if (n.children.length !== NAV.length) n.innerHTML = NAV.map(([a, l, i]) => `<button data-a="nav" data-id="${a}">${ic(i)}<span>${l}</span></button>`).join('');
   n.style.setProperty('--idx', idx);
@@ -1094,48 +859,126 @@ function viewRoutine() {
     <button class="btn" data-a="editSub" data-id="routine">Add HTML</button></div>`;
 }
 
+/* ---------- strategy tab: step-by-step timelines (history by date, plans, anything) ---------- */
+let stg = null;   // { tl: [ { id, name, date, steps: [ { id, t, d, s } ] } ] }  s: 0 red, 1 gold (revising), 2 green (done)
+const STC = ['', 'rv', 'ok'];
+const saveStg = () => api('saveProgress', { id: 'strategy', data: stg }).catch(e => toast('Save failed: ' + e.message));
+async function viewStrategy() {
+  if (!stg) app.innerHTML = '<div class="wrap"><h1 class="t">Strategy</h1><div class="empty">Loading…</div></div>';
+  try {
+    const j = await api('getProgress', { id: 'strategy' });
+    if (location.hash !== '#/st') return;
+    stg = j.data && Array.isArray(j.data.tl) ? j.data : { tl: [] };
+  } catch (e) {
+    if (location.hash !== '#/st') return;
+    if (!stg) { app.innerHTML = `<div class="wrap"><h1 class="t">Strategy</h1><div class="empty">${esc(e.message)}<br><br><button class="btn ghost" onclick="viewStrategy()">Retry</button></div></div>`; return; }
+  }
+  paintStg();
+}
+function paintStg() {
+  const cards = stg.tl.map(t => `<div class="stl">
+    <div class="stl-h"><h2>${esc(t.name)}</h2>${t.date ? `<span class="stl-d">${esc(t.date)}</span>` : ''}
+      <button class="ic" data-a="stEditTl" data-id="${t.id}">${ic('edit')}</button><button class="ic" data-a="stDelTl" data-id="${t.id}">${ic('x')}</button></div>
+    ${t.steps.map((x, i) => `<div class="stp"><button class="stn ${STC[x.s || 0]}" data-a="stCycle" data-id="${t.id}" data-sid="${x.id}">${i + 1}</button>
+      <div class="stc ${x.s === 2 ? 'ok' : ''}" data-a="stEditStep" data-id="${t.id}" data-sid="${x.id}"><b>${esc(x.t)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ''}</div></div>`).join('') || '<div class="empty" style="padding:14px 0">No steps yet.</div>'}
+    <button class="add" data-a="stAddStep" data-id="${t.id}">+ Add step</button></div>`).join('');
+  app.innerHTML = `<div class="wrap">
+    <h1 class="t">Strategy</h1>
+    ${cards || '<div class="empty">No timelines yet.<br>Add one, or paste your data with JavaScript.</div>'}
+    <button class="add" data-a="stAddTl">+ Add timeline</button>
+    <button class="add" data-a="stJs">${ic('edit')}<span style="display:inline-block;margin-left:8px">Add with JavaScript</span></button></div>`;
+}
+function stForm(title, fields, canDel) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<div class="box"><h3>${esc(title)}</h3>${fields.map((f, i) => `<input id="sf${i}" placeholder="${esc(f.ph)}" value="${esc(f.value || '')}" maxlength="120" autocomplete="off">`).join('')}
+      <div class="row">${canDel ? '<button class="btn danger" id="sd" style="margin-right:auto">Delete</button>' : ''}<button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">Save</button></div></div>`;
+    document.body.appendChild(d); d.querySelector('#sf0').focus();
+    const close = v => { d.remove(); res(v); };
+    const save = () => { const v = fields.map((_, i) => d.querySelector('#sf' + i).value.trim()); close(v[0] ? v : null); };
+    d.querySelector('#mc').onclick = () => close(null);
+    d.querySelector('#mo').onclick = save;
+    if (canDel) d.querySelector('#sd').onclick = () => close('del');
+    d.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+    d.onclick = e => { if (e.target === d) close(null); };
+  });
+}
+/* Paste JavaScript like:
+   [{ name: 'French Revolution', date: '1789-1799', steps: [['Fall of the Bastille', '14 Jul 1789'], ['Reign of Terror', '1793-94']] }]
+   steps can be ['title','date'] pairs, { t, d } / { title, date } objects, or plain strings. */
+function parseStJs(code) {
+  let v;
+  try { v = new Function('"use strict";return (' + code + '\n);')(); }
+  catch (e1) { try { v = new Function('"use strict";' + code)(); } catch (e2) { throw e1; } }
+  if (v && !Array.isArray(v) && Array.isArray(v.tl)) v = v.tl;
+  if (v && !Array.isArray(v)) v = [v];
+  if (!Array.isArray(v) || !v.length) throw new Error('Nothing to add');
+  return v.map(o => {
+    if (!o || typeof o !== 'object') throw new Error('Each timeline must be an object');
+    const raw = o.steps || o.items || [];
+    if (!Array.isArray(raw)) throw new Error('"steps" must be a list');
+    const steps = raw.map(x => Array.isArray(x) ? { t: x[0], d: x[1] } : (x && typeof x === 'object') ? { t: x.t ?? x.title ?? x.name, d: x.d ?? x.date ?? x.time } : { t: x, d: '' })
+      .filter(x => x.t != null && String(x.t).trim()).map(x => ({ id: uid(), t: String(x.t).trim(), d: x.d == null ? '' : String(x.d).trim(), s: 0 }));
+    return { id: uid(), name: String(o.name ?? o.title ?? 'Timeline').trim() || 'Timeline', date: o.date == null ? '' : String(o.date).trim(), steps };
+  });
+}
+function stJsModal() {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<div class="box"><h3>Add with JavaScript</h3><p>Paste JavaScript data. It is added as new timelines.</p>
+      <textarea class="code" id="stj" style="height:34dvh" spellcheck="false" placeholder="[{\n  name: 'French Revolution',\n  date: '1789-1799',\n  steps: [\n    ['Fall of the Bastille', '14 Jul 1789'],\n    ['Reign of Terror', '1793-94']\n  ]\n}]"></textarea>
+      <div class="err" id="ste" style="margin-top:8px"></div>
+      <div class="row"><button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">Add</button></div></div>`;
+    document.body.appendChild(d); d.querySelector('#stj').focus();
+    const close = v => { d.remove(); res(v); };
+    d.querySelector('#mc').onclick = () => close(null);
+    d.querySelector('#mo').onclick = () => {
+      const code = d.querySelector('#stj').value.trim(); if (!code) return;
+      try { close(parseStJs(code)); } catch (e) { d.querySelector('#ste').textContent = 'Error: ' + e.message; }
+    };
+  });
+}
+const stFind = (tid, sid) => { const t = stg.tl.find(x => x.id === tid); return { t, x: t && sid ? t.steps.find(y => y.id === sid) : null }; };
+
 /* ---------- actions ---------- */
 const actions = {
-  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : '/r/' + id),
+  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'strategy' ? '/st' : '/'),
   toggleTopic: id => { colSet.has(id) ? colSet.delete(id) : colSet.add(id); saveCol(); route(); },
   colAll: id => { findSubject(id).topics.forEach(t => colSet.add(t.id)); saveCol(); route(); },
   expAll: id => { findSubject(id).topics.forEach(t => colSet.delete(t.id)); saveCol(); route(); },
-  tab: id => go(id === 'r' ? '/r' : '/r/' + id),
-  tmSet: id => { tset.focus = +id; saveSet(); viewTimer(); },
-  tmFocus: id => { tset.focus = clamp(tset.focus + Number(id), 1, 60); saveSet(); viewTimer(); },
-  tmBrk: id => { tset.brk = clamp(tset.brk + Number(id), 1, 30); saveSet(); viewTimer(); },
-  tmAuto: () => { tset.auto = !tset.auto; saveSet(); viewTimer(); },
-  async tmStart() {
-    const ln = LN();
-    if (IS_APP && ln) { try { const p = await ln.checkPermissions(); if (p.display !== 'granted') await ln.requestPermissions(); } catch (e) {} }
-    startTm('focus', tset.focus); viewTimer();
+  async stAddTl() {
+    const v = await stForm('New timeline', [{ ph: 'Title (e.g. French Revolution)' }, { ph: 'Date (e.g. 2 Dec, 2026 or 1789-1799)' }]); if (!v) return;
+    stg.tl.push({ id: uid(), name: v[0], date: v[1], steps: [] }); paintStg(); await saveStg();
   },
-  tmPause: () => { tm.left = leftSec(); tm.ph = 'pause'; saveTm(); tmNotify(false); viewTimer(); },
-  tmResume: () => { tm.endAt = Date.now() + tm.left * 1000; tm.ph = 'run'; saveTm(); tmNotify(true); viewTimer(); },
-  tmStop: () => finishTm(false),
-  logDay: id => { lg.sel = id; viewLog(); },
-  logPrev: () => { lg.m = new Date(lg.m.getFullYear(), lg.m.getMonth() - 1, 1); viewLog(); },
-  logNext: () => { lg.m = new Date(lg.m.getFullYear(), lg.m.getMonth() + 1, 1); viewLog(); },
-  grPrev: () => { gr.d = gr.mode === 'month' ? new Date(gr.d.getFullYear(), gr.d.getMonth() - 1, 1) : new Date(gr.d.getFullYear() - 1, gr.d.getMonth(), 1); viewLog(); },
-  grNext: () => { gr.d = gr.mode === 'month' ? new Date(gr.d.getFullYear(), gr.d.getMonth() + 1, 1) : new Date(gr.d.getFullYear() + 1, gr.d.getMonth(), 1); viewLog(); },
-  grMode: id => { gr.mode = id; viewLog(); },
-  async goalSet() {
-    const v = await ask({ title: 'Daily goal (hours)', value: String(goal()), type: 'number', ok: 'Save' });
-    if (v && Number(v) > 0) { localStorage.setItem('nn_goal', String(Number(v))); viewLog(); }
+  async stEditTl(id) {
+    const { t } = stFind(id); if (!t) return;
+    const v = await stForm('Edit timeline', [{ ph: 'Title', value: t.name }, { ph: 'Date', value: t.date }]); if (!v) return;
+    t.name = v[0]; t.date = v[1]; paintStg(); await saveStg();
   },
-  async addTime(id) {
-    const v = await askTime(id); if (!v) return;
-    addLog(id, v.k, v.min, 'm'); toast('Added ' + hm(v.min)); viewLog();
+  async stDelTl(id) {
+    const { t } = stFind(id); if (!t) return;
+    if (!await ask({ title: 'Delete timeline?', input: false, ok: 'Delete', danger: true, msg: `“${t.name}” and its ${t.steps.length} step${t.steps.length === 1 ? '' : 's'} will be removed.` })) return;
+    stg.tl = stg.tl.filter(x => x.id !== id); paintStg(); await saveStg();
   },
-  async editLog(id, d) {
-    const rows = studyLog[id] || [], r = rows.find(x => x.k === d.k); if (!r) return;
-    const v = await ask({ title: 'Manual time (minutes)', value: String(r.m || 0), type: 'number', ok: 'Save' }); if (v === null) return;
-    r.m = Math.max(0, Math.round(Number(v) || 0));
-    if (!r.a && !r.m) studyLog[id] = rows.filter(x => x !== r);
-    if (!studyLog[id].length) delete studyLog[id];
-    await saveLog(); viewLog();
+  async stAddStep(id) {
+    const { t } = stFind(id); if (!t) return;
+    const v = await stForm('New step', [{ ph: 'Step (e.g. Fall of the Bastille)' }, { ph: 'Date or time (e.g. 14 Jul 1789)' }]); if (!v) return;
+    t.steps.push({ id: uid(), t: v[0], d: v[1], s: 0 }); paintStg(); await saveStg();
   },
-  pdfMonth: () => saveFile(buildPdf(gr.mode === 'month' ? gr.d : lg.m), 'study-' + ymd(gr.mode === 'month' ? gr.d : lg.m).slice(0, 7) + '.pdf'),
+  async stEditStep(id, d) {
+    const { t, x } = stFind(id, d.sid); if (!x) return;
+    const v = await stForm('Edit step', [{ ph: 'Step', value: x.t }, { ph: 'Date or time', value: x.d }], true); if (!v) return;
+    if (v === 'del') t.steps = t.steps.filter(y => y !== x); else { x.t = v[0]; x.d = v[1]; }
+    paintStg(); await saveStg();
+  },
+  stCycle(id, d) {
+    const { x } = stFind(id, d.sid); if (!x) return;
+    x.s = ((x.s || 0) + 1) % 3; paintStg(); saveStg();
+  },
+  async stJs() {
+    const add = await stJsModal(); if (!add) return;
+    stg.tl.push(...add); paintStg(); toast(`Added ${add.length} timeline${add.length === 1 ? '' : 's'}`); await saveStg();
+  },
   theme: () => { localStorage.setItem('nn_theme', resolvedTheme() === 'light' ? 'dark' : 'light'); applyTheme(); route(); },
   noop: () => {},
   restore() {
@@ -1294,7 +1137,8 @@ function route() {
   window.scrollTo(0, 0);
   setNav(k, id);
   if (k === 'routine') return viewRoutine();
-  if (k === 'r') return id === 't' ? viewTimer() : id === 'l' ? viewLog() : viewRev();
+  if (k === 'st') return viewStrategy();
+  if (k === 'r') return viewRev();
   if (k === 's') return viewSubject(id);
   if (k === 'e') return viewEditor(id);
   if (k === 'v') return viewPage(id);
@@ -1303,7 +1147,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 async function boot() {
-  try { buildFontCss(); await flushOutbox(); const [t, p, l] = await Promise.all([api('getTree'), api('getPrompts'), api('getLog').catch(() => ({ log: studyLog }))]); tree = t.tree; prompts = p.prompts || []; studyLog = l.log || {}; normTree(); route(); prefetchAll(); scheduleSoon(); tick(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
+  try { buildFontCss(); await flushOutbox(); const [t, p, l] = await Promise.all([api('getTree'), api('getPrompts'), api('getLog').catch(() => ({ log: studyLog }))]); tree = t.tree; prompts = p.prompts || []; studyLog = l.log || {}; normTree(); route(); prefetchAll(); scheduleSoon(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
   catch (e) {
     if (e.message === 'Offline') { app.innerHTML = `<div class="wrap"><div class="empty">You're offline and nothing is saved yet.<br>Open the app once with internet.<br><br><button class="btn ghost" onclick="boot()">Retry</button></div></div>`; return; }
     if (e.auth) { localStorage.removeItem('nn_pass'); idbSet('auth', {}); pass = ''; return viewLogin('Wrong password'); }
