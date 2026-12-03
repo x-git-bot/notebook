@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500..800&family=Instrument+Sans:wght@400..700&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>:root{color-scheme:dark;
   --bg:#0f1114;--s1:#16181c;--s2:#1c1f24;--in:#0f1114;
   --line:#25282e;--line2:#363a42;
@@ -22,7 +22,7 @@
   --red:#e5766f;--green:#6cc496;--gold:#d6ad62;--violet:#d6ad62;
   --lamp:#d6ad62;--on-lamp:#1c1507;
   --head:var(--sans);--sub:var(--sans);
-  --sans:'Instrument Sans','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --sans:'Plus Jakarta Sans','Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light;
   --bg:#f4f5f7;--s1:#ffffff;--s2:#ffffff;--in:#f4f5f7;
@@ -286,6 +286,22 @@ body:not(.editing) :is(.grip,[data-a="rowEdit"]){display:none}
 .stl-top .stl-t{flex:1;min-width:0}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* v20 tweaks */
+body{font-size:14px;line-height:1.6}
+.top{flex-wrap:wrap;gap:8px 10px}
+.top>div[style]{display:contents!important}
+.top .ctl{order:2}.top #off{order:3;flex:0 0 100%;margin:0 2px;font-size:11px}.sync:empty{display:none}
+h1.t{font-size:24px}.logo{font-size:19px}.nm{font-size:15px}.sub .nm{font-size:14px}
+.stl-h h2{font-size:clamp(16px,4.6vw,19px);line-height:1.45;margin-bottom:6px}
+.stc b{font-size:13.5px;line-height:1.7;font-weight:500}
+.stc{padding:13px 14px}.stp{padding-bottom:16px}.stl-meta{margin-top:12px}
+.stl-d,.stt,.stc.ok .stt{background:#fff!important;color:#d11a1a!important;border:1px solid #f0b4b4!important;font-weight:800!important;font-size:12px}
+.stl-d .si,.stt .si{color:#d11a1a}
+.hm-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.btn.sm{padding:8px 13px;font-size:13px}.hm-ed .fld{gap:8px;align-items:center}.hm-ed .fld input{text-align:center}
+button,[data-a],a,select,input{touch-action:manipulation}
+.sub,.card,.stc{content-visibility:auto;contain-intrinsic-size:auto 72px}
 </style>
 </head>
 <body>
@@ -317,8 +333,9 @@ body:not(.editing) :is(.grip,[data-a="rowEdit"]){display:none}
 const app = document.getElementById('app');
 let pass = localStorage.getItem('nn_pass') || '';
 // Inside the Android app (APK) the files are local, so requests go to your Vercel address
-const IS_APP = !!window.Capacitor && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-let apiBase = IS_APP ? (localStorage.getItem('nn_api') || '') : '';
+const LOCAL = !!window.Capacitor && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const IS_APP = !!window.Capacitor;
+let apiBase = LOCAL ? (localStorage.getItem('nn_api') || '') : '';
 let tree = { subjects: [] };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -347,7 +364,7 @@ function tasks() {
   return out;
 }
 
-const NOTE_THEME = ':root{--bg:#0f1114;--card:#16181c;--line:#2a2d34;--tx:#e9e7e2;--mu:#8f939b;--red:#e5766f;--green:#6cc496;color-scheme:dark}:root[data-theme=light]{--bg:#f4f5f7;--card:#ffffff;--line:#e2e5ea;--tx:#14181d;--mu:#646d78;--red:#c4413a;--green:#1f8657;color-scheme:light}'
+const NOTE_THEME = ':root{--bg:#0f1114;--card:#16181c;--line:#2a2d34;--tx:#e9e7e2;--mu:#8f939b;--red:#e5766f;--green:#6cc496;color-scheme:dark}:root[data-theme=light]{--bg:#f4f5f7;--card:#ffffff;--line:#e2e5ea;--tx:#14181d;--mu:#646d78;--red:#c4413a;--green:#1f8657;color-scheme:light}body{font-size:14px!important;line-height:1.75!important}p{margin:0 0 1.1em!important}li{margin:0 0 .5em!important}h1,h2,h3{line-height:1.35!important;margin:1.2em 0 .6em!important}h1{font-size:20px!important}h2{font-size:17px!important}h3{font-size:15px!important}'
   + "body{font-family:'Instrument Sans','Noto Sans Bengali',system-ui,sans-serif!important}h1,h2{font-family:'Schibsted Grotesk','Noto Sans Bengali',system-ui,sans-serif!important;letter-spacing:-.02em}h3,.label,.tab{font-family:'Instrument Sans','Noto Sans Bengali',system-ui,sans-serif!important}.note,.q{border-radius:14px}.q button.opt{border-radius:10px}";
 const noteCss = () => fontCss + NOTE_THEME;
 /* ---- MCQ progress bridge: pages talk to the server through NP ---- */
@@ -399,11 +416,15 @@ const idbSet = (k, v) => idb.then(db => db ? new Promise(res => { const t = db.t
 
 /* ---------- API with offline cache + outbox ---------- */
 async function rawApi(action, data = {}) {
-  const r = await fetch(apiBase + '/api/notes', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-password': pass },
-    body: JSON.stringify({ action, ...data })
-  });
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);
+  let r;
+  try {
+    r = await fetch(apiBase + '/api/notes', {
+      method: 'POST', signal: ac.signal,
+      headers: { 'Content-Type': 'application/json', 'x-password': pass },
+      body: JSON.stringify({ action, ...data })
+    });
+  } finally { clearTimeout(tm); }
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) { const e = new Error('Wrong password'); e.auth = true; throw e; }
   if (!r.ok) { const e = new Error(j.error || 'Server error'); e.server = true; throw e; }
@@ -521,7 +542,7 @@ function viewLogin(err = '') {
     <div class="mk">${markSvg()}</div>
     <h2>Notes</h2>
     <p class="tag">Your private study vault</p>
-    ${IS_APP ? `<input id="su" type="url" placeholder="https://your-site.vercel.app" value="${esc(apiBase)}" autocapitalize="off" autocomplete="off" spellcheck="false">` : ''}
+    ${LOCAL ? `<input id="su" type="url" placeholder="https://your-site.vercel.app" value="${esc(apiBase)}" autocapitalize="off" autocomplete="off" spellcheck="false">` : ''}
     <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
     <div class="err" id="er">${esc(err)}</div>
     <button class="btn" id="go">Unlock</button></div>`;
@@ -529,7 +550,7 @@ function viewLogin(err = '') {
   const pw = document.getElementById('pw');
   const submit = async () => {
     const typed = pw.value, er = document.getElementById('er'); er.textContent = ''; pass = typed;
-    if (IS_APP) {
+    if (LOCAL) {
       const u = (document.getElementById('su').value || '').trim().replace(/\/+$/, '');
       if (!/^https:\/\/[^\s/]+$/i.test(u)) { er.textContent = 'Enter your site address, like https://your-site.vercel.app'; pass = ''; return; }
       apiBase = u; localStorage.setItem('nn_api', u);
@@ -1268,7 +1289,7 @@ app.addEventListener('click', e => {
 let lastHash = null, enterT = null, firstRun = true;
 
 /* ---------- study time tab: manual hours + heatmap ---------- */
-let slSel = '';
+let slSel = '', hmEdit = false, hmDraft = null;
 const slDays = () => studyLog.days || (studyLog.days = {});
 const slIdeal = () => Number(studyLog.ideal) > 0 ? Number(studyLog.ideal) : 6;
 const slH = h => (Math.round(h * 100) / 100) + 'h';
@@ -1278,13 +1299,14 @@ function slColor(h, ideal) {
   const r = h / ideal; return `hsl(${Math.round(22 + r * 90)} 75% ${Math.round(50 - r * 8)}%)`;
 }
 function viewStudyTab() {
-  const days = slDays(), ideal = slIdeal(), td = today(), sel = slSel || td;
+  const oh = document.getElementById('hmw'), osl = oh ? oh.scrollLeft : null, oy = window.scrollY;
+  const days = hmEdit ? hmDraft : slDays(), ideal = slIdeal(), td = today(), sel = slSel || td;
   const keys = Object.keys(days).sort(), start = keys[0] && keys[0] < td ? keys[0] : td;
   const end = new Date(td + 'T00:00:00'), first = new Date(end); first.setDate(first.getDate() - (52 * 7 + end.getDay()));
   const fd = d => { const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0'); return `${y}-${m}-${dd}`; };
   let cells = '', months = '', lastM = -1, col = 0;
   for (let d = new Date(first), i = 0; d <= new Date(end.getFullYear(), end.getMonth(), end.getDate() + (6 - end.getDay())); d.setDate(d.getDate() + 1), i++) {
-    const k = fd(d), fut = k > td, h = Number(days[k]) || 0, tracked = k >= start && !fut;
+    const k = fd(d), fut = k > td, h = Number(days[k]) || 0, tracked = (hmEdit || k >= start) && !fut;
     if (d.getDay() === 0) { col++; const m = d.getMonth(); months += `<span>${m !== lastM ? d.toLocaleDateString('en-GB', { month: 'short' }) : ''}</span>`; lastM = m; }
     cells += `<i data-a="slPick" data-id="${k}" class="${tracked ? 'd' : ''} ${fut ? 'fu' : ''} ${k === sel ? 'sel' : ''}" title="${k}: ${slH(h)}" ${tracked ? `style="background:${slColor(h, ideal)}"` : ''}></i>`;
   }
@@ -1292,7 +1314,9 @@ function viewStudyTab() {
   let streak = 0; for (let d = new Date(end); ; d.setDate(d.getDate() - 1)) { const h = Number(days[fd(d)]) || 0; if (h >= ideal) streak++; else if (fd(d) === td) continue; else break; }
   app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Study time</h1>${topCtl()}</div>
     <div class="stg"><div><b>${slH(Number(days[td]) || 0)}</b><span>Today</span></div><div><b>${slH(last7.reduce((a, b) => a + b, 0))}</b><span>Last 7 days</span></div><div><b>${streak}d</b><span>Goal streak</span></div></div>
-    <div class="card"><div class="hm-wrap" id="hmw"><div class="hm-m">${months}</div><div class="hm">${cells}</div></div>
+    <div class="card"><div class="hm-bar"><b>${hmEdit ? 'Editing heatmap' : 'Heatmap'}</b>${hmEdit ? '<span><button class="btn ghost sm" data-a="hmCancel">Cancel</button> <button class="btn sm" data-a="hmSave">Save</button></span>' : '<button class="btn ghost sm" data-a="hmEdit">Edit</button>'}</div>
+      ${hmEdit ? `<div class="hm-ed"><div class="label">${sel}</div><div class="fld"><button class="btn ghost sm" data-a="hmAdj" data-id="-0.5">−0.5</button><input type="number" id="stE" min="0" max="24" step="0.25" inputmode="decimal" placeholder="Hours" value="${days[sel] != null ? days[sel] : ''}"><button class="btn ghost sm" data-a="hmAdj" data-id="0.5">+0.5</button></div><div class="row" style="justify-content:flex-start;margin:10px 0 12px"><button class="btn sm" data-a="hmSet">Apply</button><button class="btn ghost sm" data-a="hmClr">Clear day</button></div></div>` : ''}
+      <div class="hm-wrap" id="hmw"><div class="hm-m">${months}</div><div class="hm">${cells}</div></div>
       <div class="lg"><span>0h</span><i style="background:${slColor(0, ideal)}"></i><i style="background:${slColor(ideal * .25, ideal)}"></i><i style="background:${slColor(ideal * .6, ideal)}"></i><i style="background:${slColor(ideal, ideal)}"></i><span>≥ ${slH(ideal)}</span></div></div>
     <div class="sec">Log hours</div>
     <div class="card"><div class="label">Date</div>
@@ -1301,12 +1325,18 @@ function viewStudyTab() {
     <div class="sec">Ideal study time</div>
     <div class="card"><div class="label">Hours per day that count as a green day</div>
       <div class="fld"><input type="number" id="stI" min="0.25" max="24" step="0.25" inputmode="decimal" value="${ideal}"><button class="btn" data-a="slIdeal">Set</button></div></div></div>`;
-  const hw = document.getElementById('hmw'); if (hw) hw.scrollLeft = hw.scrollWidth;
+  const hw = document.getElementById('hmw'); if (hw) hw.scrollLeft = osl != null ? osl : hw.scrollWidth; if (osl != null) window.scrollTo(0, oy);
   const dI = document.getElementById('stD'); dI.onchange = () => { slSel = dI.value || td; viewStudyTab(); };
 }
 const saveSL = () => api('saveLog', { log: studyLog }).catch(e => toast('Save failed: ' + e.message));
 Object.assign(actions, {
-  slPick: id => { slSel = id; viewStudyTab(); },
+  slPick: id => { if (hmEdit && id > today()) return; slSel = id; viewStudyTab(); },
+  hmEdit() { hmDraft = JSON.parse(JSON.stringify(slDays())); hmEdit = true; viewStudyTab(); },
+  hmCancel() { hmEdit = false; hmDraft = null; viewStudyTab(); },
+  async hmSave() { studyLog.days = hmDraft; hmEdit = false; hmDraft = null; await saveSL(); toast('Heatmap saved'); viewStudyTab(); },
+  hmSet() { const h = parseFloat(document.getElementById('stE').value); if (isNaN(h) || h < 0 || h > 24) return toast('Enter hours between 0 and 24'); hmDraft[slSel || today()] = Math.round(h * 100) / 100; viewStudyTab(); },
+  hmAdj(d) { const k = slSel || today(), h = Math.min(24, Math.max(0, (Number(hmDraft[k]) || 0) + Number(d))); hmDraft[k] = h; viewStudyTab(); },
+  hmClr() { delete hmDraft[slSel || today()]; viewStudyTab(); },
   async slSave() {
     const d = document.getElementById('stD').value, h = parseFloat(document.getElementById('stH').value);
     if (!d || isNaN(h) || h < 0 || h > 24) return toast('Enter hours between 0 and 24');
@@ -1396,8 +1426,28 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 
+const busy = () => { const k = (location.hash.split('/')[1] || ''); return k === 'e' || k === 'v' || hmEdit || !!document.querySelector('.modal'); };
+async function refresh(first) {
+  try {
+    await flushOutbox();
+    const [t, p, l] = await Promise.all([api('getTree'), api('getPrompts'), api('getLog').catch(() => ({ log: studyLog }))]);
+    const same = JSON.stringify(t.tree) === JSON.stringify(tree) && JSON.stringify(l.log || {}) === JSON.stringify(studyLog);
+    tree = t.tree; prompts = p.prompts || []; studyLog = l.log || {};
+    if (!same || first) { normTree(); if (!busy() || first) route(); }
+  } catch (e) { if (e.auth) throw e; }
+  prefetchAll();
+}
 async function boot() {
-  try { buildFontCss(); await flushOutbox(); const [t, p, l] = await Promise.all([api('getTree'), api('getPrompts'), api('getLog').catch(() => ({ log: studyLog }))]); tree = t.tree; prompts = p.prompts || []; studyLog = l.log || {}; normTree(); route(); prefetchAll(); scheduleSoon(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
+  try {
+    buildFontCss();
+    const [ct, cp, cl] = await Promise.all([idbGet('tree'), idbGet('prompts'), idbGet('log')]);
+    if (ct && ct.tree) {   // instant start from the phone copy, then update quietly
+      tree = ct.tree; prompts = (cp && cp.prompts) || []; studyLog = (cl && cl.log) || {}; normTree(); route(); scheduleSoon();
+      refresh().catch(e => { if (e.auth) { localStorage.removeItem('nn_pass'); idbSet('auth', {}); pass = ''; viewLogin('Wrong password'); } });
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+      return;
+    }
+    await flushOutbox(); const [t, p, l] = await Promise.all([api('getTree'), api('getPrompts'), api('getLog').catch(() => ({ log: studyLog }))]); tree = t.tree; prompts = p.prompts || []; studyLog = l.log || {}; normTree(); route(); prefetchAll(); scheduleSoon(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
   catch (e) {
     if (e.message === 'Offline') { app.innerHTML = `<div class="wrap"><div class="empty">You're offline and nothing is saved yet.<br>Open the app once with internet.<br><br><button class="btn ghost" onclick="boot()">Retry</button></div></div>`; return; }
     if (e.auth) { localStorage.removeItem('nn_pass'); idbSet('auth', {}); pass = ''; return viewLogin('Wrong password'); }
@@ -1410,19 +1460,19 @@ document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !pass) return;
   const k = (location.hash.split('/')[1] || '');
   if (k === 'e' || k === 'v') return;
-  try { await flushOutbox(); tree = (await api('getTree')).tree; studyLog = (await api('getLog').catch(() => ({ log: studyLog }))).log || {}; normTree(); route(); prefetchAll(); } catch {}
+  try { await refresh(); } catch {}
 });
 
 addEventListener('online', async () => { await flushOutbox(); try { tree = (await api('getTree')).tree; normTree(); } catch {} prefetchAll(); });
 addEventListener('offline', () => setOff());
-if ('serviceWorker' in navigator && !IS_APP) {
+if ('serviceWorker' in navigator && !LOCAL) {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); });
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 (async () => {   // stay signed in: restore the saved login if the browser cleared localStorage
   if (!pass) { const a = await idbGet('auth'); if (a && a.pass) { pass = a.pass; localStorage.setItem('nn_pass', pass); } }
-  (pass && (!IS_APP || apiBase)) ? boot() : viewLogin();
+  (pass && (!LOCAL || apiBase)) ? boot() : viewLogin();
 })();
 </script>
 </body>
