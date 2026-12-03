@@ -206,9 +206,13 @@ iframe.full.withnav{height:calc(100vh - 116px - env(safe-area-inset-top) - env(s
 .stg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .stg div{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
 .stg b{display:block;font-family:var(--head);font-size:20px;letter-spacing:-.02em}.stg span{font-size:11.5px;font-weight:600;color:var(--mu)}
+.dl{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.dl .nm{font-weight:650;font-size:15px;overflow-wrap:anywhere}.dl small{display:block;color:var(--mu);font-size:12px;font-weight:600;margin-top:3px}
+.dl .left{font-family:var(--head);font-weight:700;font-size:15px;white-space:nowrap;text-align:right}.dl .left.ok{color:var(--green)}.dl .left.warn{color:var(--gold)}.dl .left.bad{color:var(--red)}
+.fld select{flex:1;min-width:0;background:var(--in);color:var(--tx);border:1px solid var(--line2);border-radius:10px;padding:11px 12px;font-family:var(--sans);font-size:14.5px}
 #nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:0 6px calc(4px + env(safe-area-inset-bottom))}
-#nav.on{display:grid;grid-template-columns:repeat(4,1fr)}
-#nav::before{content:"";position:absolute;top:-1px;left:6px;height:2px;width:calc((100% - 12px) / 4);background:var(--gold);transform:translateX(calc(var(--idx,0) * 100%));transition:transform .3s var(--ease)}
+#nav.on{display:grid;grid-template-columns:repeat(5,1fr)}
+#nav::before{content:"";position:absolute;top:-1px;left:6px;height:2px;width:calc((100% - 12px) / 5);background:var(--gold);transform:translateX(calc(var(--idx,0) * 100%));transition:transform .3s var(--ease)}
 #nav button{background:none;border:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 6px;font-family:var(--sans);font-size:11.5px;font-weight:600}
 #nav button.on{color:var(--tx)}
 #nav button .si{width:21px;height:21px}
@@ -891,10 +895,10 @@ async function syncNow(silent) {
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(true); }, 60000);
 
 /* ---------- bottom tabs, collapsible topics, routine page ---------- */
-const NAV = [['home', 'Notes', 'book'], ['strategy', 'Strategy', 'chart'], ['routine', 'Routine', 'list'], ['study', 'Study', 'clock']];
+const NAV = [['home', 'Notes', 'book'], ['strategy', 'Strategy', 'chart'], ['routine', 'Routine', 'list'], ['study', 'Study', 'clock'], ['deadline', 'Deadlines', 'cal']];
 function setNav(k, id) {
   const n = document.getElementById('nav'); if (!n) return;
-  const cur = k === 'stu' ? 'study' : k === 'routine' ? 'routine' : k === 'st' ? 'strategy' : 'home', idx = NAV.findIndex(x => x[0] === cur);
+  const cur = k === 'dl' ? 'deadline' : k === 'stu' ? 'study' : k === 'routine' ? 'routine' : k === 'st' ? 'strategy' : 'home', idx = NAV.findIndex(x => x[0] === cur);
   n.className = (k === 'e' || k === 'v') ? '' : 'on';
   if (n.children.length !== NAV.length) n.innerHTML = NAV.map(([a, l, i]) => `<button data-a="nav" data-id="${a}">${ic(i)}<span>${l}</span></button>`).join('');
   n.style.setProperty('--idx', idx);
@@ -1056,7 +1060,7 @@ const stFind = (tid, sid) => { const t = stg.tl.find(x => x.id === tid); return 
 
 /* ---------- actions ---------- */
 const actions = {
-  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'strategy' ? '/st' : id === 'study' ? '/stu' : '/'),
+  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'strategy' ? '/st' : id === 'study' ? '/stu' : id === 'deadline' ? '/dl' : '/'),
   toggleTopic: id => { colSet.has(id) ? colSet.delete(id) : colSet.add(id); saveCol(); route(); },
   colAll: id => { findSubject(id).topics.forEach(t => colSet.add(t.id)); saveCol(); route(); },
   expAll: id => { findSubject(id).topics.forEach(t => colSet.delete(t.id)); saveCol(); route(); },
@@ -1315,6 +1319,61 @@ Object.assign(actions, {
     studyLog.ideal = v; await saveSL(); toast('Ideal time set'); viewStudyTab();
   }
 });
+
+/* ---------- deadlines tab ---------- */
+const dlList = () => studyLog.deadlines || (studyLog.deadlines = []);
+const DL_REM = [[0, 'No reminder'], [10, '10 min before'], [60, '1 hour before'], [1440, '1 day before'], [4320, '3 days before']];
+const dlDue = d => new Date(d.date + 'T' + (d.time || '23:59')).getTime();
+let dlEditId = '', dlOrder = localStorage.getItem('nn_dlsort') || 'asc';
+function dlLeft(ms) {
+  const a = Math.abs(ms), m = Math.floor(a / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60;
+  const t = d ? `${d}d ${h}h` : h ? `${h}h ${mi}m` : `${mi}m`;
+  return ms <= 0 ? 'Overdue ' + t : t + ' left';
+}
+const dlCls = ms => ms <= 0 ? 'bad' : ms < 86400000 ? 'warn' : 'ok';
+function viewDeadlines() {
+  const list = [...dlList()].sort((a, b) => dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a)), e = list.find(x => x.id === dlEditId) || {}, now = Date.now();
+  const rows = list.map(d => { const ms = dlDue(d) - now, r = DL_REM.find(x => x[0] === d.rem);
+    return `<div class="card dl"><div><div class="nm">${esc(d.title)}</div><small>${new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}${d.time ? ' · ' + d.time : ''}</small>${r && r[0] ? `<small>⏰ ${r[1]}</small>` : ''}
+      <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}">Delete</button></div></div>
+      <div class="left ${dlCls(ms)}" data-due="${dlDue(d)}">${dlLeft(ms)}</div></div>`; }).join('');
+  app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Deadlines</h1>${topCtl()}</div>
+    <div class="card"><div class="label">${dlEditId ? 'Edit deadline' : 'New deadline'}</div>
+      <div class="fld"><input id="dlT" placeholder="Title" maxlength="80" value="${esc(e.title || '')}"></div>
+      <div class="fld"><input type="date" id="dlD" value="${e.date || today()}"><input type="time" id="dlM" value="${e.time || ''}"></div>
+      <div class="fld"><select id="dlR">${DL_REM.map(r => `<option value="${r[0]}" ${r[0] === (e.rem || 0) ? 'selected' : ''}>${r[1]}</option>`).join('')}</select></div>
+      <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" data-a="dlSave">${dlEditId ? 'Update' : 'Add'}</button>${dlEditId ? '<button class="btn ghost" data-a="dlCancel">Cancel</button>' : ''}</div></div>
+    <div class="sec">Upcoming<em>${list.length}</em><span style="margin-left:auto"><button class="btn ghost mini" data-a="dlSort">${dlOrder === 'asc' ? 'Soonest first ↑' : 'Latest first ↓'}</button></span></div>
+    ${rows || '<div class="empty">No deadlines yet.</div>'}</div>`;
+}
+function dlTick() {
+  const now = Date.now();
+  document.querySelectorAll('.left[data-due]').forEach(el => { const ms = +el.dataset.due - now; el.textContent = dlLeft(ms); el.className = 'left ' + dlCls(ms); });
+  let ch = false;
+  dlList().forEach(d => {
+    if (!d.rem || d.fired) return; const due = dlDue(d);
+    if (now >= due - d.rem * 60000 && now < due + 86400000) {
+      d.fired = true; ch = true; const msg = `${d.title} · ${dlLeft(due - now)}`; toast('⏰ ' + msg);
+      try { if (window.Notification && Notification.permission === 'granted') { navigator.serviceWorker && navigator.serviceWorker.ready ? navigator.serviceWorker.ready.then(r => r.showNotification('Deadline', { body: msg, icon: '/icons/icon-192.png' })) : new Notification('Deadline', { body: msg }); } } catch {}
+    }
+  });
+  if (ch) saveSL();
+}
+setInterval(() => { if (pass) dlTick(); }, 30000);
+Object.assign(actions, {
+  async dlSave() {
+    const title = document.getElementById('dlT').value.trim(), date = document.getElementById('dlD').value, time = document.getElementById('dlM').value, rem = +document.getElementById('dlR').value;
+    if (!title || !date) return toast('Title and date are required');
+    const l = dlList(), o = l.find(x => x.id === dlEditId), v = { title, date, time, rem, fired: false };
+    if (o) Object.assign(o, v); else l.push({ id: uid(), ...v });
+    if (rem && window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch {}
+    dlEditId = ''; await saveSL(); toast('Saved'); viewDeadlines(); dlTick();
+  },
+  dlEdit: id => { dlEditId = id; viewDeadlines(); window.scrollTo(0, 0); },
+  dlCancel: () => { dlEditId = ''; viewDeadlines(); },
+  async dlDel(id) { if (!await ask({ title: 'Delete deadline?', input: false, ok: 'Delete', danger: true })) return; studyLog.deadlines = dlList().filter(x => x.id !== id); await saveSL(); viewDeadlines(); },
+  dlSort: () => { dlOrder = dlOrder === 'asc' ? 'desc' : 'asc'; localStorage.setItem('nn_dlsort', dlOrder); viewDeadlines(); }
+});
 function route() {
   app.dataset.ok = '1';
   const fresh = location.hash !== lastHash; lastHash = location.hash;
@@ -1328,6 +1387,7 @@ function route() {
   if (k === 'routine') return viewRoutine();
   if (k === 'st') return viewStrategy();
   if (k === 'stu') return viewStudyTab();
+  if (k === 'dl') return viewDeadlines();
   if (k === 'r') return viewRev();
   if (k === 's') return viewSubject(id);
   if (k === 'e') return viewEditor(id);
