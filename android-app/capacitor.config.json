@@ -3,5 +3,9 @@
   "appName": "Notes",
   "webDir": "www",
   "backgroundColor": "#0f1114",
-  "server": { "androidScheme": "https" }
+  "server": {
+    "url": "https://notebook-self-omega.vercel.app",
+    "androidScheme": "https",
+    "cleartext": false
+  }
 }
