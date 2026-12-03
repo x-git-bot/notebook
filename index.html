@@ -203,24 +203,50 @@ iframe.full.withnav{height:calc(100vh - 116px - env(safe-area-inset-top) - env(s
 @keyframes growX{from{transform:scaleX(0)}}
 
 /* strategy tab */
-.stl{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px 16px 14px;margin-bottom:14px}
-.stl-h{display:flex;align-items:center;gap:6px;margin:0 0 18px 2px}
-.stl-h h2{margin:0;flex:1;min-width:0;font-family:var(--head);font-weight:700;font-size:22px;letter-spacing:-.02em;line-height:1.2;overflow-wrap:break-word}
-.stl-d{font-size:14px;font-weight:500;color:var(--mu);white-space:nowrap;margin-right:2px}
-.stl-h .ic{width:30px;height:30px}
-.stp{display:grid;grid-template-columns:44px 1fr;column-gap:14px;position:relative;padding-bottom:12px}
+:root{--tm-bg:rgba(214,173,98,.16);--tm-fg:#efcf8e;--tm-bd:rgba(214,173,98,.35);--ok-bg:#2f9e6b;--ok-tx:#fff;--ok-chip:rgba(255,255,255,.22)}
+:root[data-theme=light]{--tm-bg:#fff1d2;--tm-fg:#7a4e00;--tm-bd:#f0cf8a;--ok-bg:#1f8657;--ok-tx:#fff;--ok-chip:rgba(255,255,255,.24)}
+.stl{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px 14px 14px;margin-bottom:14px}
+.stl-h{display:block;margin:0 0 16px}
+.stl-h h2{margin:0;min-width:0;font-family:var(--head);font-weight:700;font-size:clamp(17px,5vw,21px);letter-spacing:-.01em;line-height:1.35;overflow-wrap:anywhere;word-break:normal}
+.stl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}
+.stl-sum{font-size:12.5px;font-weight:600;color:var(--mu)}
+.stl-d,.stt{display:inline-flex;align-items:center;gap:5px;max-width:100%;background:var(--tm-bg);color:var(--tm-fg);border:1px solid var(--tm-bd);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.stl-d .si,.stt .si{width:13px;height:13px;flex:none}
+.stp{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:11px;position:relative;padding-bottom:10px}
 .stp:last-of-type{padding-bottom:0}
-.stp:not(:last-of-type)::after{content:"";position:absolute;left:21px;top:48px;bottom:2px;border-left:2.5px dotted var(--line2)}
-.stn{width:44px;height:44px;border-radius:50%;border:3px solid var(--red);background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:0;font-family:var(--head);font-weight:800;font-size:16px;z-index:1;transition:border-color .2s,background .2s}
+.stp:not(:last-of-type)::after{content:"";position:absolute;left:18.5px;top:42px;bottom:0;border-left:2.5px dotted var(--line2)}
+.stn{width:38px;height:38px;border-radius:50%;border:3px solid var(--red);background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:0;font-family:var(--head);font-weight:800;font-size:14.5px;z-index:1;transition:border-color .2s,background .2s,color .2s}
 .stn.rv{border-color:var(--gold)}
-.stn.ok{border-color:var(--green)}
-.stc{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:13px 16px;cursor:pointer;min-width:0}
+.stn.ok{border-color:var(--ok-bg);background:#fff;color:var(--ok-bg)}
+.stc{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;min-width:0;transition:background .2s,border-color .2s}
 .stc:active{background:var(--line)}
-.stc b{display:block;font-family:var(--head);font-weight:600;font-size:17px;letter-spacing:-.01em;line-height:1.3;overflow-wrap:break-word}
-.stc span{display:block;margin-top:3px;font-size:14px;font-weight:500;color:var(--mu);overflow-wrap:break-word}
-.stc.ok b{color:var(--mu);text-decoration:line-through;text-decoration-color:var(--faint)}
+.stc b{display:block;font-family:var(--head);font-weight:600;font-size:15px;letter-spacing:0;line-height:1.45;overflow-wrap:anywhere}
+.stc .stt{margin-top:7px}
+.stc.ok{background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok-tx)}
+.stc.ok b{color:var(--ok-tx);text-decoration:line-through;text-decoration-thickness:1.5px}
+.stc.ok .stt{background:var(--ok-chip);color:var(--ok-tx);border-color:transparent}
+.stc.ok:active{background:var(--ok-bg);opacity:.92}
 .stl .add{margin-top:14px}
 .btn.js{width:100%;margin-top:9px}
+
+/* strategy picker + toolbar */
+.stbar{display:flex;gap:8px;align-items:stretch;margin:0 0 12px;position:relative}
+.stsel{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;text-align:left;font-family:var(--sans);font-size:14px;font-weight:650}
+.stsel .no{flex:none;min-width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--lamp);color:var(--on-lamp);font-size:12.5px;font-weight:800;padding:0 6px}
+.stsel .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stsel .si{width:18px;height:18px;flex:none;color:var(--mu);transition:transform .2s}
+.stsel[aria-expanded=true] .si{transform:rotate(180deg)}
+.stpdf{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.stpdf .si{width:16px;height:16px}
+.stmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--s1);border:1px solid var(--line2);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.35);max-height:min(56dvh,380px);overflow:auto;padding:6px;-webkit-overflow-scrolling:touch}
+.stmenu button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:9px;padding:9px 8px;text-align:left;font-family:var(--sans);font-size:14px;font-weight:550;line-height:1.4}
+.stmenu button:hover,.stmenu button:active{background:var(--s2)}
+.stmenu button.on{background:var(--s2)}
+.stmenu .no{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--line);color:var(--tx);font-size:12.5px;font-weight:800}
+.stmenu button.on .no{background:var(--lamp);color:var(--on-lamp)}
+.stmenu .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.stmenu .dn{flex:none;font-size:11.5px;font-weight:700;color:var(--mu)}
+.stbd{position:fixed;inset:0;z-index:25}
 
 /* tidy rows: titles, dots and buttons sit on one line; edit controls only show in Edit mode */
 body:not(.editing) :is(.grip,[data-a="rowEdit"]){display:none}
@@ -231,11 +257,8 @@ body:not(.editing) :is(.grip,[data-a="rowEdit"]){display:none}
 .sub .nm{padding-top:7px}
 .sub>.dot{margin:15px 11.5px 0}
 .sub>.ic{margin-top:0}
-.stl-h{cursor:pointer;margin:0 0 18px 0;gap:4px}
-.stl.shut .stl-h{margin-bottom:0}
-.stl-t{flex:1;min-width:0}
-.stl-sum{font-size:13px;font-weight:500;color:var(--mu);margin-top:2px}
-.stl-h .chev{width:30px;height:30px;color:var(--mu)}
+.stl-top{display:flex;align-items:flex-start;gap:6px}
+.stl-top .stl-t{flex:1;min-width:0}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -282,7 +305,7 @@ function toast(m) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
 }
 
-const I={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',power:'<path d="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',back:'<path d="M15 5l-7 7 7 7"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2M4 19v-5h5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H19v-5"/><path d="M9 8h6"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',chev:'<path d="M6 9l6 6 6-6"/>',bell:'<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 1 0-9 0v5zM10 20a2 2 0 0 0 4 0"/>',grip:'<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',flame:'<path d="M12 3c.6 3.2 4.5 5 4.5 9.6A4.5 4.5 0 0 1 12 17a4.5 4.5 0 0 1-4.5-4.4c0-1.7.8-2.8 1.7-3.8.2 1.2.8 1.9 1.6 2.2C10.5 8.2 10.8 5.5 12 3z"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const I={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',power:'<path d="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',back:'<path d="M15 5l-7 7 7 7"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2M4 19v-5h5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H19v-5"/><path d="M9 8h6"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',chev:'<path d="M6 9l6 6 6-6"/>',bell:'<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 1 0-9 0v5zM10 20a2 2 0 0 0 4 0"/>',grip:'<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',flame:'<path d="M12 3c.6 3.2 4.5 5 4.5 9.6A4.5 4.5 0 0 1 12 17a4.5 4.5 0 0 1-4.5-4.4c0-1.7.8-2.8 1.7-3.8.2 1.2.8 1.9 1.6 2.2C10.5 8.2 10.8 5.5 12 3z"/>',plus:'<path d="M12 5v14M5 12h14"/>',pdf:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 14h5M9.5 17h5"/>'};
 const ic = n => `<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -880,6 +903,7 @@ let stg = null;   // { tl: [ { id, name, date, steps: [ { id, t, d, s } ] } ] } 
 const STC = ['', 'rv', 'ok'];
 const saveStg = () => api('saveProgress', { id: 'strategy', data: stg }).catch(e => toast('Save failed: ' + e.message));
 async function viewStrategy() {
+  stMenu = false;
   if (!stg) app.innerHTML = '<div class="wrap"><h1 class="t">Strategy</h1><div class="empty">Loading…</div></div>';
   try {
     const j = await api('getProgress', { id: 'strategy' });
@@ -891,26 +915,67 @@ async function viewStrategy() {
   }
   paintStg();
 }
-let stOpen = new Set();
-try { stOpen = new Set(JSON.parse(localStorage.getItem('nn_stopen') || '[]')); } catch {}
-const saveOpen = () => localStorage.setItem('nn_stopen', JSON.stringify([...stOpen]));
+let stSel = '';
+try { stSel = localStorage.getItem('nn_stsel') || ''; } catch {}
+let stMenu = false;
+const fmtT = ts => { try { return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
+function stCurrent() {
+  if (!stg.tl.length) return null;
+  return stg.tl.find(t => t.id === stSel) || stg.tl[0];
+}
+function stStepHtml(t, x, i) {
+  const ok = x.s === 2, chip = x.d ? `<span class="stt">${ic('clock')}${esc(x.d)}</span>` : '';
+  const done = ok && x.ct ? `<span class="stt">${ic('flame')}${esc(fmtT(x.ct))}</span>` : '';
+  return `<div class="stp"><button class="stn ${STC[x.s || 0]}" data-a="stCycle" data-id="${t.id}" data-sid="${x.id}" aria-label="Change status">${i + 1}</button>
+    <div class="stc ${ok ? 'ok' : ''}" data-a="stEditStep" data-id="${t.id}" data-sid="${x.id}"><b>${esc(x.t)}</b>${chip}${chip && done ? ' ' : ''}${done}</div></div>`;
+}
 function paintStg() {
-  const cards = stg.tl.map(t => {
-    const open = stOpen.has(t.id), n = t.steps.length, dn = t.steps.filter(x => x.s === 2).length;
-    const body = open ? (t.steps.map((x, i) => `<div class="stp"><button class="stn ${STC[x.s || 0]}" data-a="stCycle" data-id="${t.id}" data-sid="${x.id}">${i + 1}</button>
-      <div class="stc ${x.s === 2 ? 'ok' : ''}" data-a="stEditStep" data-id="${t.id}" data-sid="${x.id}"><b>${esc(x.t)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ''}</div></div>`).join('') || '<div class="empty" style="padding:14px 0">No steps yet.</div>')
-      + `<button class="add" data-a="stAddStep" data-id="${t.id}">+ Add step</button>` : '';
-    return `<div class="stl ${open ? '' : 'shut'}">
-      <div class="stl-h" data-a="stToggle" data-id="${t.id}"><span class="ic chev ${open ? '' : 'c'}">${ic('chev')}</span>
-        <div class="stl-t"><h2>${esc(t.name)}</h2><div class="stl-sum">${n} step${n === 1 ? '' : 's'}${dn ? ` · ${dn} done` : ''}</div></div>
-        ${t.date ? `<span class="stl-d">${esc(t.date)}</span>` : ''}
-        <button class="ic" data-a="rowEdit" data-kind="Tl" data-id="${t.id}">${ic('edit')}</button></div>${body}</div>`;
-  }).join('');
+  const cur = stCurrent();
+  let bar = '', card = '';
+  if (cur) {
+    stSel = cur.id;
+    const idx = stg.tl.indexOf(cur), n = cur.steps.length, dn = cur.steps.filter(x => x.s === 2).length;
+    const menu = stMenu ? `<div class="stbd" data-a="stMenu"></div><div class="stmenu" role="listbox">${stg.tl.map((t, i) => {
+      const d = t.steps.filter(x => x.s === 2).length;
+      return `<button class="${t.id === cur.id ? 'on' : ''}" role="option" data-a="stPick" data-id="${t.id}"><span class="no">${i + 1}</span><span class="tx">${esc(t.name)}</span><span class="dn">${d}/${t.steps.length}</span></button>`;
+    }).join('')}</div>` : '';
+    bar = `<div class="stbar"><button class="stsel" data-a="stMenu" aria-expanded="${stMenu}" aria-haspopup="listbox"><span class="no">${idx + 1}</span><span class="nm">${esc(cur.name)}</span>${ic('chev')}</button>
+      <button class="btn ghost stpdf" data-a="stPdf" data-id="${cur.id}" aria-label="Export PDF">${ic('pdf')}PDF</button>${menu}</div>`;
+    const body = cur.steps.map((x, i) => stStepHtml(cur, x, i)).join('') || '<div class="empty" style="padding:14px 0">No steps yet.</div>';
+    card = `<div class="stl"><div class="stl-h"><div class="stl-top"><div class="stl-t"><h2>${esc(cur.name)}</h2></div>
+        <button class="ic" data-a="rowEdit" data-kind="Tl" data-id="${cur.id}">${ic('edit')}</button></div>
+        <div class="stl-meta"><span class="stl-sum">${n} step${n === 1 ? '' : 's'}${dn ? ` · ${dn} done` : ''}</span>${cur.date ? `<span class="stl-d">${ic('cal')}${esc(cur.date)}</span>` : ''}</div></div>${body}
+        <button class="add" data-a="stAddStep" data-id="${cur.id}">+ Add step</button></div>`;
+  }
   app.innerHTML = `<div class="wrap">
     <div class="top" style="margin-bottom:8px"><h1 class="t" style="margin:6px 0">Strategy</h1>${editLbl()}</div>
-    ${cards || '<div class="empty">No timelines yet.<br>Add one, or paste your data with JavaScript.</div>'}
+    ${bar}${card || '<div class="empty">No timelines yet.<br>Add one, or paste your data with JavaScript.</div>'}
     <button class="add" data-a="stAddTl">+ Add timeline</button>
     <button class="add" data-a="stJs">${ic('edit')}<span style="display:inline-block;margin-left:8px">Add with JavaScript</span></button></div>`;
+}
+/* PDF of ONE strategy: opens the print dialog in a hidden frame -> choose "Save as PDF" */
+function stPdf(t) {
+  const st = ['#c4413a', '#946610', '#1f8657'], lb = ['Not started', 'Revising', 'Done'];
+  const rows = t.steps.map((x, i) => `<div class="r"><div class="n" style="border-color:${st[x.s || 0]};${x.s === 2 ? `background:${st[2]};color:#fff` : ''}">${i + 1}</div>
+    <div class="c"><div class="t${x.s === 2 ? ' dn' : ''}">${esc(x.t)}</div><div class="m">${x.d ? `<span class="tm">${esc(x.d)}</span>` : ''}<span style="color:${st[x.s || 0]}">${lb[x.s || 0]}</span></div></div></div>`).join('');
+  const dn = t.steps.filter(x => x.s === 2).length;
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(t.name)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet">
+<style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{margin:0;font:14px/1.55 'Instrument Sans','Noto Sans Bengali',system-ui,sans-serif;color:#14181d}
+h1{font-size:22px;line-height:1.35;margin:0 0 6px}.sum{color:#646d78;font-size:12.5px;margin-bottom:18px}.sum .tm{margin-left:8px}
+.r{display:flex;gap:12px;padding:0 0 12px;break-inside:avoid}.n{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid;display:grid;place-items:center;font-weight:800;font-size:13px}
+.c{flex:1;min-width:0;border:1px solid #e2e5ea;border-radius:10px;padding:8px 12px}.t{font-weight:600;font-size:14px}.t.dn{text-decoration:line-through;color:#646d78}
+.m{margin-top:4px;font-size:12px;font-weight:600;display:flex;gap:10px;flex-wrap:wrap}.tm{background:#fff1d2;color:#7a4e00;border-radius:99px;padding:1px 9px}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>
+<h1>${esc(t.name)}</h1><div class="sum">${t.steps.length} step${t.steps.length === 1 ? '' : 's'} · ${dn} done${t.date ? `<span class="tm">${esc(t.date)}</span>` : ''}</div>${rows || '<p>No steps.</p>'}</body></html>`;
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0';
+  document.body.appendChild(f);
+  f.srcdoc = html;
+  f.onload = () => {
+    const w = f.contentWindow, go = () => { try { w.focus(); w.print(); } catch (e) { toast('Print failed'); } setTimeout(() => f.remove(), 60000); };
+    (w.document.fonts && w.document.fonts.ready ? Promise.race([w.document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(go);
+  };
 }
 function stForm(title, fields, canDel) {
   return new Promise(res => {
@@ -972,7 +1037,7 @@ const actions = {
   expAll: id => { findSubject(id).topics.forEach(t => colSet.delete(t.id)); saveCol(); route(); },
   async stAddTl() {
     const v = await stForm('New timeline', [{ ph: 'Title (e.g. French Revolution)' }, { ph: 'Date (e.g. 2 Dec, 2026 or 1789-1799)' }]); if (!v) return;
-    const nt = { id: uid(), name: v[0], date: v[1], steps: [] }; stg.tl.push(nt); stOpen.add(nt.id); saveOpen(); paintStg(); await saveStg();
+    const nt = { id: uid(), name: v[0], date: v[1], steps: [] }; stg.tl.push(nt); stSel = nt.id; try { localStorage.setItem('nn_stsel', nt.id); } catch {} paintStg(); await saveStg();
   },
   async stEditTl(id) {
     const { t } = stFind(id); if (!t) return;
@@ -997,7 +1062,7 @@ const actions = {
   },
   stCycle(id, d) {
     const { x } = stFind(id, d.sid); if (!x) return;
-    x.s = ((x.s || 0) + 1) % 3; paintStg(); saveStg();
+    x.s = ((x.s || 0) + 1) % 3; if (x.s === 2) x.ct = Date.now(); else delete x.ct; paintStg(); saveStg();
   },
   async stJs() {
     const add = await stJsModal(); if (!add) return;
@@ -1021,7 +1086,9 @@ const actions = {
     m.querySelector('#r2').onclick = () => { close(); actions[k[1]](id, d); };
     m.onclick = e => { if (e.target === m) close(); };
   },
-  stToggle(id) { stOpen.has(id) ? stOpen.delete(id) : stOpen.add(id); saveOpen(); paintStg(); },
+  stMenu() { stMenu = !stMenu; paintStg(); },
+  stPick(id) { stSel = id; stMenu = false; try { localStorage.setItem('nn_stsel', id); } catch {} paintStg(); window.scrollTo(0, 0); },
+  stPdf(id) { const { t } = stFind(id); if (t) stPdf(t); },
   theme: () => { localStorage.setItem('nn_theme', resolvedTheme() === 'light' ? 'dark' : 'light'); applyTheme(); route(); },
   noop: () => {},
   restore() {
