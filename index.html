@@ -344,34 +344,6 @@ iframe.full.withnav{left:104px;width:calc(100% - 104px);height:calc(100dvh - 52p
 body:has(#nav.on) .vbar{left:104px}
 .wk-r{grid-template-columns:44px minmax(0,2.4fr) minmax(0,1fr) 110px 110px;padding:10px 14px}
 }
-
-/* ---------- colour pass ---------- */
-:root{--bg:#111215;--s1:#17181c;--s2:#1c1e23;--in:#0f1013;--line:#2a2c33;--line2:#3a3d46;--tx:#e9e7e2;--mu:#9a9ea8;--red:#e5484d;--green:#2fa86a;
---c1:#6ea8fe;--c2:#f2a65a;--c3:#b794f6;--c4:#4fd1b5;--c5:#f687b3;--c6:#e6c35c;--tint:7%}
-:root[data-theme=light]{--bg:#e9ecf3;--s1:#fff;--s2:#fff;--in:#f3f5f9;--line:#c3c9d6;--line2:#a3abbc;--tx:#0d1017;--mu:#424a5a;--faint:#8b93a3;--red:#cf222e;--green:#117a43;
---c1:#1d5fd6;--c2:#c25700;--c3:#7a3fd0;--c4:#007a6c;--c5:#c22a72;--c6:#8f6a00;--tint:9%}
-.card,.wk-r,#nav button{--c:var(--c1)}
-.card:nth-of-type(6n+2),.wk-r:nth-of-type(6n+2),#nav button:nth-child(2){--c:var(--c2)}
-.card:nth-of-type(6n+3),.wk-r:nth-of-type(6n+3),#nav button:nth-child(3){--c:var(--c3)}
-.card:nth-of-type(6n+4),.wk-r:nth-of-type(6n+4),#nav button:nth-child(4){--c:var(--c4)}
-.card:nth-of-type(6n+5),.wk-r:nth-of-type(6n+5){--c:var(--c5)}
-.card:nth-of-type(6n),.wk-r:nth-of-type(6n){--c:var(--c6)}
-.card,.wk-r:not(.wk-h){background:color-mix(in srgb,var(--c) var(--tint),var(--s1));border:1px solid color-mix(in srgb,var(--c) 38%,var(--line));border-left:6px solid var(--c)}
-.card .nm,.wk-n{color:var(--tx)}
-.wk-n{color:var(--c)}
-.meter i:not(.ok){background:var(--c)}
-:root[data-theme=light] .card,:root[data-theme=light] .wk-r:not(.wk-h){box-shadow:0 2px 8px rgba(20,30,60,.09)}
-#nav button .si{color:var(--c)}
-#nav button.on{color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--s1))}
-.sec{color:var(--tx)}
-.sec::before{content:"";width:6px;height:18px;border-radius:9px;background:var(--c1)}
-.sec~.sec::before{background:var(--c3)}
-.add{border:1.5px dashed var(--c1);color:var(--c1);background:color-mix(in srgb,var(--c1) 6%,transparent)}
-h1.t{color:var(--c1)}
-.wk-stats>div:nth-child(1){color:var(--green)}
-.wk-stats>div:nth-child(2){color:var(--c3)}
-.wk-stats>div:nth-child(3){color:var(--c1)}
-.wk-card{border-top:5px solid var(--c1)}
 </style>
 </head>
 <body>
@@ -942,7 +914,7 @@ function resolvedTheme() {
 function applyTheme() {
   const t = resolvedTheme(), de = document.documentElement, m = document.querySelector('meta[name=theme-color]');
   if (de) de.setAttribute('data-theme', t);
-  if (m) m.setAttribute('content', t === 'light' ? '#e9ecf3' : '#111215');
+  if (m) m.setAttribute('content', t === 'light' ? '#f5f5f2' : '#000000');
 }
 applyTheme();
 
