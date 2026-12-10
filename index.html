@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=Sora:wght@600..700&family=Space+Grotesk:wght@500..600&family=Space+Mono:wght@400;700&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet">
 <style>:root{color-scheme:dark;
   --bg:#0f1114;--s1:#16181c;--s2:#1c1f24;--in:#0f1114;
   --line:#25282e;--line2:#363a42;
@@ -302,6 +302,48 @@ h1.t{font-size:24px}.logo{font-size:19px}.nm{font-size:15px}.sub .nm{font-size:1
 .btn.sm{padding:8px 13px;font-size:13px}.hm-ed .fld{gap:8px;align-items:center}.hm-ed .fld input{text-align:center}
 button,[data-a],a,select,input{touch-action:manipulation}
 .sub,.card,.stc{content-visibility:auto;contain-intrinsic-size:auto 72px}
+
+/* ---------- paper look + weekly overview ---------- */
+:root{--bg:#000;--s1:#0b0b0b;--s2:#0b0b0b;--in:#000;--line:#2a2a2a;--line2:#3a3a3a;--tx:#f2f2f2;--mu:#8a8a8a;--faint:#4a4a4a;--red:#d71921;--green:#2fb36b;--lamp:var(--tx);--on-lamp:var(--bg);
+--head:'Sora','Noto Sans Bengali',sans-serif;--sub:'Space Grotesk','Noto Sans Bengali',sans-serif;--sans:'Inter','Noto Sans Bengali',system-ui,sans-serif;--mono:'Space Mono','Noto Sans Bengali',monospace}
+:root[data-theme=light]{--bg:#f5f5f2;--s1:#fff;--s2:#fff;--in:#f5f5f2;--line:#d8d8d2;--line2:#c6c6bf;--tx:#121212;--mu:#6d6d68;--faint:#b8b8b0;--red:#d71921;--green:#14804a;--lamp:var(--tx);--on-lamp:var(--bg)}
+body{line-height:1.7}
+.card{border-radius:20px}
+.btn{border-radius:99px}
+.label,.hero-n small{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.hero-n,.ring-c b{font-family:var(--mono)}
+#nav.on{grid-template-columns:repeat(4,1fr)}
+#nav::before{width:calc((100% - 12px)/4)}
+.wk-wrap{max-width:960px}
+.wk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.wk-bar select{flex:1;min-width:130px;width:auto;border-radius:99px;padding:8px 14px;font:700 14px var(--mono)}
+.wk-bar input,.wk-t input{background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:15px var(--sans);width:100%;min-width:0}
+.wk-card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.wk-stats{display:flex;gap:26px;font:700 26px/1.2 var(--mono)}
+.wk-stats small{display:block;font:11px var(--mono);letter-spacing:.1em;color:var(--mu);text-transform:uppercase}
+.wk-dates{display:flex;gap:8px;margin-top:10px;font:14px var(--mono)}
+.wk-t{display:grid;gap:8px}
+.wk-r{display:grid;grid-template-columns:34px minmax(0,2fr) minmax(0,1fr) 76px 76px;gap:8px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:8px 10px;overflow-wrap:anywhere}
+.wk-h{background:none;border:0;padding:0 10px;font:11px var(--mono);text-transform:uppercase;color:var(--mu)}
+.wk-n{font:700 15px var(--mono)}
+.wk-yn{border:0;border-radius:99px;padding:7px 0;font:700 12px var(--mono);color:#fff;background:var(--red)}
+.wk-yn.y{background:var(--green)}
+.wk-x{grid-column:1/-1;justify-self:end;background:none;border:0;color:var(--red);font-size:12px}
+@media(max-width:560px){.wk-h{display:none}.wk-r{grid-template-columns:30px 1fr 1fr}.wk-r .wk-tp{grid-column:2/-1;font-weight:600}.wk-r .wk-sb{grid-column:2/-1;color:var(--mu);font-size:13px}.wk-r .wk-yn:first-of-type{grid-column:2}}
+
+/* ---------- laptop ---------- */
+@media(min-width:900px){
+body:has(#nav.on){padding-left:104px}
+.wrap{max-width:820px;padding:32px 32px 60px}
+.wk-wrap{max-width:1040px}
+#nav.on{grid-template-columns:1fr;align-content:center;gap:10px;top:0;right:auto;width:104px;padding:0 8px;border-top:0;border-right:1px solid var(--line)}
+#nav::before{display:none}
+#nav button{padding:12px 0;border-radius:16px}
+#nav button.on{background:var(--s1);box-shadow:inset 0 0 0 1px var(--line)}
+iframe.full.withnav{left:104px;width:calc(100% - 104px);height:calc(100dvh - 52px)}
+body:has(#nav.on) .vbar{left:104px}
+.wk-r{grid-template-columns:44px minmax(0,2.4fr) minmax(0,1fr) 110px 110px;padding:10px 14px}
+}
 </style>
 </head>
 <body>
@@ -872,7 +914,7 @@ function resolvedTheme() {
 function applyTheme() {
   const t = resolvedTheme(), de = document.documentElement, m = document.querySelector('meta[name=theme-color]');
   if (de) de.setAttribute('data-theme', t);
-  if (m) m.setAttribute('content', t === 'light' ? '#f4f5f7' : '#0f1114');
+  if (m) m.setAttribute('content', t === 'light' ? '#f5f5f2' : '#000000');
 }
 applyTheme();
 
@@ -916,10 +958,10 @@ async function syncNow(silent) {
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(true); }, 60000);
 
 /* ---------- bottom tabs, collapsible topics, routine page ---------- */
-const NAV = [['home', 'Notes', 'book'], ['strategy', 'Strategy', 'chart'], ['routine', 'Routine', 'list'], ['study', 'Study', 'clock'], ['deadline', 'Deadlines', 'cal']];
+const NAV = [['home', 'Notes', 'book'], ['routine', 'Routine', 'list'], ['weekly', 'Weekly', 'chart'], ['deadline', 'Deadlines', 'cal']];
 function setNav(k, id) {
   const n = document.getElementById('nav'); if (!n) return;
-  const cur = k === 'dl' ? 'deadline' : k === 'stu' ? 'study' : k === 'routine' ? 'routine' : k === 'st' ? 'strategy' : 'home', idx = NAV.findIndex(x => x[0] === cur);
+  const cur = k === 'dl' ? 'deadline' : k === 'wk' ? 'weekly' : k === 'routine' ? 'routine' : 'home', idx = NAV.findIndex(x => x[0] === cur);
   n.className = (k === 'e' || k === 'v') ? '' : 'on';
   if (n.children.length !== NAV.length) n.innerHTML = NAV.map(([a, l, i]) => `<button data-a="nav" data-id="${a}">${ic(i)}<span>${l}</span></button>`).join('');
   n.style.setProperty('--idx', idx);
@@ -1081,7 +1123,7 @@ const stFind = (tid, sid) => { const t = stg.tl.find(x => x.id === tid); return 
 
 /* ---------- actions ---------- */
 const actions = {
-  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'strategy' ? '/st' : id === 'study' ? '/stu' : id === 'deadline' ? '/dl' : '/'),
+  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'weekly' ? '/wk' : id === 'deadline' ? '/dl' : '/'),
   toggleTopic: id => { colSet.has(id) ? colSet.delete(id) : colSet.add(id); saveCol(); route(); },
   colAll: id => { findSubject(id).topics.forEach(t => colSet.add(t.id)); saveCol(); route(); },
   expAll: id => { findSubject(id).topics.forEach(t => colSet.delete(t.id)); saveCol(); route(); },
@@ -1153,7 +1195,7 @@ const actions = {
       try {
         tree = b.tree; normTree(); prompts = b.prompts || []; if (b.log) studyLog = b.log;
         for (const [id, html] of Object.entries(b.pages || {})) { const v = Date.now(), hit = findSub(id); if (hit) hit.x.v = v; await api('savePage', { id, html, v }); }
-        await api('saveTree', { tree }); await api('savePrompts', { prompts }); if (b.log) await api('saveLog', { log: studyLog }); toast('Restored'); route();
+        await api('saveTree', { tree }); await api('savePrompts', { prompts }); if (b.log) await api('saveLog', { log: studyLog }); for (const k of ['weekly', 'strategy']) if (b[k] && Object.keys(b[k]).length) await api('saveProgress', { id: k, data: b[k] }); toast('Restored'); route();
       } catch (e) { toast('Failed: ' + e.message); }
     };
     inp.click();
@@ -1196,7 +1238,8 @@ const actions = {
     toast('Preparing backup…');
     try {
       const pages = await fetchPages(tree.subjects.flatMap(s => s.topics.flatMap(t => t.subs)).concat(tree.routine && tree.routine.locked ? [{ id: 'routine', locked: true }] : []));
-      saveFile(new Blob([JSON.stringify({ exported: new Date().toISOString(), tree, pages, prompts, log: studyLog }, null, 1)], { type: 'application/json' }), 'notes-backup-' + today() + '.json');
+      const extra = {}; for (const k of ['weekly', 'strategy']) extra[k] = (await api('getProgress', { id: k })).data;
+      saveFile(new Blob([JSON.stringify({ ...extra, exported: new Date().toISOString(), tree, pages, prompts, log: studyLog }, null, 1)], { type: 'application/json' }), 'notes-backup-' + today() + '.json');
     } catch (e) { toast('Failed: ' + e.message); }
   },
   home: () => go('/'),
@@ -1404,6 +1447,72 @@ Object.assign(actions, {
   async dlDel(id) { if (!await ask({ title: 'Delete deadline?', input: false, ok: 'Delete', danger: true })) return; studyLog.deadlines = dlList().filter(x => x.id !== id); await saveSL(); viewDeadlines(); },
   dlSort: () => { dlOrder = dlOrder === 'asc' ? 'desc' : 'asc'; localStorage.setItem('nn_dlsort', dlOrder); viewDeadlines(); }
 });
+/* ---------- weekly overview (saved as progress id 'weekly': server + offline outbox) ---------- */
+let wk = null, wkDraft = null;
+const wkNew = n => ({ id: uid(), name: 'Week-' + String(n).padStart(2, '0'), from: '', to: '', rows: [] });
+const wkRow = () => ({ id: uid(), topic: '', subject: '', st: false, nt: false });
+const wkSave = () => api('saveProgress', { id: 'weekly', data: wk }).catch(e => toast('Save failed: ' + e.message));
+const wkData = () => wkDraft || wk;
+const wkCur = () => { const d = wkData(); return d.list.find(w => w.id === d.sel) || d.list[0]; };
+function wkCommit() { wk = wkDraft; wkDraft = null; return wkSave(); }
+async function viewWeekly() {
+  if (wkDraft) return wkPaint();
+  app.innerHTML = '<div class="wrap"><div class="empty">Loading…</div></div>';
+  try {
+    const j = await api('getProgress', { id: 'weekly' });
+    if (location.hash !== '#/wk') return;
+    if (j.data && Array.isArray(j.data.list) && j.data.list.length) wk = j.data;
+    else { const w = wkNew(1); wk = { sel: w.id, list: [w] }; }
+    wkPaint();
+  } catch (e) {
+    if (location.hash === '#/wk') app.innerHTML = `<div class="wrap"><div class="empty">Could not load your weeks. ${esc(e.message)}<br><br><button class="btn ghost" onclick="viewWeekly()">Retry</button></div></div>`;
+  }
+}
+function wkPaint() {
+  const d = wkData(), w = wkCur(), ed = !!wkDraft, n = w.rows.length;
+  const yn = (r, k, l) => `<button class="wk-yn ${r[k] ? 'y' : ''}" data-w="${k}" data-r="${r.id}">${l} ${r[k] ? 'Yes' : 'No'}</button>`;
+  const cell = (r, k, c, l) => ed ? `<input class="${c}" data-f="${k}" data-r="${r.id}" value="${esc(r[k]).replace(/"/g, '&quot;')}" placeholder="${l}">` : `<div class="${c}">${esc(r[k]) || '—'}</div>`;
+  app.innerHTML = `<div class="wrap wk-wrap" id="wk"><h1 class="t">Weekly overview</h1>
+  <div class="wk-bar"><select data-f="sel">${d.list.map(x => `<option value="${x.id}" ${x === w ? 'selected' : ''}>${esc(x.name)}${x.from ? ' · ' + x.from + ' to ' + x.to : ''}</option>`).join('')}</select>
+    <button class="btn ghost mini" data-w="pdf">PDF</button><button class="btn mini" data-w="edit">${ed ? 'Save' : 'Edit'}</button>
+    <button class="btn ghost mini" data-a="theme" aria-label="Light or dark">${resolvedTheme() === 'light' ? '☾' : '☀'}</button></div>
+  <div class="wk-card"><div class="wk-stats"><div>${w.rows.filter(r => r.st).length}<small>Studied</small></div><div>${w.rows.filter(r => r.nt).length}<small>Notes</small></div><div>${n}<small>Topics</small></div></div>
+    <div class="wk-dates">${ed ? `<input type="date" data-f="from" value="${w.from}"><input type="date" data-f="to" value="${w.to}">` : w.from || w.to ? `${w.from || '…'} → ${w.to || '…'}` : 'Tap Edit to set the date range'}</div></div>
+  <div class="wk-t"><div class="wk-r wk-h"><div>No</div><div>Topic name</div><div>Subject</div><div>Studied</div><div>Note</div></div>
+  ${w.rows.map((r, i) => `<div class="wk-r"><div class="wk-n">${i + 1}</div>${cell(r, 'topic', 'wk-tp', 'Topic name')}${cell(r, 'subject', 'wk-sb', 'Subject')}${yn(r, 'st', 'Study')}${yn(r, 'nt', 'Note')}${ed ? `<button class="wk-x" data-w="del" data-r="${r.id}">Remove topic</button>` : ''}</div>`).join('') || '<div class="empty">No topics yet. Add your first one.</div>'}</div>
+  <button class="add" data-w="add">+ Add topic</button><button class="add" data-w="week">+ New week</button></div>`;
+}
+app.addEventListener('input', e => {
+  const el = e.target, f = el.dataset.f; if (!f || !el.closest('#wk')) return;
+  if (f === 'sel') { wkData().sel = el.value; if (!wkDraft) wkSave(); return wkPaint(); }
+  const t = el.dataset.r ? wkCur().rows.find(r => r.id === el.dataset.r) : wkCur(); t[f] = el.value;
+});
+app.addEventListener('click', async e => {
+  const el = e.target.closest('[data-w]'); if (!el || !el.closest('#wk')) return;
+  const a = el.dataset.w, w = wkCur();
+  if (a === 'pdf') return wkPdf(w);
+  if (a === 'edit') { if (wkDraft) { await wkCommit(); toast('Saved'); } else wkDraft = JSON.parse(JSON.stringify(wk)); return wkPaint(); }
+  if (a === 'st' || a === 'nt') { const r = w.rows.find(r => r.id === el.dataset.r); r[a] = !r[a]; }
+  else {
+    if (!wkDraft) wkDraft = JSON.parse(JSON.stringify(wk));
+    const x = wkCur();
+    if (a === 'add') x.rows.push(wkRow());
+    if (a === 'del') x.rows = x.rows.filter(r => r.id !== el.dataset.r);
+    if (a === 'week') { const nw = wkNew(wkDraft.list.length + 1); wkDraft.list.push(nw); wkDraft.sel = nw.id; }
+    return wkPaint();
+  }
+  if (!wkDraft) wkSave();
+  wkPaint();
+});
+window.addEventListener('pagehide', () => { if (wkDraft) wkCommit(); });
+function wkPdf(w) {
+  const html = `<!doctype html><meta charset="utf-8"><title>${esc(w.name)}</title><style>body{font:14px/1.6 'Noto Sans Bengali',system-ui,sans-serif;color:#121212;background:#fff}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}.y,.n{color:#fff;background:#d71921;text-align:center}.y{background:#14804a}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><h2>${esc(w.name)}</h2><p>${w.from} → ${w.to}</p><table><tr><th>No</th><th>Topic name</th><th>Subject</th><th>Studied</th><th>Note</th></tr>${w.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.topic)}</td><td>${esc(r.subject)}</td>${[r.st, r.nt].map(v => `<td class="${v ? 'y' : 'n'}">${v ? 'Yes' : 'No'}</td>`).join('')}</tr>`).join('')}</table>`;
+  if (IS_APP) return saveFile(new Blob([html], { type: 'text/html' }), w.name + '.html');
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0';
+  f.onload = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); };
+  f.srcdoc = html; document.body.appendChild(f);
+}
+
 function route() {
   app.dataset.ok = '1';
   const fresh = location.hash !== lastHash; lastHash = location.hash;
@@ -1412,11 +1521,11 @@ function route() {
   if (!pass) return viewLogin();
   const [, k, id] = (location.hash.slice(1) || '/').split('/');
   flush(); cur = null;
+  if (wkDraft && k !== 'wk') wkCommit();
   window.scrollTo(0, 0);
   setNav(k, id);
   if (k === 'routine') return viewRoutine();
-  if (k === 'st') return viewStrategy();
-  if (k === 'stu') return viewStudyTab();
+  if (k === 'wk') return viewWeekly();
   if (k === 'dl') return viewDeadlines();
   if (k === 'r') return viewRev();
   if (k === 's') return viewSubject(id);
@@ -1426,7 +1535,7 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 
-const busy = () => { const k = (location.hash.split('/')[1] || ''); return k === 'e' || k === 'v' || hmEdit || !!document.querySelector('.modal'); };
+const busy = () => { const k = (location.hash.split('/')[1] || ''); return k === 'e' || k === 'v' || !!wkDraft || !!document.querySelector('.modal'); };
 async function refresh(first) {
   try {
     await flushOutbox();
