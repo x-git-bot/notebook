@@ -348,6 +348,47 @@ body:has(#nav.on) .vbar{left:104px}
 .wk-r{grid-template-columns:44px minmax(0,2.4fr) minmax(0,1fr) 110px 110px;padding:10px 14px}
 }
 
+/* ---------- weekly: colour dots, graphs, revision ---------- */
+.wk-h div:nth-child(n+4){text-align:center}
+.wk-yn{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;justify-self:center}
+.wk-yn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wk-rv{display:flex;gap:7px;justify-content:center;min-height:14px}
+.rv{display:inline-block;width:14px;height:14px;border-radius:50%;border:0;padding:0;background:transparent;box-shadow:inset 0 0 0 2px var(--faint)}
+.rv.ok{background:var(--green);box-shadow:none}
+.rv.due{background:var(--red);box-shadow:none}
+.rv.big{width:26px;height:26px}
+.rv-h{font:11px var(--mono);letter-spacing:.1em;color:var(--mu);text-transform:uppercase;margin-bottom:6px}
+.rv-i{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.rv-h+.rv-i{border-top:0}
+.rv-i b{display:block;font:600 14px var(--sans);overflow-wrap:anywhere}
+.rv-i small{display:block;color:var(--mu);font:12px var(--mono)}
+.rv-i em{font:700 11px var(--mono);font-style:normal;color:var(--mu);white-space:nowrap}
+.rv-ok{display:flex;align-items:center;gap:10px;color:var(--mu);font:13px var(--mono)}
+.rv-up{margin-top:6px}.rv-up summary{cursor:pointer;color:var(--mu);font:12px var(--mono);padding:6px 0}
+.gr{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.gr-ring{position:relative;width:132px;height:132px;justify-self:center}
+.gr-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gr-ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.gr-t{stroke:var(--line);stroke:color-mix(in srgb,var(--red) 26%,transparent)}
+.gr-g{stroke:var(--green)}.gr-g.n{opacity:.5}
+.gr-ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 24px var(--mono)}
+.gr-s{display:grid;grid-template-columns:minmax(64px,28%) 1fr;gap:10px;align-items:center;margin:9px 0}
+.gr-s span{font:12px var(--mono);color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-bb{display:grid;gap:4px}
+.gr-b{height:8px;border-radius:9px;background:var(--line);background:color-mix(in srgb,var(--red) 26%,transparent);overflow:hidden}
+.gr-b i{display:block;height:100%;width:calc(var(--f)*100%);background:var(--green);border-radius:9px}
+.gr-b.n{height:5px}.gr-b.n i{opacity:.5}
+.gr-cap{font:11px var(--mono);color:var(--mu);margin-top:10px}
+.gr-w{display:block;margin-top:16px;max-width:100%;height:auto}
+.gr-w .t{fill:var(--line);fill:color-mix(in srgb,var(--red) 26%,transparent)}
+.gr-w .g{fill:var(--green)}
+.gr-w .m{fill:var(--tx)}
+.gr-w .on{stroke:var(--tx);stroke-width:1.5;fill:none}
+.gr-w text{font:9px var(--mono);fill:var(--mu);text-anchor:middle}
+@media(min-width:561px){.wk-r{grid-template-columns:34px minmax(0,2fr) minmax(0,1fr) 44px 44px 84px}}
+@media(min-width:900px){.wk-r{grid-template-columns:44px minmax(0,2.4fr) minmax(0,1fr) 52px 52px 90px}}
+@media(max-width:560px){.gr{grid-template-columns:1fr}.wk-r .wk-yn{justify-self:start}.wk-r .wk-rv{grid-column:2/-1;justify-content:flex-start}}
+
 /* ---------- PDF and image files ---------- */
 .fico{flex:none;width:34px;height:34px;margin:6px 8px 0 4px;border:1px solid var(--line2);border-radius:8px;display:grid;place-items:center;font:700 10px var(--mono);color:var(--red)}
 .sub>.btn.mini{margin-top:4px;flex:none}
@@ -590,7 +631,7 @@ const subIdsOfSubject = s => s.topics.flatMap(subIdsOfTopic);
 const sha = async s => (window.crypto && crypto.subtle) ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nn:' + s)))].map(b => b.toString(16).padStart(2, '0')).join('') : 'p:' + s;
 /* ---------- visual helpers ---------- */
 function markSvg() {
-  return `<svg viewBox="0 0 96 96" fill="none"><rect width="96" height="96" fill="#16181c"/><rect x="27" y="20" width="42" height="56" rx="6" fill="#ece9e2"/><path d="M52 20h11v26l-5.5-4.5L52 46z" fill="#d71921"/><path d="M35 58h26M35 66h18" stroke="#9a9ea6" stroke-width="3" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 96 96" fill="none"><rect width="96" height="96" fill="#0b0b0b"/><circle cx="27.0" cy="27.0" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="27.0" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="37.5" r="3.6" fill="#f2f2f2"/><circle cx="37.5" cy="37.5" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="37.5" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="48.0" r="3.6" fill="#f2f2f2"/><circle cx="48.0" cy="48.0" r="3.6" fill="#d71921"/><circle cx="69.0" cy="48.0" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="58.5" r="3.6" fill="#f2f2f2"/><circle cx="58.5" cy="58.5" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="58.5" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="69.0" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="69.0" r="3.6" fill="#f2f2f2"/></svg>`;
 }
 const TILES = ['#7c9cff','#d71921','#6cc496','#e5766f','#a68cff','#5fc3d6'];
 const tileOf = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.codePointAt(0)) >>> 0; return TILES[h % TILES.length]; };
@@ -1484,11 +1525,52 @@ Object.assign(actions, {
 /* ---------- weekly overview (saved as progress id 'weekly': server + offline outbox) ---------- */
 let wk = null, wkDraft = null;
 const wkNew = n => ({ id: uid(), name: 'Week-' + String(n).padStart(2, '0'), from: '', to: '', rows: [] });
-const wkRow = () => ({ id: uid(), topic: '', subject: '', st: false, nt: false });
+const wkRow = () => ({ id: uid(), topic: '', subject: '', st: false, nt: false, rv: [false, false, false] });
 const wkSave = () => api('saveProgress', { id: 'weekly', data: wk }).catch(e => toast('Save failed: ' + e.message));
 const wkData = () => wkDraft || wk;
 const wkCur = () => { const d = wkData(); return d.list.find(w => w.id === d.sel) || d.list[0]; };
 function wkCommit() { wk = wkDraft; wkDraft = null; return wkSave(); }
+const RV_GAPS = [1, 5, 13];   // revise 1, 5 and 13 days after a topic is finished
+const dayAdd = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+const dayDiff = (a, b) => Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 864e5);
+const wkRows = () => wkData().list.flatMap(w => w.rows);
+const rvDue = (r, i) => dayAdd(r.dn, RV_GAPS[i]);
+const rvShort = s => new Date(s + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+function rvList() {
+  const t = today(), due = [], soon = [];
+  for (const r of wkRows()) {
+    if (!r.dn) continue; const rv = r.rv || [];
+    const i = RV_GAPS.findIndex((_, k) => !rv[k]); if (i < 0) continue;
+    const dd = dayDiff(rvDue(r, i), t); (dd <= 0 ? due : soon).push({ r, i, dd });
+  }
+  due.sort((a, b) => a.dd - b.dd); soon.sort((a, b) => a.dd - b.dd); return { due, soon };
+}
+const rvDots = r => `<div class="wk-rv">${r.dn ? RV_GAPS.map((g, i) => `<button class="rv ${(r.rv || [])[i] ? 'ok' : dayDiff(rvDue(r, i), today()) <= 0 ? 'due' : ''}" data-w="rv" data-r="${r.id}" data-i="${i}" aria-label="Revision ${i + 1}"></button>`).join('') : ''}</div>`;
+function rvCard() {
+  const { due, soon } = rvList(), any = wkRows().some(r => r.dn);
+  const item = ({ r, i, dd }, late) => `<div class="rv-i">${late ? `<button class="rv due big" data-w="rv" data-r="${r.id}" data-i="${i}" aria-label="Mark revised"></button>` : '<span class="rv big"></span>'}<div><b>${esc(r.topic) || '—'}</b><small>${esc(r.subject)}</small></div><em>R${i + 1} · ${late ? (dd < 0 ? -dd + 'd late' : 'today') : rvShort(rvDue(r, i))}</em></div>`;
+  const body = !any ? '<div class="rv-ok"><span class="rv"></span>Mark a topic studied to start its revision plan</div>'
+    : due.length ? due.slice(0, 8).map(x => item(x, true)).join('') + (due.length > 8 ? `<div class="rv-ok">+${due.length - 8} more</div>` : '')
+    : '<div class="rv-ok"><span class="rv ok big"></span>All caught up</div>';
+  return `<div class="wk-card"><div class="rv-h">Revise</div>${body}${soon.length ? `<details class="rv-up"><summary>Coming up · ${soon.length}</summary>${soon.slice(0, 6).map(x => item(x, false)).join('')}</details>` : ''}</div>`;
+}
+function wkGraph(w, d) {
+  const n = w.rows.length; if (!n) return '';
+  const cnt = (rows, k) => rows.filter(r => r[k]).length, pc = (rows, k) => rows.length ? cnt(rows, k) / rows.length : 0;
+  const arc = (r, p, c) => p > 0 ? `<circle class="gr-g ${c}" cx="50" cy="50" r="${r}" pathLength="100" stroke-dasharray="${(p * 100).toFixed(1)} 100"/>` : '';
+  const ring = `<div class="gr-ring"><svg viewBox="0 0 100 100"><circle class="gr-t" cx="50" cy="50" r="42"/><circle class="gr-t" cx="50" cy="50" r="30"/>${arc(42, pc(w.rows, 'st'), '')}${arc(30, pc(w.rows, 'nt'), 'n')}</svg><b>${Math.round(pc(w.rows, 'st') * 100)}%</b></div>`;
+  const g = {}; w.rows.forEach(r => (g[(r.subject || '').trim() || '—'] ||= []).push(r));
+  const subs = Object.entries(g).sort((a, b) => b[1].length - a[1].length).slice(0, 6).map(([k, rs]) => `<div class="gr-s"><span>${esc(k)}</span><div class="gr-bb"><div class="gr-b"><i style="--f:${pc(rs, 'st').toFixed(3)}"></i></div><div class="gr-b n"><i style="--f:${pc(rs, 'nt').toFixed(3)}"></i></div></div></div>`).join('');
+  const L = d.list.slice(-8); let trend = '';
+  if (L.length > 1) {
+    const bw = 16, gp = 14, H = 70, W = gp + L.length * (bw + gp);
+    trend = `<svg class="gr-w" viewBox="0 0 ${W} ${H + 18}" style="width:${W * 1.5}px">${L.map((x, i) => {
+      const X = gp + i * (bw + gp), sp = pc(x.rows, 'st'), np = pc(x.rows, 'nt'), lb = (x.name.match(/\d+/g) || [i + 1]).pop().slice(-2);
+      return `<rect class="t" x="${X}" y="0" width="${bw}" height="${H}" rx="5"/>${sp > 0 ? `<rect class="g" x="${X}" y="${(H - sp * H).toFixed(1)}" width="${bw}" height="${(sp * H).toFixed(1)}" rx="5"/>` : ''}${np > 0 ? `<rect class="m" x="${X - 3}" y="${(H - np * H - 1).toFixed(1)}" width="${bw + 6}" height="2" rx="1"/>` : ''}${x === w ? `<rect class="on" x="${X - 2}" y="-2" width="${bw + 4}" height="${H + 4}" rx="7"/>` : ''}<text x="${X + bw / 2}" y="${H + 14}">${lb}</text>`;
+    }).join('')}</svg>`;
+  }
+  return `<div class="wk-card"><div class="gr">${ring}<div>${subs}</div></div>${trend}<div class="gr-cap">outer ring / long bar = study · inner ring / short bar = notes</div></div>`;
+}
 async function viewWeekly() {
   if (wkDraft) return wkPaint();
   app.innerHTML = '<div class="wrap"><div class="empty">Loading…</div></div>';
@@ -1504,7 +1586,8 @@ async function viewWeekly() {
 }
 function wkPaint() {
   const d = wkData(), w = wkCur(), ed = !!wkDraft, n = w.rows.length;
-  const yn = (r, k, l) => `<button class="wk-yn ${r[k] ? 'y' : ''}" data-w="${k}" data-r="${r.id}">${l} ${r[k] ? 'Yes' : 'No'}</button>`;
+  const IC = { st: '<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>', nt: '<svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5zM14 6.5l3.5 3.5"/></svg>' };
+  const yn = (r, k, l) => `<button class="wk-yn ${r[k] ? 'y' : ''}" data-w="${k}" data-r="${r.id}" aria-label="${l}">${IC[k]}</button>`;
   const cell = (r, k, c, l) => ed ? `<input class="${c}" data-f="${k}" data-r="${r.id}" value="${esc(r[k]).replace(/"/g, '&quot;')}" placeholder="${l}">` : `<div class="${c}">${esc(r[k]) || '—'}</div>`;
   app.innerHTML = `<div class="wrap wk-wrap" id="wk"><h1 class="t">Weekly overview</h1>
   <div class="wk-bar"><select data-f="sel">${d.list.map(x => `<option value="${x.id}" ${x === w ? 'selected' : ''}>${esc(x.name)}${x.from ? ' · ' + x.from + ' to ' + x.to : ''}</option>`).join('')}</select>
@@ -1512,8 +1595,9 @@ function wkPaint() {
     <button class="btn ghost mini" data-a="theme" aria-label="Light or dark">${resolvedTheme() === 'light' ? '☾' : '☀'}</button></div>
   <div class="wk-card"><div class="wk-stats"><div>${w.rows.filter(r => r.st).length}<small>Studied</small></div><div>${w.rows.filter(r => r.nt).length}<small>Notes</small></div><div>${n}<small>Topics</small></div></div>
     <div class="wk-dates">${ed ? `<input type="date" data-f="from" value="${w.from}"><input type="date" data-f="to" value="${w.to}">` : w.from || w.to ? `${w.from || '…'} → ${w.to || '…'}` : 'Tap Edit to set the date range'}</div></div>
-  <div class="wk-t"><div class="wk-r wk-h"><div>No</div><div>Topic name</div><div>Subject</div><div>Studied</div><div>Note</div></div>
-  ${w.rows.map((r, i) => `<div class="wk-r"><div class="wk-n">${i + 1}</div>${cell(r, 'topic', 'wk-tp', 'Topic name')}${cell(r, 'subject', 'wk-sb', 'Subject')}${yn(r, 'st', 'Study')}${yn(r, 'nt', 'Note')}${ed ? `<button class="wk-x" data-w="del" data-r="${r.id}">Remove topic</button>` : ''}</div>`).join('') || '<div class="empty">No topics yet. Add your first one.</div>'}</div>
+  ${rvCard()}${wkGraph(w, d)}
+  <div class="wk-t"><div class="wk-r wk-h"><div>No</div><div>Topic name</div><div>Subject</div><div>Study</div><div>Note</div><div>Revise</div></div>
+  ${w.rows.map((r, i) => `<div class="wk-r"><div class="wk-n">${i + 1}</div>${cell(r, 'topic', 'wk-tp', 'Topic name')}${cell(r, 'subject', 'wk-sb', 'Subject')}${yn(r, 'st', 'Study')}${yn(r, 'nt', 'Note')}${rvDots(r)}${ed ? `<button class="wk-x" data-w="del" data-r="${r.id}">Remove topic</button>` : ''}</div>`).join('') || '<div class="empty">No topics yet. Add your first one.</div>'}</div>
   <button class="add" data-w="add">+ Add topic</button><button class="add" data-w="week">+ New week</button></div>`;
 }
 app.addEventListener('input', e => {
@@ -1526,7 +1610,11 @@ app.addEventListener('click', async e => {
   const a = el.dataset.w, w = wkCur();
   if (a === 'pdf') return wkPdf(w);
   if (a === 'edit') { if (wkDraft) { await wkCommit(); toast('Saved'); } else wkDraft = JSON.parse(JSON.stringify(wk)); return wkPaint(); }
-  if (a === 'st' || a === 'nt') { const r = w.rows.find(r => r.id === el.dataset.r); r[a] = !r[a]; }
+  if (a === 'rv') { const r = wkRows().find(r => r.id === el.dataset.r); if (!r) return; const i = +el.dataset.i; r.rv = r.rv || [false, false, false]; r.rv[i] = !r.rv[i]; }
+  else if (a === 'st' || a === 'nt') {
+    const r = w.rows.find(r => r.id === el.dataset.r); r[a] = !r[a];
+    if (a === 'st') { if (r.st) { if (!r.dn) { r.dn = today(); r.rv = [false, false, false]; } } else { delete r.dn; r.rv = [false, false, false]; } }
+  }
   else {
     if (!wkDraft) wkDraft = JSON.parse(JSON.stringify(wk));
     const x = wkCur();
@@ -1540,7 +1628,7 @@ app.addEventListener('click', async e => {
 });
 window.addEventListener('pagehide', () => { if (wkDraft) wkCommit(); });
 function wkPdf(w) {
-  const html = `<!doctype html><meta charset="utf-8"><title>${esc(w.name)}</title><style>body{font:14px/1.6 'Noto Sans Bengali',system-ui,sans-serif;color:#121212;background:#fff}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}.y,.n{color:#fff;background:#d71921;text-align:center}.y{background:#14804a}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><h2>${esc(w.name)}</h2><p>${w.from} → ${w.to}</p><table><tr><th>No</th><th>Topic name</th><th>Subject</th><th>Studied</th><th>Note</th></tr>${w.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.topic)}</td><td>${esc(r.subject)}</td>${[r.st, r.nt].map(v => `<td class="${v ? 'y' : 'n'}">${v ? 'Yes' : 'No'}</td>`).join('')}</tr>`).join('')}</table>`;
+  const html = `<!doctype html><meta charset="utf-8"><title>${esc(w.name)}</title><style>body{font:14px/1.6 'Noto Sans Bengali',system-ui,sans-serif;color:#121212;background:#fff}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}td.y,td.n{width:60px}.y,.n{color:#fff;background:#d71921;text-align:center}.y{background:#14804a}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><h2>${esc(w.name)}</h2><p>${w.from} → ${w.to}</p><table><tr><th>No</th><th>Topic name</th><th>Subject</th><th>Studied</th><th>Note</th></tr>${w.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.topic)}</td><td>${esc(r.subject)}</td>${[r.st, r.nt].map(v => `<td class="${v ? 'y' : 'n'}">&nbsp;</td>`).join('')}</tr>`).join('')}</table>`;
   if (IS_APP) return saveFile(new Blob([html], { type: 'text/html' }), w.name + '.html');
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0';
   f.onload = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); };
