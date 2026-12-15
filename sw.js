@@ -1,7 +1,7 @@
 // Offline-first shell: the app opens with no internet. Notes data is cached in IndexedDB by index.html.
-const CACHE = 'notes-shell-v24';
+const CACHE = 'notes-shell-v25';
 const SHELL = ['/', '/index.html', '/manifest.json', '/template.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon.svg', '/icons/apple-touch-icon.png'];
-const FONTS = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
+const FONTS = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com)$/;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
