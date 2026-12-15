@@ -60,6 +60,12 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Full screen and back button
+        working-directory: android-app
+        run: |
+          D=android/app/src/main/java/com/mynotes/nothing
+          cp MainActivity.java $D/MainActivity.java
+
       - name: Icon and splash (optional)
         working-directory: android-app
         continue-on-error: true
