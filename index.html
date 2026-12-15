@@ -7,6 +7,8 @@
 <script>(function(){try{var t=localStorage.getItem("nn_theme");if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Notes</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
@@ -202,6 +204,7 @@ iframe.full.withnav{height:calc(100vh - 116px - env(safe-area-inset-top) - env(s
 .lg{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--mu);margin-top:10px}
 .lg i{width:13px;height:13px;border-radius:3px;display:inline-block}
 .fld{display:flex;gap:8px;align-items:center;margin-top:10px}
+.box .fld{margin:0 0 12px}.box .fld input,.box .fld select{margin:0}
 .fld input{flex:1;min-width:0;background:var(--in);color:var(--tx);border:1px solid var(--line2);border-radius:10px;padding:11px 12px;font-family:var(--sans);font-size:14.5px}
 .stg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .stg div{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
@@ -228,8 +231,8 @@ iframe.full.withnav{height:calc(100vh - 116px - env(safe-area-inset-top) - env(s
 @keyframes growX{from{transform:scaleX(0)}}
 
 /* strategy tab */
-:root{--tm-bg:rgba(214,173,98,.16);--tm-fg:#efcf8e;--tm-bd:rgba(214,173,98,.35);--ok-bg:#2f9e6b;--ok-tx:#fff;--ok-chip:rgba(255,255,255,.22)}
-:root[data-theme=light]{--tm-bg:#fff1d2;--tm-fg:#7a4e00;--tm-bd:#f0cf8a;--ok-bg:#1f8657;--ok-tx:#fff;--ok-chip:rgba(255,255,255,.24)}
+:root{--tm-bg:rgba(215,25,33,.16);--tm-fg:#ff8a8f;--tm-bd:rgba(215,25,33,.4);--ok-bg:#2f9e6b;--ok-tx:#fff;--ok-chip:rgba(255,255,255,.22)}
+:root[data-theme=light]{--tm-bg:#fde8e8;--tm-fg:#b3121a;--tm-bd:#f0b4b4;--ok-bg:#1f8657;--ok-tx:#fff;--ok-chip:rgba(255,255,255,.24)}
 .stl{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px 14px 14px;margin-bottom:14px}
 .stl-h{display:block;margin:0 0 16px}
 .stl-h h2{margin:0;min-width:0;font-family:var(--head);font-weight:700;font-size:clamp(17px,5vw,21px);letter-spacing:-.01em;line-height:1.35;overflow-wrap:anywhere;word-break:normal}
@@ -304,9 +307,9 @@ button,[data-a],a,select,input{touch-action:manipulation}
 .sub,.card,.stc{content-visibility:auto;contain-intrinsic-size:auto 72px}
 
 /* ---------- paper look + weekly overview ---------- */
-:root{--bg:#000;--s1:#0b0b0b;--s2:#0b0b0b;--in:#000;--line:#2a2a2a;--line2:#3a3a3a;--tx:#f2f2f2;--mu:#8a8a8a;--faint:#4a4a4a;--red:#d71921;--green:#2fb36b;--lamp:var(--tx);--on-lamp:var(--bg);
+:root{--bg:#000;--s1:#0b0b0b;--s2:#0b0b0b;--in:#000;--line:#2a2a2a;--line2:#3a3a3a;--tx:#f2f2f2;--mu:#8a8a8a;--faint:#4a4a4a;--red:#d71921;--gold:var(--red);--violet:var(--red);--green:#2fb36b;--lamp:var(--tx);--on-lamp:var(--bg);
 --head:'Sora','Noto Sans Bengali',sans-serif;--sub:'Space Grotesk','Noto Sans Bengali',sans-serif;--sans:'Inter','Noto Sans Bengali',system-ui,sans-serif;--mono:'Space Mono','Noto Sans Bengali',monospace}
-:root[data-theme=light]{--bg:#f5f5f2;--s1:#fff;--s2:#fff;--in:#f5f5f2;--line:#d8d8d2;--line2:#c6c6bf;--tx:#121212;--mu:#6d6d68;--faint:#b8b8b0;--red:#d71921;--green:#14804a;--lamp:var(--tx);--on-lamp:var(--bg)}
+:root[data-theme=light]{--bg:#f5f5f2;--s1:#fff;--s2:#fff;--in:#f5f5f2;--line:#d8d8d2;--line2:#c6c6bf;--tx:#121212;--mu:#6d6d68;--faint:#b8b8b0;--red:#d71921;--gold:var(--red);--violet:var(--red);--green:#14804a;--lamp:var(--tx);--on-lamp:var(--bg)}
 body{line-height:1.7}
 .card{border-radius:20px}
 .btn{border-radius:99px}
@@ -364,7 +367,7 @@ body:has(#nav.on) .vbar{left:104px}
   };
   function fail(m) {
     if (!a || a.getAttribute('data-ok') === '1') return;
-    a.innerHTML = '<div class="boot"><div>' + String(m).replace(/</g, '&lt;') + '</div><button onclick="nnReset()" style="background:linear-gradient(135deg,#ffe6a3,#ff9590);color:#2b1706;border:0;border-radius:999px;padding:12px 22px;font:700 14px system-ui">Reset app cache &amp; reload</button></div>';
+    a.innerHTML = '<div class="boot"><div>' + String(m).replace(/</g, '&lt;') + '</div><button onclick="nnReset()" style="background:#d71921;color:#fff;border:0;border-radius:999px;padding:12px 22px;font:700 14px system-ui">Reset app cache &amp; reload</button></div>';
   }
   window.addEventListener('error', function (e) { fail('Error: ' + (e.message || 'unknown')); });
   window.addEventListener('unhandledrejection', function (e) { fail('Error: ' + ((e.reason && e.reason.message) || e.reason)); });
@@ -573,9 +576,9 @@ const subIdsOfSubject = s => s.topics.flatMap(subIdsOfTopic);
 const sha = async s => (window.crypto && crypto.subtle) ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nn:' + s)))].map(b => b.toString(16).padStart(2, '0')).join('') : 'p:' + s;
 /* ---------- visual helpers ---------- */
 function markSvg() {
-  return `<svg viewBox="0 0 96 96" fill="none"><rect width="96" height="96" fill="#16181c"/><rect x="27" y="20" width="42" height="56" rx="6" fill="#ece9e2"/><path d="M52 20h11v26l-5.5-4.5L52 46z" fill="#d6ad62"/><path d="M35 58h26M35 66h18" stroke="#9a9ea6" stroke-width="3" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 96 96" fill="none"><rect width="96" height="96" fill="#16181c"/><rect x="27" y="20" width="42" height="56" rx="6" fill="#ece9e2"/><path d="M52 20h11v26l-5.5-4.5L52 46z" fill="#d71921"/><path d="M35 58h26M35 66h18" stroke="#9a9ea6" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
-const TILES = ['#7c9cff','#d6ad62','#6cc496','#e5766f','#a68cff','#5fc3d6'];
+const TILES = ['#7c9cff','#d71921','#6cc496','#e5766f','#a68cff','#5fc3d6'];
 const tileOf = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.codePointAt(0)) >>> 0; return TILES[h % TILES.length]; };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night'; };
 function viewLogin(err = '') {
@@ -626,13 +629,6 @@ function viewHome() {
         ${tot ? `<div class="meter"><i class="${f >= 1 ? 'ok' : ''}" style="--f:${f.toFixed(3)}"></i></div>` : ''}</div>
       <button class="ic" data-a="rowEdit" data-kind="Subject" data-id="${s.id}">${ic('edit')}</button></div>`;
   }).join('');
-  const pr = prompts.map(p => `<div class="card pr">
-    <div class="topic-h"><div class="nm">${esc(p.title)}</div>
-      <button class="ic" data-a="rowEdit" data-kind="Prompt" data-id="${p.id}">${ic('edit')}</button></div>
-    <div class="pr-t">${esc(p.text.slice(0, 150))}</div>
-    <div class="row" style="justify-content:flex-start;margin-top:12px">
-      <button class="btn ghost mini" data-a="copyPrompt" data-id="${p.id}">Copy</button>
-      <button class="btn ghost mini" data-a="copyPromptTpl" data-id="${p.id}">Copy + template</button></div></div>`).join('');
   app.innerHTML = `<div class="wrap">
     <div class="top"><div class="logo">${markSvg()}<span>Notes</span></div>
       ${topCtl()}</div>
@@ -640,9 +636,6 @@ function viewHome() {
     <div class="sec">Subjects<em>${tree.subjects.length}</em><span style="margin-left:auto">${editLbl()}</span></div>
     ${list ? `<div data-box="subject">${list}</div>` : `<div class="empty">No subjects yet.<br>Add one to start organising your notes.</div>`}
     <button class="add" data-a="addSubject">+ Add subject</button>
-    <div class="sec">Prompts<em>${prompts.length}</em></div>
-    ${pr}
-    <button class="add" data-a="addPrompt">+ Add prompt</button>
     <div class="sec">Data</div>
     <button class="add" style="margin-top:0" data-a="backup">Download full backup</button>
     <button class="add" data-a="restore">Restore from backup file</button></div>`;
@@ -1057,7 +1050,7 @@ function stPdf(t) {
 h1{font-size:22px;line-height:1.35;margin:0 0 6px}.sum{color:#646d78;font-size:12.5px;margin-bottom:18px}.sum .tm{margin-left:8px}
 .r{display:flex;gap:12px;padding:0 0 12px;break-inside:avoid}.n{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid;display:grid;place-items:center;font-weight:800;font-size:13px}
 .c{flex:1;min-width:0;border:1px solid #e2e5ea;border-radius:10px;padding:8px 12px}.t{font-weight:600;font-size:14px}.t.dn{text-decoration:line-through;color:#646d78}
-.m{margin-top:4px;font-size:12px;font-weight:600;display:flex;gap:10px;flex-wrap:wrap}.tm{background:#fff1d2;color:#7a4e00;border-radius:99px;padding:1px 9px}
+.m{margin-top:4px;font-size:12px;font-weight:600;display:flex;gap:10px;flex-wrap:wrap}.tm{background:#fde8e8;color:#b3121a;border-radius:99px;padding:1px 9px}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>
 <h1>${esc(t.name)}</h1><div class="sum">${t.steps.length} step${t.steps.length === 1 ? '' : 's'} · ${dn} done${t.date ? `<span class="tm">${esc(t.date)}</span>` : ''}</div>${rows || '<p>No steps.</p>'}</body></html>`;
   const f = document.createElement('iframe');
@@ -1397,25 +1390,53 @@ Object.assign(actions, {
 const dlList = () => studyLog.deadlines || (studyLog.deadlines = []);
 const DL_REM = [[0, 'No reminder'], [10, '10 min before'], [60, '1 hour before'], [1440, '1 day before'], [4320, '3 days before']];
 const dlDue = d => new Date(d.date + 'T' + (d.time || '23:59')).getTime();
-let dlEditId = '', dlOrder = localStorage.getItem('nn_dlsort') || 'asc';
+let dlOrder = localStorage.getItem('nn_dlsort') || 'asc';
 function dlLeft(ms) {
   const a = Math.abs(ms), m = Math.floor(a / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60;
   const t = d ? `${d}d ${h}h` : h ? `${h}h ${mi}m` : `${mi}m`;
   return ms <= 0 ? 'Overdue ' + t : t + ' left';
 }
+function dlForm(id) {
+  const e = dlList().find(x => x.id === id) || {};
+  const opts = DL_REM.map(r => `<option value="${r[0]}"
+    ${r[0] === (e.rem || 0) ? 'selected' : ''}>${r[1]}</option>`).join('');
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<div class="box">
+      <h3>${id ? 'Edit deadline' : 'New deadline'}</h3>
+      <input id="dlT" placeholder="Title" maxlength="80"
+        value="${esc(e.title || '')}">
+      <div class="fld"><input type="date" id="dlD"
+        value="${e.date || today()}"><input type="time" id="dlM"
+        value="${e.time || ''}"></div>
+      <div class="fld"><select id="dlR">${opts}</select></div>
+      <div class="row"><button class="btn ghost" id="mc">Cancel</button>
+      <button class="btn" id="mo">${id ? 'Update' : 'Add'}</button></div></div>`;
+    document.body.appendChild(d);
+    const q = k => d.querySelector(k), close = v => { d.remove(); res(v); };
+    q('#mc').onclick = () => close(null);
+    d.onclick = ev => { if (ev.target === d) close(null); };
+    q('#mo').onclick = () => {
+      const title = q('#dlT').value.trim(), date = q('#dlD').value;
+      if (!title || !date) return toast('Title and date are required');
+      const rem = +q('#dlR').value;
+      if (rem && window.Notification && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch {}
+      }
+      close({ title, date, time: q('#dlM').value, rem, fired: false });
+    };
+    if (!id) q('#dlT').focus();
+  });
+}
 const dlCls = ms => ms <= 0 ? 'bad' : ms < 86400000 ? 'warn' : 'ok';
 function viewDeadlines() {
-  const list = [...dlList()].sort((a, b) => dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a)), e = list.find(x => x.id === dlEditId) || {}, now = Date.now();
+  const list = [...dlList()].sort((a, b) => dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a)), now = Date.now();
   const rows = list.map(d => { const ms = dlDue(d) - now, r = DL_REM.find(x => x[0] === d.rem);
     return `<div class="card dl"><div><div class="nm">${esc(d.title)}</div><small>${new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}${d.time ? ' · ' + d.time : ''}</small>${r && r[0] ? `<small>⏰ ${r[1]}</small>` : ''}
       <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}">Delete</button></div></div>
       <div class="left ${dlCls(ms)}" data-due="${dlDue(d)}">${dlLeft(ms)}</div></div>`; }).join('');
   app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Deadlines</h1>${topCtl()}</div>
-    <div class="card"><div class="label">${dlEditId ? 'Edit deadline' : 'New deadline'}</div>
-      <div class="fld"><input id="dlT" placeholder="Title" maxlength="80" value="${esc(e.title || '')}"></div>
-      <div class="fld"><input type="date" id="dlD" value="${e.date || today()}"><input type="time" id="dlM" value="${e.time || ''}"></div>
-      <div class="fld"><select id="dlR">${DL_REM.map(r => `<option value="${r[0]}" ${r[0] === (e.rem || 0) ? 'selected' : ''}>${r[1]}</option>`).join('')}</select></div>
-      <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" data-a="dlSave">${dlEditId ? 'Update' : 'Add'}</button>${dlEditId ? '<button class="btn ghost" data-a="dlCancel">Cancel</button>' : ''}</div></div>
+    <button class="add" style="margin-top:0" data-a="dlAdd">+ Add deadline</button>
     <div class="sec">Upcoming<em>${list.length}</em><span style="margin-left:auto"><button class="btn ghost mini" data-a="dlSort">${dlOrder === 'asc' ? 'Soonest first ↑' : 'Latest first ↓'}</button></span></div>
     ${rows || '<div class="empty">No deadlines yet.</div>'}</div>`;
 }
@@ -1434,16 +1455,13 @@ function dlTick() {
 }
 setInterval(() => { if (pass) dlTick(); }, 30000);
 Object.assign(actions, {
-  async dlSave() {
-    const title = document.getElementById('dlT').value.trim(), date = document.getElementById('dlD').value, time = document.getElementById('dlM').value, rem = +document.getElementById('dlR').value;
-    if (!title || !date) return toast('Title and date are required');
-    const l = dlList(), o = l.find(x => x.id === dlEditId), v = { title, date, time, rem, fired: false };
+  async dlAdd(id) {
+    const v = await dlForm(id); if (!v) return;
+    const l = dlList(), o = l.find(x => x.id === id);
     if (o) Object.assign(o, v); else l.push({ id: uid(), ...v });
-    if (rem && window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch {}
-    dlEditId = ''; await saveSL(); toast('Saved'); viewDeadlines(); dlTick();
+    await saveSL(); toast('Saved'); viewDeadlines(); dlTick();
   },
-  dlEdit: id => { dlEditId = id; viewDeadlines(); window.scrollTo(0, 0); },
-  dlCancel: () => { dlEditId = ''; viewDeadlines(); },
+  dlEdit: id => actions.dlAdd(id),
   async dlDel(id) { if (!await ask({ title: 'Delete deadline?', input: false, ok: 'Delete', danger: true })) return; studyLog.deadlines = dlList().filter(x => x.id !== id); await saveSL(); viewDeadlines(); },
   dlSort: () => { dlOrder = dlOrder === 'asc' ? 'desc' : 'asc'; localStorage.setItem('nn_dlsort', dlOrder); viewDeadlines(); }
 });
@@ -1571,6 +1589,25 @@ document.addEventListener('visibilitychange', async () => {
   if (k === 'e' || k === 'v') return;
   try { await refresh(); } catch {}
 });
+
+/* ---------- phone back button (Android app) ---------- */
+(function () {
+  const A = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App;
+  if (!A || !A.addListener) return;
+  let last = 0;
+  const atHome = () => ['', '#', '#/'].includes(location.hash);
+  A.addListener('backButton', () => {
+    const m = document.querySelector('.modal');
+    if (m) { (m.querySelector('#mc') || m).click(); return; }
+    if (!atHome()) {
+      const b = app.querySelector('.back[data-a],.vbar .ic[data-a="backSubject"]');
+      if (b) b.click(); else go('/');
+      return;
+    }
+    if (Date.now() - last < 2000) { A.exitApp(); return; }
+    last = Date.now(); toast('Press back again to exit');
+  });
+})();
 
 addEventListener('online', async () => { await flushOutbox(); try { tree = (await api('getTree')).tree; normTree(); } catch {} prefetchAll(); });
 addEventListener('offline', () => setOff());
