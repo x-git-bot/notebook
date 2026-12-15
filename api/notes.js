@@ -10,6 +10,7 @@ const PROMPTS_KEY = 'notes:prompts';
 const LOG_KEY = 'notes:studylog';
 const pageKey = id => 'notes:page:' + id;
 const progKey = id => 'notes:progress:' + id;
+const fileKey = (id, i) => 'notes:file:' + id + ':' + i;
 const validId = id => typeof id === 'string' && /^[a-z0-9_-]{1,40}$/i.test(id);
 
 async function redis(cmd) {
@@ -100,6 +101,36 @@ module.exports = async (req, res) => {
         if (body.html.length > 3_500_000)
           return res.status(413).json({ error: 'HTML too large (max ~3.5 MB)' });
         await redis(['SET', pageKey(body.id), body.html]);
+        return res.json({ ok: true });
+      }
+
+      case 'putFileChunk': {
+        const i = body.i;
+        if (!validId(body.id) || !Number.isInteger(i) || i < 0 || i > 99
+          || typeof body.data !== 'string' || body.data.length > 800_000
+          || !/^[A-Za-z0-9+/=]*$/.test(body.data))
+          return res.status(400).json({ error: 'Bad chunk' });
+        await redis(['SET', fileKey(body.id, i), body.data]);
+        return res.json({ ok: true });
+      }
+
+      case 'getFileChunk': {
+        const i = body.i;
+        if (!validId(body.id) || !Number.isInteger(i) || i < 0 || i > 99)
+          return res.status(400).json({ error: 'Bad request' });
+        const data = await redis(['GET', fileKey(body.id, i)]);
+        if (data == null) return res.status(404).json({ error: 'File part missing' });
+        return res.json({ data });
+      }
+
+      case 'deleteFiles': {
+        const keys = [];
+        for (const f of (body.files || []).slice(0, 200)) {
+          if (!f || !validId(f.id)) continue;
+          const n = Math.min(Number(f.n) || 0, 100);
+          for (let i = 0; i < n; i++) keys.push(fileKey(f.id, i));
+        }
+        if (keys.length) await redis(['DEL', ...keys]);
         return res.json({ ok: true });
       }
 
