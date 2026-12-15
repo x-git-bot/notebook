@@ -1261,7 +1261,7 @@ const stFind = (tid, sid) => { const t = stg.tl.find(x => x.id === tid); return 
 
 /* ---------- actions ---------- */
 const actions = {
-  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'weekly' ? '/wk' : id === 'deadline' ? '/dl' : '/'),
+  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'weekly' ? '/wk' : id === 'deadline' ? '/dl' : id === 'shelf' ? '/shelf' : '/'),
   toggleTopic: id => { colSet.has(id) ? colSet.delete(id) : colSet.add(id); saveCol(); route(); },
   colAll: id => { findSubject(id).topics.forEach(t => colSet.add(t.id)); saveCol(); route(); },
   expAll: id => { findSubject(id).topics.forEach(t => colSet.delete(t.id)); saveCol(); route(); },
