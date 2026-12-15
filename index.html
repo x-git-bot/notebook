@@ -315,8 +315,8 @@ body{line-height:1.7}
 .btn{border-radius:99px}
 .label,.hero-n small{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
 .hero-n,.ring-c b{font-family:var(--mono)}
-#nav.on{grid-template-columns:repeat(4,1fr)}
-#nav::before{width:calc((100% - 12px)/4)}
+#nav.on{grid-template-columns:repeat(5,1fr)}
+#nav::before{width:calc((100% - 12px)/5)}
 .wk-wrap{max-width:960px}
 .wk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .wk-bar select{flex:1;min-width:130px;width:auto;border-radius:99px;padding:8px 14px;font:700 14px var(--mono)}
@@ -393,7 +393,7 @@ body:has(#nav.on) .vbar{left:104px}
 .cy-seg{display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:12px}
 .cy-seg button{flex:1;border:0;background:none;color:var(--mu);font:700 13px var(--mono);padding:9px 0;border-radius:99px}
 .cy-seg button.on{background:var(--tx);color:var(--bg)}
-.cy-g{width:100%;max-width:460px;height:auto;display:block}
+.cy-g{width:100%;height:auto;display:block;margin-top:6px}
 .cy-g text{font:9px var(--mono);fill:var(--mu)}
 .cy-g .ax{stroke:var(--line);stroke-width:1}
 .cy-g .td{stroke:var(--tx);stroke-width:1;stroke-dasharray:3 3;opacity:.55}
@@ -409,30 +409,7 @@ body:has(#nav.on) .vbar{left:104px}
 .cy-tp li{position:relative;padding-left:15px;font-size:14px;overflow-wrap:anywhere}
 .cy-tp li::before{content:'';position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--cc)}
 .cy-rv{display:flex;flex-wrap:wrap;gap:8px}
-.box textarea,.box #cyG,.box #cyN,.box #crT,.box #crS{width:100%;margin-bottom:12px}
-.cy-gc{padding:12px 14px}
-.cy-lg{align-items:center}
-.cy-chip{padding:5px 11px 5px 8px}
-.cy-rows{margin:12px 0 14px}
-.cy-r{display:grid;grid-template-columns:minmax(0,1fr) 34px 34px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.cy-n{min-width:0;cursor:pointer}
-.cy-n b{display:block;font:600 14px/1.35 var(--sans);overflow-wrap:anywhere}
-.cy-n small{display:block;margin-top:2px}
-.cy-r .wk-yn{width:34px;height:34px}
-.cy-r .wk-yn svg{width:17px;height:17px}
-.cy-add{display:block;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--mu);font:600 13px var(--mono);padding:11px 0 0;text-align:left}
-.dl{cursor:pointer}
-.dl>div:first-child{flex:1;min-width:0}
-.dl .left{flex:none}
-.dl-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.dl-m{flex:1;min-width:0}
-.dld .nm{font-weight:650;font-size:17px;overflow-wrap:anywhere}
-.dld small{display:block;color:var(--mu);font-size:12px;font-weight:600;margin-top:3px}
-.dld .left{flex:none;font-family:var(--head);font-weight:700;font-size:15px;white-space:nowrap;text-align:right}
-.dld .left.ok{color:var(--green)}.dld .left.warn{color:var(--gold)}.dld .left.bad{color:var(--red)}
-.dlfs.card{padding:12px 16px}
-.dlfs .dlf small{display:block;color:var(--mu);font-size:12px;font-weight:600}
-.dlfs .dlf{cursor:pointer}
+.box textarea,.box #cyG,.box #cyN{width:100%;margin-bottom:12px}
 
 .dlfs{margin-top:10px;display:grid;gap:8px}
 .dlf{display:flex;align-items:center;gap:8px}
@@ -453,6 +430,64 @@ body:has(#nav.on) .vbar{left:104px}
 .pdfin{padding:8px 8px calc(8px + env(safe-area-inset-bottom));margin:0 auto}
 .pg{background:#fff;margin:0 0 8px;box-shadow:0 0 0 1px var(--line)}
 .pg canvas{display:block;width:100%;height:auto}
+/* ---------- cycles + topics + deadlines tweaks ---------- */
+.cy-g{max-width:520px;margin:4px auto 0}
+.rv.big{width:16px;height:16px}.rv-ok{font-size:12px}
+.tp-sum{display:flex;gap:16px;margin:2px 2px 10px;font:12px var(--mono);color:var(--mu)}.tp-sum b{font-size:16px;color:var(--tx);margin-right:3px}
+.tp{display:grid;gap:6px}
+.tp-r{display:grid;grid-template-columns:24px minmax(0,1fr) 36px 36px;gap:8px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.tp-n{font:700 13px var(--mono);color:var(--mu);text-align:center}
+.tp-m{min-width:0;line-height:1.3}.tp-m b{display:block;font-weight:650;font-size:14.5px;overflow-wrap:anywhere}.tp-m small{display:block;color:var(--mu);font-size:12px}
+.tp-m input{display:block;width:100%;margin:2px 0;background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:14px var(--sans)}
+.tp-b{width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--red);padding:0;justify-self:center}.tp-b.y{background:var(--green)}
+.tp-b svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tp-x{grid-column:1/-1;justify-self:end;background:none;border:0;color:var(--red);font-size:12px;padding:0}
+.dlc{padding:0;overflow:hidden}
+.dl-h{display:flex;align-items:center;gap:10px;width:100%;padding:14px;background:none;border:0;text-align:left;color:inherit}
+.dl-t{flex:1;min-width:0}.dl-t .nm{font-weight:650;font-size:15px;overflow-wrap:anywhere}.dl-t small{display:block;color:var(--mu);font-size:12px;font-weight:600;margin-top:2px}
+.dlc .left{flex:none;font:700 13.5px var(--head);white-space:nowrap}.dlc .left.ok{color:var(--green)}.dlc .left.warn{color:var(--gold)}.dlc .left.bad{color:var(--red)}
+.dl-chev{flex:none;width:18px;height:18px;color:var(--mu);transition:transform .25s var(--ease)}.dlc.open .dl-chev{transform:rotate(180deg)}
+.dl-b{display:grid;gap:10px;padding:0 14px 14px;border-top:1px solid var(--line);animation:fade .2s ease both}
+.dl-kv{display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-size:13px;color:var(--mu)}.dl-kv b{color:var(--tx);font-weight:600;text-align:right}
+.dl-b .dlfs{margin-top:0}
+/* ---------- shelf ---------- */
+.sh{--wd1:#5a432b;--wd2:#3a2b1b}
+:root[data-theme=light] .sh{--wd1:#cfa56e;--wd2:#a97f4a}
+.sh-lead{margin:-6px 2px 12px;color:var(--mu);font-size:13.5px}
+.sh-guide{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px}
+.sh-guide summary{cursor:pointer;font-weight:650;font-size:14px;list-style:none}.sh-guide summary::-webkit-details-marker{display:none}
+.sh-guide summary::after{content:'+';float:right;color:var(--mu);transition:transform .25s}.sh-guide[open] summary::after{transform:rotate(45deg)}
+.sh-guide p{margin:10px 0 0;font-size:13px;color:var(--mu);line-height:1.5}.sh-guide p b{display:block;color:var(--tx);font-size:13.5px}.sh-guide .sh-rule{padding-top:10px;border-top:1px dashed var(--line2)}
+.sh-sec{margin-top:22px}
+.sh-hd{display:flex;align-items:baseline;gap:8px;margin:0 4px 0}.sh-hd h2{margin:0;font:700 15px var(--head);letter-spacing:-.005em}.sh-hd em{font:600 12px var(--mono);color:var(--mu);font-style:normal}
+.sh-row{display:flex;align-items:flex-end;gap:5px;min-height:150px;overflow-x:auto;overflow-y:hidden;padding:30px 12px 0;perspective:800px;scrollbar-width:none;position:relative}
+.sh-row::-webkit-scrollbar{display:none}
+.sh-plank{height:14px;border-radius:3px 3px 6px 6px;background:linear-gradient(var(--wd1),var(--wd2));box-shadow:0 10px 16px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);transform-origin:left}
+.sh.fresh .sh-plank{animation:shPlank .7s var(--ease) both}
+.sh-b{position:relative;flex:none;width:var(--W);height:var(--H);border:0;border-radius:4px 4px 2px 2px;padding:18px 0 7px;background:linear-gradient(90deg,rgba(255,255,255,.2),transparent 20%,transparent 76%,rgba(0,0,0,.3)),var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;transform-origin:50% 100%;transform-style:preserve-3d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),2px 0 0 rgba(0,0,0,.28);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.sh.fresh .sh-b:not(.sh-new){animation:shRise .75s var(--ease) both;animation-delay:var(--d)}
+.sh-b::before{content:'';position:absolute;left:0;right:0;bottom:24px;height:3px;background:rgba(255,255,255,.32)}
+.sh-t{writing-mode:vertical-rl;font:700 12.5px var(--sans);max-height:calc(var(--H) - 54px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.sh-b small{font:600 9px var(--mono);opacity:.85;min-height:11px}
+.sh-s{position:absolute;top:4px;left:0;right:0;text-align:center;font-style:normal;font-size:10px;color:#ffe08a}
+.sh-b.on::after{content:'';position:absolute;top:-9px;right:6px;width:9px;height:24px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);transform-origin:top;animation:shSway 3s ease-in-out infinite}
+.sh-b.on{animation:shGlow 2.8s ease-in-out infinite}
+@media(hover:hover){.sh-b:not(.sh-new):hover,.sh-b:not(.sh-new):focus-visible{transform:translateY(-16px) rotateY(-16deg) rotateZ(-2deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),14px 20px 22px -8px rgba(0,0,0,.6)}}
+.sh-b:not(.sh-new):active{transform:translateY(-8px) scale(.97)}
+.sh-new{width:44px;height:96px;padding:0;justify-content:center;background:none;border:1.5px dashed var(--line2);color:var(--mu);font-size:22px;box-shadow:none;border-radius:8px}.sh-new::before{display:none}
+.sh-new:hover{color:var(--tx);border-color:var(--mu)}
+.sh-hint{flex:1;min-width:180px;align-self:center;margin:0 0 14px 8px;color:var(--mu);font-size:13px;line-height:1.5}
+.sh-card{position:relative;overflow:hidden;animation:shFlip .5s var(--ease) both;transform-origin:left center}
+.sh-strip{position:absolute;left:0;right:0;top:0;height:6px;background:var(--line2)}
+.sh-card input,.sh-card select,.sh-card textarea{width:100%;margin-bottom:10px}.sh-card .fld select,.sh-card .fld input{margin-bottom:0}.sh-card .fld{margin-bottom:10px}
+.sh-sw{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.sh-sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;transition:transform .2s var(--ease)}.sh-sw button.on{border-color:var(--tx);transform:scale(1.15)}
+.modal{perspective:1000px}
+@keyframes shRise{from{opacity:0;transform:translateY(46px) rotateX(-25deg)}to{opacity:1;transform:none}}
+@keyframes shPlank{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes shGlow{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),2px 0 0 rgba(0,0,0,.28),0 0 0 rgba(255,224,138,0)}50%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),2px 0 0 rgba(0,0,0,.28),0 -4px 18px rgba(255,224,138,.45)}}
+@keyframes shFlip{from{opacity:0;transform:rotateY(-65deg) scale(.92)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sh *,.sh-card{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -499,6 +534,7 @@ function toast(m) {
 }
 
 const I={sync:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',power:'<path d="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',back:'<path d="M15 5l-7 7 7 7"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2M4 19v-5h5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H19v-5"/><path d="M9 8h6"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',chev:'<path d="M6 9l6 6 6-6"/>',bell:'<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 1 0-9 0v5zM10 20a2 2 0 0 0 4 0"/>',grip:'<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',flame:'<path d="M12 3c.6 3.2 4.5 5 4.5 9.6A4.5 4.5 0 0 1 12 17a4.5 4.5 0 0 1-4.5-4.4c0-1.7.8-2.8 1.7-3.8.2 1.2.8 1.9 1.6 2.2C10.5 8.2 10.8 5.5 12 3z"/>',plus:'<path d="M12 5v14M5 12h14"/>',pdf:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 14h5M9.5 17h5"/>'};
+I.shelf='<path d="M5 4h4v13H5zM10.5 7h3.5v10h-3.5zM16 5.5l3.6-.9 2.4 12-3.6.9zM3 20.5h18"/>';
 const ic = n => `<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1060,10 +1096,10 @@ async function syncNow(silent) {
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(true); }, 60000);
 
 /* ---------- bottom tabs, collapsible topics, routine page ---------- */
-const NAV = [['home', 'Notes', 'book'], ['routine', 'Routine', 'list'], ['weekly', 'Cycles', 'chart'], ['deadline', 'Deadlines', 'cal']];
+const NAV = [['home', 'Notes', 'book'], ['routine', 'Routine', 'list'], ['weekly', 'Weekly', 'chart'], ['deadline', 'Deadlines', 'cal'], ['shelf', 'Shelf', 'shelf']];
 function setNav(k, id) {
   const n = document.getElementById('nav'); if (!n) return;
-  const cur = k === 'dl' ? 'deadline' : k === 'wk' ? 'weekly' : k === 'routine' ? 'routine' : 'home', idx = NAV.findIndex(x => x[0] === cur);
+  const cur = k === 'dl' ? 'deadline' : k === 'wk' ? 'weekly' : k === 'routine' ? 'routine' : k === 'shelf' ? 'shelf' : 'home', idx = NAV.findIndex(x => x[0] === cur);
   n.className = (k === 'e' || k === 'v' || k === 'f') ? '' : 'on';
   if (n.children.length !== NAV.length) n.innerHTML = NAV.map(([a, l, i]) => `<button data-a="nav" data-id="${a}">${ic(i)}<span>${l}</span></button>`).join('');
   n.style.setProperty('--idx', idx);
@@ -1495,47 +1531,54 @@ Object.assign(actions, {
   }
 });
 
-/* ---------- deadlines tab: list -> tap one -> date, edit, upload, files, delete ---------- */
+/* ---------- deadlines tab ---------- */
 const dlList = () => studyLog.deadlines || (studyLog.deadlines = []);
 const DL_REM = [[0, 'No reminder'], [10, '10 min before'], [60, '1 hour before'], [1440, '1 day before'], [4320, '3 days before']];
-const dlDue = d => d.date ? new Date(d.date + 'T' + (d.time || '23:59')).getTime() : NaN;
+const dlDue = d => d.date ? new Date(d.date + 'T' + (d.time || '23:59')).getTime() : null;
+const dlOpen = new Set();
 let dlOrder = localStorage.getItem('nn_dlsort') || 'asc';
 function dlLeft(ms) {
   const a = Math.abs(ms), m = Math.floor(a / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60;
   const t = d ? `${d}d ${h}h` : h ? `${h}h ${mi}m` : `${mi}m`;
   return ms <= 0 ? 'Overdue ' + t : t + ' left';
 }
-const dlCls = ms => ms <= 0 ? 'bad' : ms < 86400000 ? 'warn' : 'ok';
-const dlWhen = d => d.date ? new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (d.time ? ' · ' + d.time : '') : '';
-const dlHome = () => location.hash === '#/dl' ? route() : go('/dl');
 function dlForm(id) {
   const e = dlList().find(x => x.id === id) || {};
-  const opts = DL_REM.map(r => `<option value="${r[0]}" ${r[0] === (e.rem || 0) ? 'selected' : ''}>${r[1]}</option>`).join('');
+  const opts = DL_REM.map(r => `<option value="${r[0]}"
+    ${r[0] === (e.rem || 0) ? 'selected' : ''}>${r[1]}</option>`).join('');
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'modal';
     d.innerHTML = `<div class="box">
       <h3>${id ? 'Edit deadline' : 'New deadline'}</h3>
-      <input id="dlT" placeholder="Title" maxlength="80" value="${esc(e.title || '')}">
-      <div class="fld"><input type="date" id="dlD" value="${e.date || ''}"><input type="time" id="dlM" value="${e.time || ''}"></div>
-      <div class="fld"><select id="dlR">${opts}</select><button type="button" class="btn ghost mini" id="dlC">No date</button></div>
+      <input id="dlT" placeholder="Title" maxlength="80"
+        value="${esc(e.title || '')}">
+      <div class="fld"><input type="date" id="dlD"
+        value="${e.date || ''}"><input type="time" id="dlM"
+        value="${e.time || ''}"></div>
+      <div class="fld"><button type="button" class="btn ghost mini" id="dlC">No date</button></div>
+      <div class="fld"><select id="dlR">${opts}</select></div>
       ${(e.files || []).length ? `<div class="dlrm">${e.files.map(f => `<div class="dlf" data-fid="${f.id}"><span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span><div class="nm">${esc(f.name)}</div><button class="btn ghost mini" data-rm="${f.id}">Remove</button></div>`).join('')}</div>` : ''}
-      <div class="row"><button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">${id ? 'Update' : 'Add'}</button></div></div>`;
+      <div class="row"><button class="btn ghost" id="mc">Cancel</button>
+      <button class="btn" id="mo">${id ? 'Update' : 'Add'}</button></div></div>`;
     document.body.appendChild(d);
     const q = k => d.querySelector(k), close = v => { d.remove(); res(v); };
     q('#mc').onclick = () => close(null);
-    q('#dlC').onclick = () => { q('#dlD').value = ''; q('#dlM').value = ''; q('#dlR').value = '0'; };
+    q('#dlC').onclick = () => { q('#dlD').value = ''; q('#dlM').value = ''; };
     d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const r = b.closest('.dlf'); r.classList.toggle('gone'); b.textContent = r.classList.contains('gone') ? 'Undo' : 'Remove'; });
     d.onclick = ev => { if (ev.target === d) close(null); };
     q('#mo').onclick = () => {
-      const title = q('#dlT').value.trim(); if (!title) return toast('Title is required');
-      const date = q('#dlD').value, time = date ? q('#dlM').value : '', rem = date ? +q('#dlR').value : 0;
-      if (rem && window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch {} }
-      close({ title, date, time, rem, fired: false, rm: [...d.querySelectorAll('.dlf.gone')].map(x => x.dataset.fid) });
+      const title = q('#dlT').value.trim(), date = q('#dlD').value;
+      if (!title) return toast('Add a title');
+      const rem = date ? +q('#dlR').value : 0;
+      if (rem && window.Notification && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch {}
+      }
+      close({ title, date, time: date ? q('#dlM').value : '', rem, fired: false, rm: [...d.querySelectorAll('.dlf.gone')].map(x => x.dataset.fid) });
     };
     if (!id) q('#dlT').focus();
   });
 }
-const dlIco = f => f.mime === 'application/pdf' ? 'PDF' : 'IMG';
+const dlFiles = d => (d.files || []).length ? `<div class="dlfs">${d.files.map(f => `<div class="dlf"><span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span><div class="nm" data-a="openFile" data-id="${f.id}">${esc(f.name)}<small>${fmtSize(f.size)}</small></div><button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button></div>`).join('')}</div>` : '';
 async function dlUpload(did, list) {
   const d = dlList().find(x => x.id === did); if (!d) return;
   if (!navigator.onLine) return toast('Connect to the internet to add files');
@@ -1555,37 +1598,29 @@ async function dlUpload(did, list) {
     await idbSet('file:' + id, { blob: new Blob([blob], { type: mime }) });
     await saveSL(); ok++;
   }
-  upEnd(); if (ok) { toast(ok === 1 ? 'File added' : ok + ' files added'); if (location.hash.startsWith('#/dl')) route(); }
+  upEnd(); if (ok) { toast(ok === 1 ? 'File added' : ok + ' files added'); if (location.hash === '#/dl') viewDeadlines(); }
 }
-function dlOrdered() {
-  const now = Date.now(), L = dlList();
-  const up = L.filter(d => d.date && dlDue(d) > now).sort((a, b) => dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a));
-  const late = L.filter(d => d.date && dlDue(d) <= now).sort((a, b) => dlDue(b) - dlDue(a));
-  return [...up, ...late, ...L.filter(d => !d.date)];
-}
+const dlCls = ms => ms <= 0 ? 'bad' : ms < 86400000 ? 'warn' : 'ok';
 function viewDeadlines() {
-  const list = dlOrdered(), now = Date.now();
-  const rows = list.map(d => { const n = (d.files || []).length;
-    return `<div class="card dl" data-a="dlOpen" data-id="${d.id}"><div><div class="nm">${esc(d.title)}</div>${d.date ? `<small>${dlWhen(d)}</small>` : ''}${n ? `<small>${n} file${n > 1 ? 's' : ''}</small>` : ''}</div>${d.date ? `<div class="left ${dlCls(dlDue(d) - now)}" data-due="${dlDue(d)}">${dlLeft(dlDue(d) - now)}</div>` : ''}</div>`; }).join('');
+  const now = Date.now(), rank = d => { const m = dlDue(d); return m === null ? 2 : m - now <= 0 ? 1 : 0; };
+  const list = [...dlList()].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? (dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a)) : rank(a) === 1 ? dlDue(b) - dlDue(a) : 0));
+  const rows = list.map(d => {
+    const due = dlDue(d), ms = due === null ? null : due - now, r = DL_REM.find(x => x[0] === d.rem), open = dlOpen.has(d.id), nf = (d.files || []).length;
+    const when = due === null ? 'No date' : new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (d.time ? ' · ' + d.time : '');
+    return `<div class="card dlc ${open ? 'open' : ''}"><button type="button" class="dl-h" data-a="dlToggle" data-id="${d.id}"><div class="dl-t"><div class="nm">${esc(d.title)}</div><small>${open ? '' : when}${!open && nf ? (due === null ? '' : ' · ') + nf + (nf === 1 ? ' file' : ' files') : ''}</small></div>${ms === null ? '' : `<div class="left ${dlCls(ms)}" data-due="${due}">${dlLeft(ms)}</div>`}<svg class="dl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    ${open ? `<div class="dl-b"><div class="dl-kv"><span>Date</span><b>${when}</b></div>${r && r[0] && due !== null ? `<div class="dl-kv"><span>Reminder</span><b>${r[1]}</b></div>` : ''}${dlFiles(d)}<div class="row" style="justify-content:flex-start;gap:8px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}" style="color:var(--red)">Delete</button></div></div>` : ''}</div>`;
+  }).join('');
   app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Deadlines</h1>${topCtl()}</div>
     <button class="add" style="margin-top:0" data-a="dlAdd">+ Add deadline</button>
-    <div class="sec">Deadlines<em>${list.length}</em><span style="margin-left:auto"><button class="btn ghost mini" data-a="dlSort">${dlOrder === 'asc' ? 'Soonest first ↑' : 'Latest first ↓'}</button></span></div>
+    <div class="sec">All<em>${list.length}</em><span style="margin-left:auto"><button class="btn ghost mini" data-a="dlSort">${dlOrder === 'asc' ? 'Soonest first ↑' : 'Latest first ↓'}</button></span></div>
     ${rows || '<div class="empty">No deadlines yet.</div>'}</div>`;
-}
-function viewDeadline(id) {
-  const d = dlList().find(x => x.id === id); if (!d) return go('/dl');
-  const ms = dlDue(d) - Date.now(), r = DL_REM.find(x => x[0] === d.rem), fl = d.files || [];
-  app.innerHTML = `<div class="wrap"><button class="back" data-a="dlList">← Deadlines</button>
-    <div class="card dld"><div class="dl-h"><div class="dl-m"><div class="nm">${esc(d.title)}</div>${d.date ? `<small>${dlWhen(d)}</small>` : ''}${d.date && r && r[0] ? `<small>⏰ ${r[1]}</small>` : ''}</div>${d.date ? `<div class="left ${dlCls(ms)}" data-due="${dlDue(d)}">${dlLeft(ms)}</div>` : ''}</div>
-      <div class="row" style="justify-content:flex-start;margin-top:14px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}">Delete</button></div></div>
-    ${fl.length ? `<div class="sec">Files<em>${fl.length}</em></div><div class="card dlfs">${fl.map(f => `<div class="dlf"><span class="fico">${dlIco(f)}</span><div class="nm" data-a="openFile" data-id="${f.id}">${esc(f.name)}<small>${fmtSize(f.size)}</small></div><button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button></div>`).join('')}</div>` : ''}</div>`;
 }
 function dlTick() {
   const now = Date.now();
   document.querySelectorAll('.left[data-due]').forEach(el => { const ms = +el.dataset.due - now; el.textContent = dlLeft(ms); el.className = 'left ' + dlCls(ms); });
   let ch = false;
   dlList().forEach(d => {
-    if (!d.date || !d.rem || d.fired) return; const due = dlDue(d);
+    const due = dlDue(d); if (!d.rem || d.fired || due === null) return;
     if (now >= due - d.rem * 60000 && now < due + 86400000) {
       d.fired = true; ch = true; const msg = `${d.title} · ${dlLeft(due - now)}`; toast('⏰ ' + msg);
       try { if (window.Notification && Notification.permission === 'granted') { navigator.serviceWorker && navigator.serviceWorker.ready ? navigator.serviceWorker.ready.then(r => r.showNotification('Deadline', { body: msg, icon: '/icons/icon-192.png' })) : new Notification('Deadline', { body: msg }); } } catch {}
@@ -1595,51 +1630,90 @@ function dlTick() {
 }
 setInterval(() => { if (pass) dlTick(); }, 30000);
 Object.assign(actions, {
-  dlOpen: id => go('/dl/' + id),
-  dlList: () => go('/dl'),
   async dlAdd(id) {
     const v = await dlForm(id); if (!v) return;
     const l = dlList(), o = l.find(x => x.id === id);
     const rm = v.rm || []; delete v.rm;
     if (o) { Object.assign(o, v); if (rm.length) { const gone = (o.files || []).filter(f => rm.includes(f.id)); o.files = (o.files || []).filter(f => !rm.includes(f.id)); dropFiles(gone.map(f => ({ id: f.id, n: f.n }))); } } else l.push({ id: uid(), ...v });
-    await saveSL(); toast('Saved'); route(); dlTick();
+    await saveSL(); toast('Saved'); viewDeadlines(); dlTick();
   },
   dlEdit: id => actions.dlAdd(id),
+  dlToggle: id => { dlOpen.has(id) ? dlOpen.delete(id) : dlOpen.add(id); viewDeadlines(); },
   dlAttach(id) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'application/pdf,image/*';
     inp.onchange = () => { const l = [...inp.files]; if (l.length) dlUpload(id, l); };
     inp.click();
   },
-  async dlDel(id) {
-    if (!await ask({ title: 'Delete deadline?', input: false, ok: 'Delete', danger: true })) return;
-    const o = dlList().find(x => x.id === id); if (o && o.files) dropFiles(o.files.map(f => ({ id: f.id, n: f.n })));
-    studyLog.deadlines = dlList().filter(x => x.id !== id); await saveSL(); dlHome();
-  },
+  async dlDel(id) { if (!await ask({ title: 'Delete deadline?', input: false, ok: 'Delete', danger: true })) return; { const o = dlList().find(x => x.id === id); if (o && o.files) dropFiles(o.files.map(f => ({ id: f.id, n: f.n }))); } studyLog.deadlines = dlList().filter(x => x.id !== id); await saveSL(); viewDeadlines(); },
   dlSort: () => { dlOrder = dlOrder === 'asc' ? 'desc' : 'asc'; localStorage.setItem('nn_dlsort', dlOrder); viewDeadlines(); }
 });
-/* ---------- cycles (saved as progress id 'cycles'): a 3-day study block with sub topics, revision dates, merged graph ---------- */
-let wkDraft = null; const wkCommit = () => {};
+/* ---------- weekly overview (saved as progress id 'weekly': server + offline outbox) ---------- */
+let wk = null, wkDraft = null;
+const wkRow = () => ({ id: uid(), topic: '', subject: '', st: false, nt: false });
+const wkSave = () => api('saveProgress', { id: 'weekly', data: wk }).catch(e => toast('Save failed: ' + e.message));
+const wkData = () => wkDraft || wk;
+function wkCur() { const d = wkData(), L = cySorted(); if (!L.find(c => c.id === d.sel)) d.sel = L.length ? L[L.length - 1].id : ''; return d.sel ? (d.by[d.sel] || (d.by[d.sel] = [])) : null; }
+function wkCommit() { wk = wkDraft; wkDraft = null; return wkSave(); }
 const dayAdd = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
 const dayDiff = (a, b) => Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 864e5);
-let cy = { list: [] };
-const CY_COL = ['#7c9cff', '#d6ad62', '#a68cff', '#5fc3d6', '#f08cc0', '#c4c7cc'];
-const CY_IC = { st: '<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>', nt: '<svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5zM14 6.5l3.5 3.5"/></svg>' };
-const cySave = () => api('saveProgress', { id: 'cycles', data: cy }).catch(e => toast('Save failed: ' + e.message));
-async function cyLoad() {
-  try { const j = await api('getProgress', { id: 'cycles' }); cy = j.data && Array.isArray(j.data.list) ? j.data : { list: [] }; } catch { }
-  cy.list.forEach(c => { if (!c.rows) { c.rows = String(c.topics || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => ({ id: uid(), topic: x, subject: '', st: false, nt: false })); delete c.topics; } });
-}
 async function viewWeekly() {
+  if (wkDraft) return wkPaint();
   app.innerHTML = '<div class="wrap"><div class="empty">Loading…</div></div>';
-  await cyLoad(); if (location.hash !== '#/wk') return; cyPaint();
+  try {
+    const j = await api('getProgress', { id: 'weekly' });
+    if (location.hash !== '#/wk') return;
+    wk = j.data && j.data.by ? j.data : { sel: '', by: {} };
+    await cyLoad(); wkPaint();
+  } catch (e) {
+    if (location.hash === '#/wk') app.innerHTML = `<div class="wrap"><div class="empty">Could not load. ${esc(e.message)}<br><br><button class="btn ghost" onclick="viewWeekly()">Retry</button></div></div>`;
+  }
 }
+function wkPaint() {
+  if (wkMode === 'cy') return cyPaint();
+  const L = cySorted(), d = wkData(), rows = wkCur(), ed = !!wkDraft, head = `<h1 class="t">Weekly overview</h1>${wkSeg()}`;
+  if (!rows) { app.innerHTML = `<div class="wrap wk-wrap" id="wk">${head}<div class="empty">Add a cycle first, then its subtopics live here.</div></div>`; return; }
+  const IC = { st: '<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>', nt: '<svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5zM14 6.5l3.5 3.5"/></svg>' };
+  const yn = (r, k, l) => `<button class="tp-b ${r[k] ? 'y' : ''}" data-w="${k}" data-r="${r.id}" aria-label="${l}">${IC[k]}</button>`;
+  const inp = (r, k, l) => `<input data-f="${k}" data-r="${r.id}" value="${esc(r[k]).replace(/"/g, '&quot;')}" placeholder="${l}">`;
+  app.innerHTML = `<div class="wrap wk-wrap" id="wk">${head}
+  <div class="wk-bar"><select data-f="sel">${L.map(c => `<option value="${c.id}" ${c.id === d.sel ? 'selected' : ''}>${esc(c.name)} · ${cyRange(c)}</option>`).join('')}</select>
+    <button class="btn mini" data-w="edit">${ed ? 'Save' : 'Edit'}</button>
+    <button class="btn ghost mini" data-a="theme" aria-label="Light or dark">${resolvedTheme() === 'light' ? '☾' : '☀'}</button></div>
+  <div class="tp-sum"><span><b>${rows.filter(r => r.st).length}</b> studied</span><span><b>${rows.filter(r => r.nt).length}</b> notes</span><span><b>${rows.length}</b> topics</span></div>
+  <div class="tp">${rows.map((r, i) => `<div class="tp-r"><div class="tp-n">${i + 1}</div><div class="tp-m">${ed ? inp(r, 'topic', 'Topic') + inp(r, 'subject', 'Subject') : `<b>${esc(r.topic) || '—'}</b>${r.subject ? `<small>${esc(r.subject)}</small>` : ''}`}</div>${yn(r, 'st', 'Study')}${yn(r, 'nt', 'Note')}${ed ? `<button class="tp-x" data-w="del" data-r="${r.id}">Remove</button>` : ''}</div>`).join('') || '<div class="empty">No subtopics yet for this cycle.</div>'}</div>
+  <button class="add" data-w="add">+ Add topic</button></div>`;
+}
+app.addEventListener('input', e => {
+  const el = e.target, f = el.dataset.f; if (!f || !el.closest('#wk')) return;
+  if (f === 'sel') { wkData().sel = el.value; if (!wkDraft) wkSave(); return wkPaint(); }
+  const r = (wkCur() || []).find(r => r.id === el.dataset.r); if (r) r[f] = el.value;
+});
+app.addEventListener('click', async e => {
+  const el = e.target.closest('[data-w]'); if (!el || !el.closest('#wk')) return;
+  const a = el.dataset.w;
+  if (a === 'edit') { if (wkDraft) { await wkCommit(); toast('Saved'); } else wkDraft = JSON.parse(JSON.stringify(wk)); return wkPaint(); }
+  if (a === 'st' || a === 'nt') { const r = wkCur().find(r => r.id === el.dataset.r); r[a] = !r[a]; if (!wkDraft) wkSave(); return wkPaint(); }
+  if (!wkDraft) wkDraft = JSON.parse(JSON.stringify(wk));
+  const rows = wkCur();
+  if (a === 'add') rows.push(wkRow());
+  if (a === 'del') { const i = rows.findIndex(r => r.id === el.dataset.r); if (i >= 0) rows.splice(i, 1); }
+  wkPaint();
+});
+window.addEventListener('pagehide', () => { if (wkDraft) wkCommit(); });
+/* ---------- cycles: study blocks + revision dates + merged graph (progress id 'cycles') ---------- */
+let cy = { list: [] }, wkMode = localStorage.getItem('nn_wkmode') || 'cy';
+const CY_COL = ['#7c9cff', '#d6ad62', '#a68cff', '#5fc3d6', '#f08cc0', '#c4c7cc'];
+const cySave = () => api('saveProgress', { id: 'cycles', data: cy }).catch(e => toast('Save failed: ' + e.message));
+async function cyLoad() { try { const j = await api('getProgress', { id: 'cycles' }); cy = j.data && Array.isArray(j.data.list) ? j.data : { list: [] }; } catch { } }
 const cyGaps = c => c.gaps && c.gaps.length ? c.gaps : [1, 5, 13];
 const cyRd = (c, i) => dayAdd(c.to, cyGaps(c)[i]);
 const cyOk = (c, i) => !!(c.rv && c.rv[i]);
+const cyTopics = c => String(c.topics || '').split('\n').map(x => x.trim()).filter(Boolean);
 const cyMon = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short' });
 const cyDay = s => new Date(s + 'T00:00:00').getDate() + ' ' + cyMon(s);
 const cyRange = c => { const f = new Date(c.from + 'T00:00:00'), t = new Date(c.to + 'T00:00:00'), y = t.getFullYear(); return f.getMonth() === t.getMonth() && f.getFullYear() === y ? `${f.getDate()}–${t.getDate()} ${cyMon(c.to)} ${y}` : `${cyDay(c.from)} – ${cyDay(c.to)} ${y}`; };
 const cySorted = () => [...cy.list].sort((a, b) => a.from.localeCompare(b.from));
+const wkSeg = () => `<div class="cy-seg"><button data-m="cy" class="${wkMode === 'cy' ? 'on' : ''}">Cycles</button><button data-m="wk" class="${wkMode === 'wk' ? 'on' : ''}">Topics</button></div>`;
 function cyModel(c, endOff, t) {
   const evs = cyGaps(c).map((g, i) => ({ i, off: g, k: cyOk(c, i) ? 'ok' : cyRd(c, i) <= t ? 'due' : 'up' }));
   const act = evs.filter(e => e.k !== 'due').sort((a, b) => a.off - b.off);
@@ -1653,49 +1727,51 @@ function cyGraph(L) {
   const t = today(), min = L.reduce((m, c) => c.from < m ? c.from : m, L[0].from);
   let max = t; L.forEach(c => cyGaps(c).forEach((g, i) => { const d = cyRd(c, i); if (d > max) max = d; }));
   max = dayAdd(max, 1);
-  const span = Math.max(dayDiff(max, min), 2), W = 360, H = 124, ml = 26, mr = 8, mt = 12, mb = 20, pw = W - ml - mr, ph = H - mt - mb;
+  const span = Math.max(dayDiff(max, min), 2), W = 360, H = 128, ml = 26, mr = 8, mt = 14, mb = 22, pw = W - ml - mr, ph = H - mt - mb;
   const X = d => ml + d / span * pw, Y = v => mt + (1 - v / 100) * ph, step = Math.max(1, Math.ceil(span / 6));
   let ax = [0, 50, 100].map(v => `<line class="ax" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${ml - 5}" y="${Y(v) + 3}" text-anchor="end">${v}</text>`).join('');
   for (let d = 0; d <= span; d += step) ax += `<text x="${X(d).toFixed(1)}" y="${H - 6}" text-anchor="middle">${cyDay(dayAdd(min, d))}</text>`;
   const tx = dayDiff(t, min);
-  const td = tx >= 0 && tx <= span ? `<line class="td" x1="${X(tx)}" x2="${X(tx)}" y1="${mt - 3}" y2="${mt + ph}"/><text x="${X(tx)}" y="7" text-anchor="middle">today</text>` : '';
+  const td = tx >= 0 && tx <= span ? `<line class="td" x1="${X(tx)}" x2="${X(tx)}" y1="${mt - 4}" y2="${mt + ph}"/><text x="${X(tx)}" y="9" text-anchor="middle">today</text>` : '';
   const path = a => a.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
   const lines = L.map((c, i) => {
     const col = CY_COL[i % CY_COL.length], o = dayDiff(c.to, min), m = cyModel(c, span - o, t);
     const P = m.pts.map(([x, v]) => [X(o + x), Y(v), o + x]), past = P.filter(q => q[2] <= tx), fut = P.filter(q => q[2] >= tx);
-    const x0 = X(dayDiff(c.from, min)), x1 = X(o), band = `<rect x="${x0.toFixed(1)}" y="${mt + ph - 1.5}" width="${Math.max(x1 - x0, 4).toFixed(1)}" height="3" rx="1.5" fill="${col}"/>`;
-    const mk = m.evs.map(e => `<circle cx="${X(o + e.off).toFixed(1)}" cy="${Y(m.at(e.off)).toFixed(1)}" r="3.5" fill="${e.k === 'ok' ? 'var(--green)' : e.k === 'due' ? 'var(--red)' : 'var(--bg)'}" stroke="${e.k === 'up' ? col : 'var(--bg)'}" stroke-width="1.3"/>`).join('');
-    return `${band}${past.length > 1 ? `<path d="${path(past)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>` : ''}${fut.length > 1 ? `<path d="${path(fut)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3 3" opacity=".75"/>` : ''}${mk}`;
+    const x0 = X(dayDiff(c.from, min)), x1 = X(o), band = `<rect x="${x0.toFixed(1)}" y="${mt + ph - 2}" width="${Math.max(x1 - x0, 4).toFixed(1)}" height="4" rx="2" fill="${col}"/>`;
+    const mk = m.evs.map(e => `<circle cx="${X(o + e.off).toFixed(1)}" cy="${Y(m.at(e.off)).toFixed(1)}" r="3.6" fill="${e.k === 'ok' ? 'var(--green)' : e.k === 'due' ? 'var(--red)' : 'var(--bg)'}" stroke="${e.k === 'up' ? col : 'var(--bg)'}" stroke-width="1.5"/>`).join('');
+    return `${band}${past.length > 1 ? `<path d="${path(past)}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` : ''}${fut.length > 1 ? `<path d="${path(fut)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="4 4" opacity=".75"/>` : ''}${mk}`;
   }).join('');
   const lg = L.map((c, i) => `<span><i style="background:${CY_COL[i % CY_COL.length]}"></i>${esc(c.name)}</span>`).join('');
-  const due = [];
-  L.forEach(c => { const k = cyGaps(c).findIndex((_, j) => !cyOk(c, j)); if (k < 0) return; const dd = dayDiff(cyRd(c, k), t); if (dd <= 0) due.push({ c, k, dd }); });
-  due.sort((a, b) => a.dd - b.dd);
-  const chips = due.map(x => `<button class="cy-chip" data-c="rv" data-id="${x.c.id}" data-i="${x.k}"><span class="rv due"></span>${esc(x.c.name)} · R${x.k + 1}${x.dd < 0 ? ' · ' + -x.dd + 'd late' : ''}</button>`).join('');
-  return `<div class="wk-card cy-gc"><svg class="cy-g" viewBox="0 0 ${W} ${H}">${ax}${td}${lines}</svg><div class="cy-lg">${lg}<button class="btn ghost mini" data-c="pdf" style="margin-left:auto">PDF</button></div>${chips ? `<div class="cy-due">${chips}</div>` : ''}</div>`;
+  const due = [], up = [];
+  L.forEach(c => { const k = cyGaps(c).findIndex((_, j) => !cyOk(c, j)); if (k < 0) return; const d = cyRd(c, k), dd = dayDiff(d, t); (dd <= 0 ? due : up).push({ c, k, d, dd }); });
+  up.sort((a, b) => a.dd - b.dd); due.sort((a, b) => a.dd - b.dd);
+  const chips = due.length ? due.map(x => `<button class="cy-chip" data-c="rv" data-id="${x.c.id}" data-i="${x.k}"><span class="rv due"></span>${esc(x.c.name)} · R${x.k + 1} · ${x.dd < 0 ? -x.dd + 'd late' : 'today'}</button>`).join('')
+    : up.length ? `<div class="rv-ok"><span class="rv ok big"></span>Nothing due · next ${esc(up[0].c.name)} R${up[0].k + 1} on ${cyDay(up[0].d)}</div>` : '<div class="rv-ok"><span class="rv ok big"></span>All revisions done</div>';
+  return `<div class="wk-card"><div class="rv-h">Memory vs date</div><svg class="cy-g" viewBox="0 0 ${W} ${H}">${ax}${td}${lines}</svg><div class="cy-lg">${lg}</div><div class="cy-due">${chips}</div></div>`;
 }
 function cyCard(c, i) {
-  const t = today(), tg = (r, k) => `<button class="wk-yn ${r[k] ? 'y' : ''}" data-c="tg" data-k="${k}" data-id="${c.id}" data-r="${r.id}" aria-label="${k === 'st' ? 'Study' : 'Note'}">${CY_IC[k]}</button>`;
+  const tp = cyTopics(c), t = today();
   return `<div class="wk-card cy-c" style="--cc:${CY_COL[i % CY_COL.length]}"><div class="cy-top"><div><h3><i></i>${esc(c.name)}</h3><small>${cyRange(c)} · ${dayDiff(c.to, c.from)} days</small></div><button class="btn ghost mini" data-c="edit" data-id="${c.id}">Edit</button></div>
-  <div class="cy-rows">${(c.rows || []).map(r => `<div class="cy-r"><div class="cy-n" data-c="row" data-id="${c.id}" data-r="${r.id}"><b>${esc(r.topic) || '—'}</b>${r.subject ? `<small>${esc(r.subject)}</small>` : ''}</div>${tg(r, 'st')}${tg(r, 'nt')}</div>`).join('')}<button class="cy-add" data-c="rowadd" data-id="${c.id}">+ Add topic</button></div>
+  ${tp.length ? `<ul class="cy-tp">${tp.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<div class="rv-ok" style="margin:12px 0">No topics yet. Tap Edit to add what you studied.</div>'}
   <div class="cy-rv">${cyGaps(c).map((g, k) => { const d = cyRd(c, k), ok = cyOk(c, k); return `<button class="cy-p" data-c="rv" data-id="${c.id}" data-i="${k}"><span class="rv ${ok ? 'ok' : d <= t ? 'due' : ''}"></span>R${k + 1} · ${cyDay(d)}</button>`; }).join('')}</div></div>`;
 }
 function cyPaint() {
-  const y = window.scrollY, L = cySorted();
-  app.innerHTML = `<div class="wrap wk-wrap" id="wk"><div class="top"><h1 class="t" style="margin:0">Cycles</h1>${topCtl()}</div>
-  ${L.length ? cyGraph(L) : ''}${L.map(cyCard).join('') || '<div class="empty">No cycles yet.</div>'}
+  const L = cySorted();
+  app.innerHTML = `<div class="wrap wk-wrap" id="wk"><h1 class="t">Weekly overview</h1>${wkSeg()}
+  <div class="wk-bar" style="justify-content:flex-end">${L.length ? '<button class="btn ghost mini" data-c="pdf">PDF</button>' : ''}<button class="btn ghost mini" data-a="theme" aria-label="Light or dark">${resolvedTheme() === 'light' ? '☾' : '☀'}</button></div>
+  ${L.length ? cyGraph(L) : ''}${L.map(cyCard).join('') || '<div class="empty">No cycles yet. Add your first study cycle.</div>'}
   <button class="add" data-c="add">+ New cycle</button></div>`;
-  window.scrollTo(0, y);
 }
 function cyForm(id) {
   const e = cy.list.find(x => x.id === id) || null, last = cy.list.map(c => c.to).sort().pop();
   const from = e ? e.from : last ? dayAdd(last, 1) : today();
-  const v = e || { name: 'Cycle ' + (cy.list.length + 1), from, to: dayAdd(from, 3), gaps: [1, 5, 13] };
+  const v = e || { name: 'Cycle ' + (cy.list.length + 1), from, to: dayAdd(from, 3), topics: '', gaps: [1, 5, 13] };
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'modal';
     d.innerHTML = `<div class="box"><h3>${e ? 'Edit cycle' : 'New cycle'}</h3>
       <input id="cyN" maxlength="40" placeholder="Cycle name" value="${esc(v.name)}">
       <div class="fld"><input type="date" id="cyF" value="${v.from}"><input type="date" id="cyT" value="${v.to}"></div>
+      <textarea id="cyP" rows="6" placeholder="Topics studied in this cycle (one per line)">${esc(v.topics || '')}</textarea>
       <input id="cyG" placeholder="Revise after (days), e.g. 1, 5, 13" value="${cyGaps(v).join(', ')}">
       <div class="row">${e ? '<button class="btn ghost" id="cyX" style="color:var(--red)">Delete</button>' : ''}<button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">${e ? 'Update' : 'Add'}</button></div></div>`;
     document.body.appendChild(d);
@@ -1708,63 +1784,113 @@ function cyForm(id) {
       if (to < from) return toast('End date must be after the start date');
       const gaps = [...new Set(q('#cyG').value.split(/[\s,]+/).map(Number).filter(n => n >= 1 && n <= 90))].sort((a, b) => a - b).slice(0, 6);
       if (!gaps.length) return toast('Add at least one revision day, like 1, 5, 13');
-      close({ name, from, to, gaps });
+      close({ name, from, to, topics: q('#cyP').value.trim(), gaps });
     };
-  });
-}
-function cyRowForm(r, subj) {
-  return new Promise(res => {
-    const d = document.createElement('div'); d.className = 'modal';
-    d.innerHTML = `<div class="box"><h3>${r ? 'Edit topic' : 'Add topics'}</h3>
-      ${r ? `<input id="crT" maxlength="120" placeholder="Topic name" value="${esc(r.topic)}">` : '<textarea id="crT" rows="4" placeholder="Topic name (one per line)"></textarea>'}
-      <input id="crS" maxlength="60" placeholder="Subject" value="${esc(r ? r.subject : subj || '')}">
-      <div class="row">${r ? '<button class="btn ghost" id="crX" style="color:var(--red)">Delete</button>' : ''}<button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">Save</button></div></div>`;
-    document.body.appendChild(d);
-    const q = k => d.querySelector(k), close = x => { d.remove(); res(x); };
-    q('#mc').onclick = () => close(null); d.onclick = ev => { if (ev.target === d) close(null); };
-    if (q('#crX')) q('#crX').onclick = () => close({ del: true });
-    q('#mo').onclick = () => { const t = q('#crT').value.trim(); if (!t) return toast('Add a topic name'); close({ topic: t, subject: q('#crS').value.trim() }); };
-    q('#crT').focus();
   });
 }
 function cyPdf() {
   const t = today();
-  const sec = cySorted().map(c => `<h3>${esc(c.name)} <small>${cyRange(c)}</small></h3><table><tr><th>No</th><th>Topic name</th><th>Subject</th><th>Study</th><th>Note</th></tr>${(c.rows || []).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.topic)}</td><td>${esc(r.subject)}</td><td class="${r.st ? 'y' : 'n'}">&nbsp;</td><td class="${r.nt ? 'y' : 'n'}">&nbsp;</td></tr>`).join('')}</table><div>${cyGaps(c).map((g, i) => { const d = cyRd(c, i); return `<span class="p ${cyOk(c, i) ? 'y' : d <= t ? 'n' : ''}">R${i + 1} · ${cyDay(d)}</span>`; }).join('')}</div>`).join('');
-  const html = `<!doctype html><meta charset="utf-8"><title>Cycles</title><style>body{font:14px/1.6 'Noto Sans Bengali',system-ui,sans-serif;color:#121212;background:#fff}h3{margin:22px 0 8px}h3 small{font-weight:400;color:#666;font-size:13px}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}td.y,td.n{width:60px;background:#d71921}td.y{background:#14804a}.p{display:inline-block;color:#fff;background:#999;border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:12px}.p.y{background:#14804a}.p.n{background:#d71921}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>${sec}`;
-  if (IS_APP) return saveFile(new Blob([html], { type: 'text/html' }), 'Cycles.html');
+  const rows = cySorted().map(c => `<tr><td><b>${esc(c.name)}</b><br>${cyRange(c)}</td><td>${cyTopics(c).map(x => '• ' + esc(x)).join('<br>')}</td><td>${cyGaps(c).map((g, i) => { const d = cyRd(c, i); return `<span class="p ${cyOk(c, i) ? 'y' : d <= t ? 'n' : ''}">R${i + 1} · ${cyDay(d)}</span>`; }).join('')}</td></tr>`).join('');
+  const html = `<!doctype html><meta charset="utf-8"><title>Study cycles</title><style>body{font:14px/1.6 'Noto Sans Bengali',system-ui,sans-serif;color:#121212;background:#fff}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left;vertical-align:top}.p{display:inline-block;color:#fff;background:#999;border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:12px}.p.y{background:#14804a}.p.n{background:#d71921}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><h2>Study cycles</h2><table><tr><th>Cycle</th><th>Topics studied</th><th>Revision</th></tr>${rows}</table>`;
+  if (IS_APP) return saveFile(new Blob([html], { type: 'text/html' }), 'Study cycles.html');
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0';
   f.onload = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); };
   f.srcdoc = html; document.body.appendChild(f);
 }
 app.addEventListener('click', async e => {
+  const m = e.target.closest('[data-m]');
+  if (m && m.closest('#wk')) { if (wkDraft) await wkCommit(); wkMode = m.dataset.m; localStorage.setItem('nn_wkmode', wkMode); return wkPaint(); }
   const el = e.target.closest('[data-c]'); if (!el || !el.closest('#wk')) return;
   const a = el.dataset.c, c = cy.list.find(x => x.id === el.dataset.id);
   if (a === 'pdf') return cyPdf();
-  if (a === 'add') {
-    const v = await cyForm(null); if (!v) return;
-    cy.list.push({ id: uid(), rv: [], rows: [], ...v }); await cySave(); return cyPaint();
-  }
-  if (!c) return;
-  c.rows = c.rows || [];
-  if (a === 'rv') { c.rv = c.rv || []; const i = +el.dataset.i; c.rv[i] = !c.rv[i]; await cySave(); return cyPaint(); }
-  if (a === 'tg') { const r = c.rows.find(x => x.id === el.dataset.r); if (!r) return; r[el.dataset.k] = !r[el.dataset.k]; await cySave(); return cyPaint(); }
-  if (a === 'rowadd') {
-    const v = await cyRowForm(null, c.rows.length ? c.rows[c.rows.length - 1].subject : ''); if (!v) return;
-    v.topic.split('\n').map(x => x.trim()).filter(Boolean).forEach(x => c.rows.push({ id: uid(), topic: x, subject: v.subject, st: false, nt: false }));
-    await cySave(); return cyPaint();
-  }
-  if (a === 'row') {
-    const r = c.rows.find(x => x.id === el.dataset.r); if (!r) return;
-    const v = await cyRowForm(r); if (!v) return;
-    if (v.del) c.rows = c.rows.filter(x => x.id !== r.id); else Object.assign(r, v);
-    await cySave(); return cyPaint();
-  }
-  if (a === 'edit') {
-    const v = await cyForm(c.id); if (!v) return;
-    if (v.del) { if (!await ask({ title: 'Delete cycle?', input: false, ok: 'Delete', danger: true })) return; cy.list = cy.list.filter(x => x.id !== c.id); }
-    else { Object.assign(c, v); c.rv = (c.rv || []).slice(0, v.gaps.length); }
+  if (a === 'rv' && c) { c.rv = c.rv || []; const i = +el.dataset.i; c.rv[i] = !c.rv[i]; await cySave(); return cyPaint(); }
+  if (a === 'edit' || a === 'add') {
+    const v = await cyForm(a === 'edit' ? el.dataset.id : null); if (!v) return;
+    if (v.del) { if (!await ask({ title: 'Delete cycle?', input: false, ok: 'Delete', danger: true })) return; cy.list = cy.list.filter(x => x.id !== el.dataset.id); }
+    else if (c) { Object.assign(c, v); c.rv = (c.rv || []).slice(0, v.gaps.length); }
+    else cy.list.push({ id: uid(), rv: [], ...v });
     await cySave(); toast('Saved'); cyPaint();
   }
+});
+
+/* ---------- shelf: books, milestones, projects, skills, moments, dreams (progress id 'shelf') ---------- */
+const SH = [
+  { k: 'book', n: 'Books', act: 'Reading', st: ['Reading', 'Finished', 'Want to read'], u: 'Author', d: 'Finished on', h: 'Every book you read or are reading. Add who suggested it and the one idea you kept.' },
+  { k: 'mile', n: 'Milestones', act: '', st: [], u: 'Where / with whom', d: 'Date', h: 'Firsts and finish lines: first salary, an exam passed, a city you moved to, a habit that reached 100 days.' },
+  { k: 'proj', n: 'Projects', act: 'Building', st: ['Building', 'Shipped', 'Paused'], u: 'What it is', d: 'Started', h: 'Things you build: this notebook, an app, a garden, a research paper. Note what is next.' },
+  { k: 'skill', n: 'Skills', act: 'Learning', st: ['Learning', 'Got it'], u: 'Learned from', d: 'Since', h: 'Anything you can do now that you could not before: Git, typing speed, a language, a certificate.' },
+  { k: 'moment', n: 'Moments', act: '', st: [], u: 'Where / with whom', d: 'Date', h: 'Days worth keeping: a trip, a person, a win, a hard day you got through. One line is enough.' },
+  { k: 'dream', n: 'Dreams', act: 'Working on it', st: ['Someday', 'Working on it', 'Done'], u: 'Why it matters', d: 'Target', h: 'Big or small things you want. When one is done, move it to Milestones.' }
+];
+const SH_COL = ['#c0564b', '#d6ad62', '#4fae80', '#4f9bc9', '#8f78e6', '#d77fae', '#7b8b9c', '#c27d4c'];
+let shelf = { items: [] }, shOk = false, shFresh = true;
+const shSave = () => api('saveProgress', { id: 'shelf', data: shelf }).catch(e => toast('Save failed: ' + e.message));
+const shHash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+function shSpine(it, c, i) {
+  const h = shHash(it.id), H = 120 + h % 48, W = 36 + (h >> 3) % 16, col = it.col || SH_COL[h % SH_COL.length], on = c.act && it.st === c.act;
+  return `<button class="sh-b${on ? ' on' : ''}" data-s="open" data-id="${it.id}" aria-label="${esc(it.title)}" style="--H:${H}px;--W:${W}px;--c:${col};--d:${i * 70}ms">${it.fav ? '<i class="sh-s">★</i>' : ''}<span class="sh-t">${esc(it.title)}</span>${it.date ? `<small>${esc(it.date.slice(0, 4))}</small>` : '<small></small>'}</button>`;
+}
+function shPaint() {
+  const sorted = a => a.map((x, i) => [x, i]).sort((p, q) => (p[0].date ? 0 : 1) - (q[0].date ? 0 : 1) || (p[0].date || '').localeCompare(q[0].date || '') || p[1] - q[1]).map(x => x[0]);
+  const secs = SH.map(c => {
+    const l = sorted(shelf.items.filter(x => x.cat === c.k));
+    return `<section class="sh-sec"><div class="sh-hd"><h2>${c.n}</h2><em>${l.length || ''}</em></div><div class="sh-row">${l.map((x, i) => shSpine(x, c, i)).join('')}<button class="sh-b sh-new" data-s="add" data-k="${c.k}" aria-label="Add to ${c.n}">+</button>${l.length ? '' : `<p class="sh-hint">${c.h}</p>`}</div><div class="sh-plank"></div></section>`;
+  }).join('');
+  app.innerHTML = `<div class="wrap sh${shFresh ? ' fresh' : ''}" id="sh"><div class="top"><h1 class="t" style="margin:0">Shelf</h1>${topCtl()}</div>
+  <p class="sh-lead">${shelf.items.length ? shelf.items.length + (shelf.items.length === 1 ? ' thing' : ' things') + ' on your shelf. Tap a spine to open it.' : 'Your life shelf. Small things count too.'}</p>
+  <details class="sh-guide"><summary>What goes on the shelf?</summary>${SH.map(c => `<p><b>${c.n}</b>${c.h}</p>`).join('')}<p class="sh-rule">Small is welcome. A title is enough, everything else is optional. A ribbon marks what you are doing right now, a star marks your favourites.</p></details>
+  ${secs}</div>`;
+  shFresh = false;
+}
+async function viewShelf() {
+  shFresh = true;
+  if (!shOk) {
+    app.innerHTML = '<div class="wrap"><div class="empty">Loading…</div></div>';
+    try { const j = await api('getProgress', { id: 'shelf' }); shelf = j.data && Array.isArray(j.data.items) ? j.data : { items: [] }; shOk = true; }
+    catch (e) { if (location.hash === '#/shelf') app.innerHTML = `<div class="wrap"><div class="empty">Could not load. ${esc(e.message)}<br><br><button class="btn ghost" onclick="viewShelf()">Retry</button></div></div>`; return; }
+    if (location.hash !== '#/shelf') return;
+  }
+  shPaint();
+}
+function shForm(id, k0) {
+  const e = shelf.items.find(x => x.id === id) || null, v = e || { cat: k0 || 'book', title: '', sub: '', st: '', date: '', note: '', col: '', fav: false };
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<div class="box sh-card"><div class="sh-strip"></div><h3>${e ? 'On your shelf' : 'Add to shelf'}</h3>
+      <div class="fld"><select id="shC">${SH.map(c => `<option value="${c.k}">${c.n}</option>`).join('')}</select><select id="shS"></select></div>
+      <input id="shT" maxlength="90" placeholder="Title">
+      <input id="shU" maxlength="90">
+      <div class="fld"><input type="date" id="shD"><button type="button" class="btn ghost mini" id="shF"></button></div>
+      <textarea id="shN" rows="4" maxlength="800" placeholder="One line is enough: what it meant, what you learned"></textarea>
+      <div class="sh-sw">${SH_COL.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
+      <div class="row">${e ? '<button class="btn ghost" id="shX" style="color:var(--red)">Remove</button>' : ''}<button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">${e ? 'Update' : 'Add'}</button></div></div>`;
+    document.body.appendChild(d);
+    const q = k => d.querySelector(k), close = x => { d.remove(); res(x); };
+    let col = v.col || '', fav = !!v.fav;
+    const cat = () => SH.find(c => c.k === q('#shC').value);
+    const sync = keep => {
+      const c = cat(); q('#shU').placeholder = c.u; q('#shS').innerHTML = c.st.length ? ['<option value="">Status</option>'].concat(c.st.map(s => `<option>${s}</option>`)).join('') : '<option value="">No status</option>';
+      q('#shS').disabled = !c.st.length; if (keep) q('#shS').value = v.st || '';
+      q('#shD').title = c.d;
+    };
+    const paintCol = () => { d.querySelectorAll('.sh-sw button').forEach(b => b.classList.toggle('on', b.dataset.c === col)); q('.sh-strip').style.background = col || 'var(--line2)'; q('#shF').textContent = fav ? '★ Favourite' : '☆ Favourite'; };
+    q('#shC').value = v.cat; q('#shT').value = v.title; q('#shU').value = v.sub || ''; q('#shD').value = v.date || ''; q('#shN').value = v.note || '';
+    sync(true); paintCol();
+    q('#shC').onchange = () => sync(false);
+    q('#shF').onclick = () => { fav = !fav; paintCol(); };
+    d.querySelectorAll('.sh-sw button').forEach(b => b.onclick = () => { col = col === b.dataset.c ? '' : b.dataset.c; paintCol(); });
+    q('#mc').onclick = () => close(null); d.onclick = ev => { if (ev.target === d) close(null); };
+    if (q('#shX')) q('#shX').onclick = () => close({ del: true });
+    q('#mo').onclick = () => { const title = q('#shT').value.trim(); if (!title) return toast('Add a title'); close({ cat: q('#shC').value, title, sub: q('#shU').value.trim(), st: q('#shS').value, date: q('#shD').value, note: q('#shN').value.trim(), col, fav }); };
+    if (!e) q('#shT').focus();
+  });
+}
+app.addEventListener('click', async e => {
+  const el = e.target.closest('[data-s]'); if (!el || !el.closest('#sh')) return;
+  const it = shelf.items.find(x => x.id === el.dataset.id), v = await shForm(it ? it.id : null, el.dataset.k); if (!v) return;
+  if (v.del) { if (!await ask({ title: 'Remove from shelf?', input: false, ok: 'Remove', danger: true })) return; shelf.items = shelf.items.filter(x => x.id !== it.id); }
+  else if (it) Object.assign(it, v); else shelf.items.push({ id: uid(), ...v });
+  await shSave(); shPaint();
 });
 
 function route() {
@@ -1780,7 +1906,8 @@ function route() {
   setNav(k, id);
   if (k === 'routine') return viewRoutine();
   if (k === 'wk') return viewWeekly();
-  if (k === 'dl') return id ? viewDeadline(id) : viewDeadlines();
+  if (k === 'dl') return viewDeadlines();
+  if (k === 'shelf') return viewShelf();
   if (k === 'r') return viewRev();
   if (k === 's') return viewSubject(id);
   if (k === 'f') return viewFile(id);
@@ -1958,7 +2085,7 @@ async function viewFile(id) {
   const h = findFile(id); if (!h) return go('/');
   const { s, f } = h, pdf = f.mime === 'application/pdf'; pdfCtl = null;
   app.innerHTML = `<div class="vbar">
-    ${s ? `<button class="ic" data-a="backSubject" data-id="${s.id}">${ic('back')}</button>` : `<button class="ic" data-a="dlBack" data-id="${h.t.id}">${ic('back')}</button>`}
+    ${s ? `<button class="ic" data-a="backSubject" data-id="${s.id}">${ic('back')}</button>` : `<button class="ic" data-a="dlBack">${ic('back')}</button>`}
     <span class="fvn">${esc(f.name)}</span>
     ${pdf ? '<button class="btn ghost mini" data-a="pdfZoom" data-id="-1">−</button><button class="btn ghost mini" data-a="pdfZoom" data-id="1">+</button>' : ''}
     <button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button></div>
@@ -1981,7 +2108,7 @@ Object.assign(actions, {
     inp.click();
   },
   openFile: id => go('/f/' + id),
-  dlBack: id => go('/dl/' + id),
+  dlBack: () => go('/dl'),
   pdfZoom: d => { if (pdfCtl) pdfCtl.zoom(+d); },
   async dlFile(id) {
     const h = findFile(id); if (!h) return;
