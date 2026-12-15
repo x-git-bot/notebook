@@ -393,7 +393,7 @@ body:has(#nav.on) .vbar{left:104px}
 .cy-seg{display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:12px}
 .cy-seg button{flex:1;border:0;background:none;color:var(--mu);font:700 13px var(--mono);padding:9px 0;border-radius:99px}
 .cy-seg button.on{background:var(--tx);color:var(--bg)}
-.cy-g{width:100%;height:auto;display:block;margin-top:6px}
+.cy-g{width:100%;max-width:460px;height:auto;display:block}
 .cy-g text{font:9px var(--mono);fill:var(--mu)}
 .cy-g .ax{stroke:var(--line);stroke-width:1}
 .cy-g .td{stroke:var(--tx);stroke-width:1;stroke-dasharray:3 3;opacity:.55}
@@ -409,7 +409,30 @@ body:has(#nav.on) .vbar{left:104px}
 .cy-tp li{position:relative;padding-left:15px;font-size:14px;overflow-wrap:anywhere}
 .cy-tp li::before{content:'';position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--cc)}
 .cy-rv{display:flex;flex-wrap:wrap;gap:8px}
-.box textarea,.box #cyG,.box #cyN{width:100%;margin-bottom:12px}
+.box textarea,.box #cyG,.box #cyN,.box #crT,.box #crS{width:100%;margin-bottom:12px}
+.cy-gc{padding:12px 14px}
+.cy-lg{align-items:center}
+.cy-chip{padding:5px 11px 5px 8px}
+.cy-rows{margin:12px 0 14px}
+.cy-r{display:grid;grid-template-columns:minmax(0,1fr) 34px 34px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.cy-n{min-width:0;cursor:pointer}
+.cy-n b{display:block;font:600 14px/1.35 var(--sans);overflow-wrap:anywhere}
+.cy-n small{display:block;margin-top:2px}
+.cy-r .wk-yn{width:34px;height:34px}
+.cy-r .wk-yn svg{width:17px;height:17px}
+.cy-add{display:block;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--mu);font:600 13px var(--mono);padding:11px 0 0;text-align:left}
+.dl{cursor:pointer}
+.dl>div:first-child{flex:1;min-width:0}
+.dl .left{flex:none}
+.dl-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dl-m{flex:1;min-width:0}
+.dld .nm{font-weight:650;font-size:17px;overflow-wrap:anywhere}
+.dld small{display:block;color:var(--mu);font-size:12px;font-weight:600;margin-top:3px}
+.dld .left{flex:none;font-family:var(--head);font-weight:700;font-size:15px;white-space:nowrap;text-align:right}
+.dld .left.ok{color:var(--green)}.dld .left.warn{color:var(--gold)}.dld .left.bad{color:var(--red)}
+.dlfs.card{padding:12px 16px}
+.dlfs .dlf small{display:block;color:var(--mu);font-size:12px;font-weight:600}
+.dlfs .dlf{cursor:pointer}
 
 .dlfs{margin-top:10px;display:grid;gap:8px}
 .dlf{display:flex;align-items:center;gap:8px}
@@ -1037,7 +1060,7 @@ async function syncNow(silent) {
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(true); }, 60000);
 
 /* ---------- bottom tabs, collapsible topics, routine page ---------- */
-const NAV = [['home', 'Notes', 'book'], ['routine', 'Routine', 'list'], ['weekly', 'Weekly', 'chart'], ['deadline', 'Deadlines', 'cal']];
+const NAV = [['home', 'Notes', 'book'], ['routine', 'Routine', 'list'], ['weekly', 'Cycles', 'chart'], ['deadline', 'Deadlines', 'cal']];
 function setNav(k, id) {
   const n = document.getElementById('nav'); if (!n) return;
   const cur = k === 'dl' ? 'deadline' : k === 'wk' ? 'weekly' : k === 'routine' ? 'routine' : 'home', idx = NAV.findIndex(x => x[0] === cur);
@@ -1472,60 +1495,47 @@ Object.assign(actions, {
   }
 });
 
-/* ---------- deadlines tab ---------- */
+/* ---------- deadlines tab: list -> tap one -> date, edit, upload, files, delete ---------- */
 const dlList = () => studyLog.deadlines || (studyLog.deadlines = []);
 const DL_REM = [[0, 'No reminder'], [10, '10 min before'], [60, '1 hour before'], [1440, '1 day before'], [4320, '3 days before']];
-const dlDue = d => new Date(d.date + 'T' + (d.time || '23:59')).getTime();
+const dlDue = d => d.date ? new Date(d.date + 'T' + (d.time || '23:59')).getTime() : NaN;
 let dlOrder = localStorage.getItem('nn_dlsort') || 'asc';
 function dlLeft(ms) {
   const a = Math.abs(ms), m = Math.floor(a / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60;
   const t = d ? `${d}d ${h}h` : h ? `${h}h ${mi}m` : `${mi}m`;
   return ms <= 0 ? 'Overdue ' + t : t + ' left';
 }
+const dlCls = ms => ms <= 0 ? 'bad' : ms < 86400000 ? 'warn' : 'ok';
+const dlWhen = d => d.date ? new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (d.time ? ' · ' + d.time : '') : '';
+const dlHome = () => location.hash === '#/dl' ? route() : go('/dl');
 function dlForm(id) {
   const e = dlList().find(x => x.id === id) || {};
-  const opts = DL_REM.map(r => `<option value="${r[0]}"
-    ${r[0] === (e.rem || 0) ? 'selected' : ''}>${r[1]}</option>`).join('');
+  const opts = DL_REM.map(r => `<option value="${r[0]}" ${r[0] === (e.rem || 0) ? 'selected' : ''}>${r[1]}</option>`).join('');
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'modal';
     d.innerHTML = `<div class="box">
       <h3>${id ? 'Edit deadline' : 'New deadline'}</h3>
-      <input id="dlT" placeholder="Title" maxlength="80"
-        value="${esc(e.title || '')}">
-      <div class="fld"><input type="date" id="dlD"
-        value="${e.date || today()}"><input type="time" id="dlM"
-        value="${e.time || ''}"></div>
-      <div class="fld"><select id="dlR">${opts}</select></div>
+      <input id="dlT" placeholder="Title" maxlength="80" value="${esc(e.title || '')}">
+      <div class="fld"><input type="date" id="dlD" value="${e.date || ''}"><input type="time" id="dlM" value="${e.time || ''}"></div>
+      <div class="fld"><select id="dlR">${opts}</select><button type="button" class="btn ghost mini" id="dlC">No date</button></div>
       ${(e.files || []).length ? `<div class="dlrm">${e.files.map(f => `<div class="dlf" data-fid="${f.id}"><span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span><div class="nm">${esc(f.name)}</div><button class="btn ghost mini" data-rm="${f.id}">Remove</button></div>`).join('')}</div>` : ''}
-      <div class="row"><button class="btn ghost" id="mc">Cancel</button>
-      <button class="btn" id="mo">${id ? 'Update' : 'Add'}</button></div></div>`;
+      <div class="row"><button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">${id ? 'Update' : 'Add'}</button></div></div>`;
     document.body.appendChild(d);
     const q = k => d.querySelector(k), close = v => { d.remove(); res(v); };
     q('#mc').onclick = () => close(null);
+    q('#dlC').onclick = () => { q('#dlD').value = ''; q('#dlM').value = ''; q('#dlR').value = '0'; };
     d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const r = b.closest('.dlf'); r.classList.toggle('gone'); b.textContent = r.classList.contains('gone') ? 'Undo' : 'Remove'; });
     d.onclick = ev => { if (ev.target === d) close(null); };
     q('#mo').onclick = () => {
-      const title = q('#dlT').value.trim(), date = q('#dlD').value;
-      if (!title || !date) return toast('Title and date are required');
-      const rem = +q('#dlR').value;
-      if (rem && window.Notification && Notification.permission === 'default') {
-        try { Notification.requestPermission(); } catch {}
-      }
-      close({ title, date, time: q('#dlM').value, rem, fired: false, rm: [...d.querySelectorAll('.dlf.gone')].map(x => x.dataset.fid) });
+      const title = q('#dlT').value.trim(); if (!title) return toast('Title is required');
+      const date = q('#dlD').value, time = date ? q('#dlM').value : '', rem = date ? +q('#dlR').value : 0;
+      if (rem && window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch {} }
+      close({ title, date, time, rem, fired: false, rm: [...d.querySelectorAll('.dlf.gone')].map(x => x.dataset.fid) });
     };
     if (!id) q('#dlT').focus();
   });
 }
-function dlSheet(list) {
-  const now = Date.now();
-  const one = d => {
-    const ms = dlDue(d) - now, r = DL_REM.find(x => x[0] === d.rem), c = ms <= 0 ? '#d71921' : ms < 864e5 ? '#b7791f' : '#14804a';
-    const when = new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (d.time ? ' · ' + d.time : '');
-    return `<section><h1>${esc(d.title)}</h1><div class="k">Due</div><div>${when}</div><div class="k">Status</div><div class="st" style="background:${c}">${dlLeft(ms)}</div>${r && r[0] ? `<div class="k">Reminder</div><div>${r[1]}</div>` : ''}</section>`;
-  };
-  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${list.length > 1 ? 'Deadlines' : esc(list[0].title)}</title><style>@page{margin:18mm}body{font:15px/1.6 'Noto Sans Bengali',system-ui,sans-serif;color:#121212;background:#fff;max-width:720px;margin:0 auto;padding:20px}section{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid #ddd;break-inside:avoid}h1{font-size:24px;margin:0 0 6px;overflow-wrap:anywhere}.k{font:11px monospace;letter-spacing:.12em;text-transform:uppercase;color:#777;margin:16px 0 4px}.st{display:inline-block;padding:6px 16px;border-radius:99px;color:#fff;font-weight:700}.f{font-size:12px;color:#888}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>${list.map(one).join('')}<div class="f">Generated ${new Date().toLocaleString('en-GB')}</div>`;
-}
-const dlFiles = d => (d.files || []).length ? `<div class="dlfs">${d.files.map(f => `<div class="dlf"><span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span><div class="nm" data-a="openFile" data-id="${f.id}">${esc(f.name)}<small>${fmtSize(f.size)}</small></div><button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button></div>`).join('')}</div>` : '';
+const dlIco = f => f.mime === 'application/pdf' ? 'PDF' : 'IMG';
 async function dlUpload(did, list) {
   const d = dlList().find(x => x.id === did); if (!d) return;
   if (!navigator.onLine) return toast('Connect to the internet to add files');
@@ -1545,26 +1555,37 @@ async function dlUpload(did, list) {
     await idbSet('file:' + id, { blob: new Blob([blob], { type: mime }) });
     await saveSL(); ok++;
   }
-  upEnd(); if (ok) { toast(ok === 1 ? 'File added' : ok + ' files added'); if (location.hash === '#/dl') viewDeadlines(); }
+  upEnd(); if (ok) { toast(ok === 1 ? 'File added' : ok + ' files added'); if (location.hash.startsWith('#/dl')) route(); }
 }
-const dlCls = ms => ms <= 0 ? 'bad' : ms < 86400000 ? 'warn' : 'ok';
+function dlOrdered() {
+  const now = Date.now(), L = dlList();
+  const up = L.filter(d => d.date && dlDue(d) > now).sort((a, b) => dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a));
+  const late = L.filter(d => d.date && dlDue(d) <= now).sort((a, b) => dlDue(b) - dlDue(a));
+  return [...up, ...late, ...L.filter(d => !d.date)];
+}
 function viewDeadlines() {
-  const list = [...dlList()].sort((a, b) => dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a)), now = Date.now();
-  const rows = list.map(d => { const ms = dlDue(d) - now, r = DL_REM.find(x => x[0] === d.rem);
-    return `<div class="card dl"><div><div class="nm">${esc(d.title)}</div><small>${new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}${d.time ? ' · ' + d.time : ''}</small>${r && r[0] ? `<small>⏰ ${r[1]}</small>` : ''}
-      <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlPdf" data-id="${d.id}">PDF</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}">Delete</button></div>${dlFiles(d)}</div>
-      <div class="left ${dlCls(ms)}" data-due="${dlDue(d)}">${dlLeft(ms)}</div></div>`; }).join('');
+  const list = dlOrdered(), now = Date.now();
+  const rows = list.map(d => { const n = (d.files || []).length;
+    return `<div class="card dl" data-a="dlOpen" data-id="${d.id}"><div><div class="nm">${esc(d.title)}</div>${d.date ? `<small>${dlWhen(d)}</small>` : ''}${n ? `<small>${n} file${n > 1 ? 's' : ''}</small>` : ''}</div>${d.date ? `<div class="left ${dlCls(dlDue(d) - now)}" data-due="${dlDue(d)}">${dlLeft(dlDue(d) - now)}</div>` : ''}</div>`; }).join('');
   app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Deadlines</h1>${topCtl()}</div>
     <button class="add" style="margin-top:0" data-a="dlAdd">+ Add deadline</button>
-    <div class="sec">Upcoming<em>${list.length}</em><span style="margin-left:auto"><button class="btn ghost mini" data-a="dlSort">${dlOrder === 'asc' ? 'Soonest first ↑' : 'Latest first ↓'}</button></span></div>
+    <div class="sec">Deadlines<em>${list.length}</em><span style="margin-left:auto"><button class="btn ghost mini" data-a="dlSort">${dlOrder === 'asc' ? 'Soonest first ↑' : 'Latest first ↓'}</button></span></div>
     ${rows || '<div class="empty">No deadlines yet.</div>'}</div>`;
+}
+function viewDeadline(id) {
+  const d = dlList().find(x => x.id === id); if (!d) return go('/dl');
+  const ms = dlDue(d) - Date.now(), r = DL_REM.find(x => x[0] === d.rem), fl = d.files || [];
+  app.innerHTML = `<div class="wrap"><button class="back" data-a="dlList">← Deadlines</button>
+    <div class="card dld"><div class="dl-h"><div class="dl-m"><div class="nm">${esc(d.title)}</div>${d.date ? `<small>${dlWhen(d)}</small>` : ''}${d.date && r && r[0] ? `<small>⏰ ${r[1]}</small>` : ''}</div>${d.date ? `<div class="left ${dlCls(ms)}" data-due="${dlDue(d)}">${dlLeft(ms)}</div>` : ''}</div>
+      <div class="row" style="justify-content:flex-start;margin-top:14px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}">Delete</button></div></div>
+    ${fl.length ? `<div class="sec">Files<em>${fl.length}</em></div><div class="card dlfs">${fl.map(f => `<div class="dlf"><span class="fico">${dlIco(f)}</span><div class="nm" data-a="openFile" data-id="${f.id}">${esc(f.name)}<small>${fmtSize(f.size)}</small></div><button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button></div>`).join('')}</div>` : ''}</div>`;
 }
 function dlTick() {
   const now = Date.now();
   document.querySelectorAll('.left[data-due]').forEach(el => { const ms = +el.dataset.due - now; el.textContent = dlLeft(ms); el.className = 'left ' + dlCls(ms); });
   let ch = false;
   dlList().forEach(d => {
-    if (!d.rem || d.fired) return; const due = dlDue(d);
+    if (!d.date || !d.rem || d.fired) return; const due = dlDue(d);
     if (now >= due - d.rem * 60000 && now < due + 86400000) {
       d.fired = true; ch = true; const msg = `${d.title} · ${dlLeft(due - now)}`; toast('⏰ ' + msg);
       try { if (window.Notification && Notification.permission === 'granted') { navigator.serviceWorker && navigator.serviceWorker.ready ? navigator.serviceWorker.ready.then(r => r.showNotification('Deadline', { body: msg, icon: '/icons/icon-192.png' })) : new Notification('Deadline', { body: msg }); } } catch {}
@@ -1574,123 +1595,51 @@ function dlTick() {
 }
 setInterval(() => { if (pass) dlTick(); }, 30000);
 Object.assign(actions, {
+  dlOpen: id => go('/dl/' + id),
+  dlList: () => go('/dl'),
   async dlAdd(id) {
     const v = await dlForm(id); if (!v) return;
     const l = dlList(), o = l.find(x => x.id === id);
     const rm = v.rm || []; delete v.rm;
     if (o) { Object.assign(o, v); if (rm.length) { const gone = (o.files || []).filter(f => rm.includes(f.id)); o.files = (o.files || []).filter(f => !rm.includes(f.id)); dropFiles(gone.map(f => ({ id: f.id, n: f.n }))); } } else l.push({ id: uid(), ...v });
-    await saveSL(); toast('Saved'); viewDeadlines(); dlTick();
+    await saveSL(); toast('Saved'); route(); dlTick();
   },
   dlEdit: id => actions.dlAdd(id),
-  dlPdf(id) {
-    const d = dlList().find(x => x.id === id); if (!d) return;
-    const html = dlSheet([d]);
-    const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0';
-    f.onload = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); };
-    f.srcdoc = html; document.body.appendChild(f);
-  },
   dlAttach(id) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'application/pdf,image/*';
     inp.onchange = () => { const l = [...inp.files]; if (l.length) dlUpload(id, l); };
     inp.click();
   },
-  async dlDel(id) { if (!await ask({ title: 'Delete deadline?', input: false, ok: 'Delete', danger: true })) return; { const o = dlList().find(x => x.id === id); if (o && o.files) dropFiles(o.files.map(f => ({ id: f.id, n: f.n }))); } studyLog.deadlines = dlList().filter(x => x.id !== id); await saveSL(); viewDeadlines(); },
+  async dlDel(id) {
+    if (!await ask({ title: 'Delete deadline?', input: false, ok: 'Delete', danger: true })) return;
+    const o = dlList().find(x => x.id === id); if (o && o.files) dropFiles(o.files.map(f => ({ id: f.id, n: f.n })));
+    studyLog.deadlines = dlList().filter(x => x.id !== id); await saveSL(); dlHome();
+  },
   dlSort: () => { dlOrder = dlOrder === 'asc' ? 'desc' : 'asc'; localStorage.setItem('nn_dlsort', dlOrder); viewDeadlines(); }
 });
-/* ---------- weekly overview (saved as progress id 'weekly': server + offline outbox) ---------- */
-let wk = null, wkDraft = null;
-const wkNew = n => ({ id: uid(), name: 'Week-' + String(n).padStart(2, '0'), from: '', to: '', rows: [] });
-const wkRow = () => ({ id: uid(), topic: '', subject: '', st: false, nt: false });
-const wkSave = () => api('saveProgress', { id: 'weekly', data: wk }).catch(e => toast('Save failed: ' + e.message));
-const wkData = () => wkDraft || wk;
-const wkCur = () => { const d = wkData(); return d.list.find(w => w.id === d.sel) || d.list[0]; };
-function wkCommit() { wk = wkDraft; wkDraft = null; return wkSave(); }
+/* ---------- cycles (saved as progress id 'cycles'): a 3-day study block with sub topics, revision dates, merged graph ---------- */
+let wkDraft = null; const wkCommit = () => {};
 const dayAdd = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
 const dayDiff = (a, b) => Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 864e5);
-function wkGraph(w, d) {
-  const n = w.rows.length; if (!n) return '';
-  const cnt = (rows, k) => rows.filter(r => r[k]).length, pc = (rows, k) => rows.length ? cnt(rows, k) / rows.length : 0;
-  const arc = (r, p, c) => p > 0 ? `<circle class="gr-g ${c}" cx="50" cy="50" r="${r}" pathLength="100" stroke-dasharray="${(p * 100).toFixed(1)} 100"/>` : '';
-  const ring = `<div class="gr-ring"><svg viewBox="0 0 100 100"><circle class="gr-t" cx="50" cy="50" r="42"/><circle class="gr-t" cx="50" cy="50" r="30"/>${arc(42, pc(w.rows, 'st'), '')}${arc(30, pc(w.rows, 'nt'), 'n')}</svg><b>${Math.round(pc(w.rows, 'st') * 100)}%</b></div>`;
-  const g = {}; w.rows.forEach(r => (g[(r.subject || '').trim() || '—'] ||= []).push(r));
-  const subs = Object.entries(g).sort((a, b) => b[1].length - a[1].length).slice(0, 6).map(([k, rs]) => `<div class="gr-s"><span>${esc(k)}</span><div class="gr-bb"><div class="gr-b"><i style="--f:${pc(rs, 'st').toFixed(3)}"></i></div><div class="gr-b n"><i style="--f:${pc(rs, 'nt').toFixed(3)}"></i></div></div></div>`).join('');
-  const L = d.list.slice(-8); let trend = '';
-  if (L.length > 1) {
-    const bw = 16, gp = 14, H = 70, W = gp + L.length * (bw + gp);
-    trend = `<svg class="gr-w" viewBox="0 0 ${W} ${H + 18}" style="width:${W * 1.5}px">${L.map((x, i) => {
-      const X = gp + i * (bw + gp), sp = pc(x.rows, 'st'), np = pc(x.rows, 'nt'), lb = (x.name.match(/\d+/g) || [i + 1]).pop().slice(-2);
-      return `<rect class="t" x="${X}" y="0" width="${bw}" height="${H}" rx="5"/>${sp > 0 ? `<rect class="g" x="${X}" y="${(H - sp * H).toFixed(1)}" width="${bw}" height="${(sp * H).toFixed(1)}" rx="5"/>` : ''}${np > 0 ? `<rect class="m" x="${X - 3}" y="${(H - np * H - 1).toFixed(1)}" width="${bw + 6}" height="2" rx="1"/>` : ''}${x === w ? `<rect class="on" x="${X - 2}" y="-2" width="${bw + 4}" height="${H + 4}" rx="7"/>` : ''}<text x="${X + bw / 2}" y="${H + 14}">${lb}</text>`;
-    }).join('')}</svg>`;
-  }
-  return `<div class="wk-card"><div class="gr">${ring}<div>${subs}</div></div>${trend}<div class="gr-cap">outer ring / long bar = study · inner ring / short bar = notes</div></div>`;
+let cy = { list: [] };
+const CY_COL = ['#7c9cff', '#d6ad62', '#a68cff', '#5fc3d6', '#f08cc0', '#c4c7cc'];
+const CY_IC = { st: '<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>', nt: '<svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5zM14 6.5l3.5 3.5"/></svg>' };
+const cySave = () => api('saveProgress', { id: 'cycles', data: cy }).catch(e => toast('Save failed: ' + e.message));
+async function cyLoad() {
+  try { const j = await api('getProgress', { id: 'cycles' }); cy = j.data && Array.isArray(j.data.list) ? j.data : { list: [] }; } catch { }
+  cy.list.forEach(c => { if (!c.rows) { c.rows = String(c.topics || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => ({ id: uid(), topic: x, subject: '', st: false, nt: false })); delete c.topics; } });
 }
 async function viewWeekly() {
-  if (wkDraft) return wkPaint();
   app.innerHTML = '<div class="wrap"><div class="empty">Loading…</div></div>';
-  try {
-    const j = await api('getProgress', { id: 'weekly' });
-    if (location.hash !== '#/wk') return;
-    if (j.data && Array.isArray(j.data.list) && j.data.list.length) wk = j.data;
-    else { const w = wkNew(1); wk = { sel: w.id, list: [w] }; }
-    await cyLoad(); wkPaint();
-  } catch (e) {
-    if (location.hash === '#/wk') app.innerHTML = `<div class="wrap"><div class="empty">Could not load your weeks. ${esc(e.message)}<br><br><button class="btn ghost" onclick="viewWeekly()">Retry</button></div></div>`;
-  }
+  await cyLoad(); if (location.hash !== '#/wk') return; cyPaint();
 }
-function wkPaint() {
-  if (wkMode === 'cy') return cyPaint();
-  const d = wkData(), w = wkCur(), ed = !!wkDraft, n = w.rows.length;
-  const IC = { st: '<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>', nt: '<svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5zM14 6.5l3.5 3.5"/></svg>' };
-  const yn = (r, k, l) => `<button class="wk-yn ${r[k] ? 'y' : ''}" data-w="${k}" data-r="${r.id}" aria-label="${l}">${IC[k]}</button>`;
-  const cell = (r, k, c, l) => ed ? `<input class="${c}" data-f="${k}" data-r="${r.id}" value="${esc(r[k]).replace(/"/g, '&quot;')}" placeholder="${l}">` : `<div class="${c}">${esc(r[k]) || '—'}</div>`;
-  app.innerHTML = `<div class="wrap wk-wrap" id="wk"><h1 class="t">Weekly overview</h1>${wkSeg()}
-  <div class="wk-bar"><select data-f="sel">${d.list.map(x => `<option value="${x.id}" ${x === w ? 'selected' : ''}>${esc(x.name)}${x.from ? ' · ' + x.from + ' to ' + x.to : ''}</option>`).join('')}</select>
-    <button class="btn ghost mini" data-w="pdf">PDF</button><button class="btn mini" data-w="edit">${ed ? 'Save' : 'Edit'}</button>
-    <button class="btn ghost mini" data-a="theme" aria-label="Light or dark">${resolvedTheme() === 'light' ? '☾' : '☀'}</button></div>
-  <div class="wk-card"><div class="wk-stats"><div>${w.rows.filter(r => r.st).length}<small>Studied</small></div><div>${w.rows.filter(r => r.nt).length}<small>Notes</small></div><div>${n}<small>Topics</small></div></div>
-    <div class="wk-dates">${ed ? `<input type="date" data-f="from" value="${w.from}"><input type="date" data-f="to" value="${w.to}">` : w.from || w.to ? `${w.from || '…'} → ${w.to || '…'}` : 'Tap Edit to set the date range'}</div></div>
-  ${wkGraph(w, d)}
-  <div class="wk-t"><div class="wk-r wk-h"><div>No</div><div>Topic name</div><div>Subject</div><div>Study</div><div>Note</div></div>
-  ${w.rows.map((r, i) => `<div class="wk-r"><div class="wk-n">${i + 1}</div>${cell(r, 'topic', 'wk-tp', 'Topic name')}${cell(r, 'subject', 'wk-sb', 'Subject')}${yn(r, 'st', 'Study')}${yn(r, 'nt', 'Note')}${ed ? `<button class="wk-x" data-w="del" data-r="${r.id}">Remove topic</button>` : ''}</div>`).join('') || '<div class="empty">No topics yet. Add your first one.</div>'}</div>
-  <button class="add" data-w="add">+ Add topic</button><button class="add" data-w="week">+ New week</button></div>`;
-}
-app.addEventListener('input', e => {
-  const el = e.target, f = el.dataset.f; if (!f || !el.closest('#wk')) return;
-  if (f === 'sel') { wkData().sel = el.value; if (!wkDraft) wkSave(); return wkPaint(); }
-  const t = el.dataset.r ? wkCur().rows.find(r => r.id === el.dataset.r) : wkCur(); t[f] = el.value;
-});
-app.addEventListener('click', async e => {
-  const el = e.target.closest('[data-w]'); if (!el || !el.closest('#wk')) return;
-  const a = el.dataset.w, w = wkCur();
-  if (a === 'pdf') return wkPdf(w);
-  if (a === 'edit') { if (wkDraft) { await wkCommit(); toast('Saved'); } else wkDraft = JSON.parse(JSON.stringify(wk)); return wkPaint(); }
-  if (a === 'st' || a === 'nt') { const r = w.rows.find(r => r.id === el.dataset.r); r[a] = !r[a]; }
-  else {
-    if (!wkDraft) wkDraft = JSON.parse(JSON.stringify(wk));
-    const x = wkCur();
-    if (a === 'add') x.rows.push(wkRow());
-    if (a === 'del') x.rows = x.rows.filter(r => r.id !== el.dataset.r);
-    if (a === 'week') { const nw = wkNew(wkDraft.list.length + 1); wkDraft.list.push(nw); wkDraft.sel = nw.id; }
-    return wkPaint();
-  }
-  if (!wkDraft) wkSave();
-  wkPaint();
-});
-window.addEventListener('pagehide', () => { if (wkDraft) wkCommit(); });
-/* ---------- cycles: study blocks + revision dates + merged graph (progress id 'cycles') ---------- */
-let cy = { list: [] }, wkMode = localStorage.getItem('nn_wkmode') || 'cy';
-const CY_COL = ['#7c9cff', '#d6ad62', '#a68cff', '#5fc3d6', '#f08cc0', '#c4c7cc'];
-const cySave = () => api('saveProgress', { id: 'cycles', data: cy }).catch(e => toast('Save failed: ' + e.message));
-async function cyLoad() { try { const j = await api('getProgress', { id: 'cycles' }); cy = j.data && Array.isArray(j.data.list) ? j.data : { list: [] }; } catch { } }
 const cyGaps = c => c.gaps && c.gaps.length ? c.gaps : [1, 5, 13];
 const cyRd = (c, i) => dayAdd(c.to, cyGaps(c)[i]);
 const cyOk = (c, i) => !!(c.rv && c.rv[i]);
-const cyTopics = c => String(c.topics || '').split('\n').map(x => x.trim()).filter(Boolean);
 const cyMon = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short' });
 const cyDay = s => new Date(s + 'T00:00:00').getDate() + ' ' + cyMon(s);
 const cyRange = c => { const f = new Date(c.from + 'T00:00:00'), t = new Date(c.to + 'T00:00:00'), y = t.getFullYear(); return f.getMonth() === t.getMonth() && f.getFullYear() === y ? `${f.getDate()}–${t.getDate()} ${cyMon(c.to)} ${y}` : `${cyDay(c.from)} – ${cyDay(c.to)} ${y}`; };
 const cySorted = () => [...cy.list].sort((a, b) => a.from.localeCompare(b.from));
-const wkSeg = () => `<div class="cy-seg"><button data-m="cy" class="${wkMode === 'cy' ? 'on' : ''}">Cycles</button><button data-m="wk" class="${wkMode === 'wk' ? 'on' : ''}">Weeks</button></div>`;
 function cyModel(c, endOff, t) {
   const evs = cyGaps(c).map((g, i) => ({ i, off: g, k: cyOk(c, i) ? 'ok' : cyRd(c, i) <= t ? 'due' : 'up' }));
   const act = evs.filter(e => e.k !== 'due').sort((a, b) => a.off - b.off);
@@ -1704,51 +1653,49 @@ function cyGraph(L) {
   const t = today(), min = L.reduce((m, c) => c.from < m ? c.from : m, L[0].from);
   let max = t; L.forEach(c => cyGaps(c).forEach((g, i) => { const d = cyRd(c, i); if (d > max) max = d; }));
   max = dayAdd(max, 1);
-  const span = Math.max(dayDiff(max, min), 2), W = 360, H = 200, ml = 30, mr = 10, mt = 16, mb = 30, pw = W - ml - mr, ph = H - mt - mb;
+  const span = Math.max(dayDiff(max, min), 2), W = 360, H = 124, ml = 26, mr = 8, mt = 12, mb = 20, pw = W - ml - mr, ph = H - mt - mb;
   const X = d => ml + d / span * pw, Y = v => mt + (1 - v / 100) * ph, step = Math.max(1, Math.ceil(span / 6));
   let ax = [0, 50, 100].map(v => `<line class="ax" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${ml - 5}" y="${Y(v) + 3}" text-anchor="end">${v}</text>`).join('');
-  for (let d = 0; d <= span; d += step) ax += `<text x="${X(d).toFixed(1)}" y="${H - 10}" text-anchor="middle">${cyDay(dayAdd(min, d))}</text>`;
+  for (let d = 0; d <= span; d += step) ax += `<text x="${X(d).toFixed(1)}" y="${H - 6}" text-anchor="middle">${cyDay(dayAdd(min, d))}</text>`;
   const tx = dayDiff(t, min);
-  const td = tx >= 0 && tx <= span ? `<line class="td" x1="${X(tx)}" x2="${X(tx)}" y1="${mt - 4}" y2="${mt + ph}"/><text x="${X(tx)}" y="9" text-anchor="middle">today</text>` : '';
+  const td = tx >= 0 && tx <= span ? `<line class="td" x1="${X(tx)}" x2="${X(tx)}" y1="${mt - 3}" y2="${mt + ph}"/><text x="${X(tx)}" y="7" text-anchor="middle">today</text>` : '';
   const path = a => a.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
   const lines = L.map((c, i) => {
     const col = CY_COL[i % CY_COL.length], o = dayDiff(c.to, min), m = cyModel(c, span - o, t);
     const P = m.pts.map(([x, v]) => [X(o + x), Y(v), o + x]), past = P.filter(q => q[2] <= tx), fut = P.filter(q => q[2] >= tx);
-    const x0 = X(dayDiff(c.from, min)), x1 = X(o), band = `<rect x="${x0.toFixed(1)}" y="${mt + ph - 2}" width="${Math.max(x1 - x0, 4).toFixed(1)}" height="4" rx="2" fill="${col}"/>`;
-    const mk = m.evs.map(e => `<circle cx="${X(o + e.off).toFixed(1)}" cy="${Y(m.at(e.off)).toFixed(1)}" r="4.5" fill="${e.k === 'ok' ? 'var(--green)' : e.k === 'due' ? 'var(--red)' : 'var(--bg)'}" stroke="${e.k === 'up' ? col : 'var(--bg)'}" stroke-width="1.5"/>`).join('');
-    return `${band}${past.length > 1 ? `<path d="${path(past)}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` : ''}${fut.length > 1 ? `<path d="${path(fut)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="4 4" opacity=".75"/>` : ''}${mk}`;
+    const x0 = X(dayDiff(c.from, min)), x1 = X(o), band = `<rect x="${x0.toFixed(1)}" y="${mt + ph - 1.5}" width="${Math.max(x1 - x0, 4).toFixed(1)}" height="3" rx="1.5" fill="${col}"/>`;
+    const mk = m.evs.map(e => `<circle cx="${X(o + e.off).toFixed(1)}" cy="${Y(m.at(e.off)).toFixed(1)}" r="3.5" fill="${e.k === 'ok' ? 'var(--green)' : e.k === 'due' ? 'var(--red)' : 'var(--bg)'}" stroke="${e.k === 'up' ? col : 'var(--bg)'}" stroke-width="1.3"/>`).join('');
+    return `${band}${past.length > 1 ? `<path d="${path(past)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>` : ''}${fut.length > 1 ? `<path d="${path(fut)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3 3" opacity=".75"/>` : ''}${mk}`;
   }).join('');
   const lg = L.map((c, i) => `<span><i style="background:${CY_COL[i % CY_COL.length]}"></i>${esc(c.name)}</span>`).join('');
-  const due = [], up = [];
-  L.forEach(c => { const k = cyGaps(c).findIndex((_, j) => !cyOk(c, j)); if (k < 0) return; const d = cyRd(c, k), dd = dayDiff(d, t); (dd <= 0 ? due : up).push({ c, k, d, dd }); });
-  up.sort((a, b) => a.dd - b.dd); due.sort((a, b) => a.dd - b.dd);
-  const chips = due.length ? due.map(x => `<button class="cy-chip" data-c="rv" data-id="${x.c.id}" data-i="${x.k}"><span class="rv due"></span>${esc(x.c.name)} · R${x.k + 1} · ${x.dd < 0 ? -x.dd + 'd late' : 'today'}</button>`).join('')
-    : up.length ? `<div class="rv-ok"><span class="rv ok big"></span>Nothing due · next ${esc(up[0].c.name)} R${up[0].k + 1} on ${cyDay(up[0].d)}</div>` : '<div class="rv-ok"><span class="rv ok big"></span>All revisions done</div>';
-  return `<div class="wk-card"><div class="rv-h">Memory vs date</div><svg class="cy-g" viewBox="0 0 ${W} ${H}">${ax}${td}${lines}</svg><div class="cy-lg">${lg}</div><div class="cy-due">${chips}</div><div class="gr-cap">Estimate, not measured. Dot = revision day: green done, red due or missed, hollow upcoming. Dashed = projected.</div></div>`;
+  const due = [];
+  L.forEach(c => { const k = cyGaps(c).findIndex((_, j) => !cyOk(c, j)); if (k < 0) return; const dd = dayDiff(cyRd(c, k), t); if (dd <= 0) due.push({ c, k, dd }); });
+  due.sort((a, b) => a.dd - b.dd);
+  const chips = due.map(x => `<button class="cy-chip" data-c="rv" data-id="${x.c.id}" data-i="${x.k}"><span class="rv due"></span>${esc(x.c.name)} · R${x.k + 1}${x.dd < 0 ? ' · ' + -x.dd + 'd late' : ''}</button>`).join('');
+  return `<div class="wk-card cy-gc"><svg class="cy-g" viewBox="0 0 ${W} ${H}">${ax}${td}${lines}</svg><div class="cy-lg">${lg}<button class="btn ghost mini" data-c="pdf" style="margin-left:auto">PDF</button></div>${chips ? `<div class="cy-due">${chips}</div>` : ''}</div>`;
 }
 function cyCard(c, i) {
-  const tp = cyTopics(c), t = today();
+  const t = today(), tg = (r, k) => `<button class="wk-yn ${r[k] ? 'y' : ''}" data-c="tg" data-k="${k}" data-id="${c.id}" data-r="${r.id}" aria-label="${k === 'st' ? 'Study' : 'Note'}">${CY_IC[k]}</button>`;
   return `<div class="wk-card cy-c" style="--cc:${CY_COL[i % CY_COL.length]}"><div class="cy-top"><div><h3><i></i>${esc(c.name)}</h3><small>${cyRange(c)} · ${dayDiff(c.to, c.from)} days</small></div><button class="btn ghost mini" data-c="edit" data-id="${c.id}">Edit</button></div>
-  ${tp.length ? `<ul class="cy-tp">${tp.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<div class="rv-ok" style="margin:12px 0">No topics yet. Tap Edit to add what you studied.</div>'}
+  <div class="cy-rows">${(c.rows || []).map(r => `<div class="cy-r"><div class="cy-n" data-c="row" data-id="${c.id}" data-r="${r.id}"><b>${esc(r.topic) || '—'}</b>${r.subject ? `<small>${esc(r.subject)}</small>` : ''}</div>${tg(r, 'st')}${tg(r, 'nt')}</div>`).join('')}<button class="cy-add" data-c="rowadd" data-id="${c.id}">+ Add topic</button></div>
   <div class="cy-rv">${cyGaps(c).map((g, k) => { const d = cyRd(c, k), ok = cyOk(c, k); return `<button class="cy-p" data-c="rv" data-id="${c.id}" data-i="${k}"><span class="rv ${ok ? 'ok' : d <= t ? 'due' : ''}"></span>R${k + 1} · ${cyDay(d)}</button>`; }).join('')}</div></div>`;
 }
 function cyPaint() {
-  const L = cySorted();
-  app.innerHTML = `<div class="wrap wk-wrap" id="wk"><h1 class="t">Weekly overview</h1>${wkSeg()}
-  <div class="wk-bar" style="justify-content:flex-end">${L.length ? '<button class="btn ghost mini" data-c="pdf">PDF</button>' : ''}<button class="btn ghost mini" data-a="theme" aria-label="Light or dark">${resolvedTheme() === 'light' ? '☾' : '☀'}</button></div>
-  ${L.length ? cyGraph(L) : ''}${L.map(cyCard).join('') || '<div class="empty">No cycles yet. Add your first study cycle.</div>'}
+  const y = window.scrollY, L = cySorted();
+  app.innerHTML = `<div class="wrap wk-wrap" id="wk"><div class="top"><h1 class="t" style="margin:0">Cycles</h1>${topCtl()}</div>
+  ${L.length ? cyGraph(L) : ''}${L.map(cyCard).join('') || '<div class="empty">No cycles yet.</div>'}
   <button class="add" data-c="add">+ New cycle</button></div>`;
+  window.scrollTo(0, y);
 }
 function cyForm(id) {
   const e = cy.list.find(x => x.id === id) || null, last = cy.list.map(c => c.to).sort().pop();
   const from = e ? e.from : last ? dayAdd(last, 1) : today();
-  const v = e || { name: 'Cycle ' + (cy.list.length + 1), from, to: dayAdd(from, 3), topics: '', gaps: [1, 5, 13] };
+  const v = e || { name: 'Cycle ' + (cy.list.length + 1), from, to: dayAdd(from, 3), gaps: [1, 5, 13] };
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'modal';
     d.innerHTML = `<div class="box"><h3>${e ? 'Edit cycle' : 'New cycle'}</h3>
       <input id="cyN" maxlength="40" placeholder="Cycle name" value="${esc(v.name)}">
       <div class="fld"><input type="date" id="cyF" value="${v.from}"><input type="date" id="cyT" value="${v.to}"></div>
-      <textarea id="cyP" rows="6" placeholder="Topics studied in this cycle (one per line)">${esc(v.topics || '')}</textarea>
       <input id="cyG" placeholder="Revise after (days), e.g. 1, 5, 13" value="${cyGaps(v).join(', ')}">
       <div class="row">${e ? '<button class="btn ghost" id="cyX" style="color:var(--red)">Delete</button>' : ''}<button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">${e ? 'Update' : 'Add'}</button></div></div>`;
     document.body.appendChild(d);
@@ -1761,41 +1708,64 @@ function cyForm(id) {
       if (to < from) return toast('End date must be after the start date');
       const gaps = [...new Set(q('#cyG').value.split(/[\s,]+/).map(Number).filter(n => n >= 1 && n <= 90))].sort((a, b) => a - b).slice(0, 6);
       if (!gaps.length) return toast('Add at least one revision day, like 1, 5, 13');
-      close({ name, from, to, topics: q('#cyP').value.trim(), gaps });
+      close({ name, from, to, gaps });
     };
+  });
+}
+function cyRowForm(r, subj) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<div class="box"><h3>${r ? 'Edit topic' : 'Add topics'}</h3>
+      ${r ? `<input id="crT" maxlength="120" placeholder="Topic name" value="${esc(r.topic)}">` : '<textarea id="crT" rows="4" placeholder="Topic name (one per line)"></textarea>'}
+      <input id="crS" maxlength="60" placeholder="Subject" value="${esc(r ? r.subject : subj || '')}">
+      <div class="row">${r ? '<button class="btn ghost" id="crX" style="color:var(--red)">Delete</button>' : ''}<button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">Save</button></div></div>`;
+    document.body.appendChild(d);
+    const q = k => d.querySelector(k), close = x => { d.remove(); res(x); };
+    q('#mc').onclick = () => close(null); d.onclick = ev => { if (ev.target === d) close(null); };
+    if (q('#crX')) q('#crX').onclick = () => close({ del: true });
+    q('#mo').onclick = () => { const t = q('#crT').value.trim(); if (!t) return toast('Add a topic name'); close({ topic: t, subject: q('#crS').value.trim() }); };
+    q('#crT').focus();
   });
 }
 function cyPdf() {
   const t = today();
-  const rows = cySorted().map(c => `<tr><td><b>${esc(c.name)}</b><br>${cyRange(c)}</td><td>${cyTopics(c).map(x => '• ' + esc(x)).join('<br>')}</td><td>${cyGaps(c).map((g, i) => { const d = cyRd(c, i); return `<span class="p ${cyOk(c, i) ? 'y' : d <= t ? 'n' : ''}">R${i + 1} · ${cyDay(d)}</span>`; }).join('')}</td></tr>`).join('');
-  const html = `<!doctype html><meta charset="utf-8"><title>Study cycles</title><style>body{font:14px/1.6 'Noto Sans Bengali',system-ui,sans-serif;color:#121212;background:#fff}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left;vertical-align:top}.p{display:inline-block;color:#fff;background:#999;border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:12px}.p.y{background:#14804a}.p.n{background:#d71921}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><h2>Study cycles</h2><table><tr><th>Cycle</th><th>Topics studied</th><th>Revision</th></tr>${rows}</table>`;
-  if (IS_APP) return saveFile(new Blob([html], { type: 'text/html' }), 'Study cycles.html');
+  const sec = cySorted().map(c => `<h3>${esc(c.name)} <small>${cyRange(c)}</small></h3><table><tr><th>No</th><th>Topic name</th><th>Subject</th><th>Study</th><th>Note</th></tr>${(c.rows || []).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.topic)}</td><td>${esc(r.subject)}</td><td class="${r.st ? 'y' : 'n'}">&nbsp;</td><td class="${r.nt ? 'y' : 'n'}">&nbsp;</td></tr>`).join('')}</table><div>${cyGaps(c).map((g, i) => { const d = cyRd(c, i); return `<span class="p ${cyOk(c, i) ? 'y' : d <= t ? 'n' : ''}">R${i + 1} · ${cyDay(d)}</span>`; }).join('')}</div>`).join('');
+  const html = `<!doctype html><meta charset="utf-8"><title>Cycles</title><style>body{font:14px/1.6 'Noto Sans Bengali',system-ui,sans-serif;color:#121212;background:#fff}h3{margin:22px 0 8px}h3 small{font-weight:400;color:#666;font-size:13px}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}td.y,td.n{width:60px;background:#d71921}td.y{background:#14804a}.p{display:inline-block;color:#fff;background:#999;border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:12px}.p.y{background:#14804a}.p.n{background:#d71921}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>${sec}`;
+  if (IS_APP) return saveFile(new Blob([html], { type: 'text/html' }), 'Cycles.html');
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0';
   f.onload = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); };
   f.srcdoc = html; document.body.appendChild(f);
 }
 app.addEventListener('click', async e => {
-  const m = e.target.closest('[data-m]');
-  if (m && m.closest('#wk')) { if (wkDraft) await wkCommit(); wkMode = m.dataset.m; localStorage.setItem('nn_wkmode', wkMode); return wkPaint(); }
   const el = e.target.closest('[data-c]'); if (!el || !el.closest('#wk')) return;
   const a = el.dataset.c, c = cy.list.find(x => x.id === el.dataset.id);
   if (a === 'pdf') return cyPdf();
-  if (a === 'rv' && c) { c.rv = c.rv || []; const i = +el.dataset.i; c.rv[i] = !c.rv[i]; await cySave(); return cyPaint(); }
-  if (a === 'edit' || a === 'add') {
-    const v = await cyForm(a === 'edit' ? el.dataset.id : null); if (!v) return;
-    if (v.del) { if (!await ask({ title: 'Delete cycle?', input: false, ok: 'Delete', danger: true })) return; cy.list = cy.list.filter(x => x.id !== el.dataset.id); }
-    else if (c) { Object.assign(c, v); c.rv = (c.rv || []).slice(0, v.gaps.length); }
-    else cy.list.push({ id: uid(), rv: [], ...v });
+  if (a === 'add') {
+    const v = await cyForm(null); if (!v) return;
+    cy.list.push({ id: uid(), rv: [], rows: [], ...v }); await cySave(); return cyPaint();
+  }
+  if (!c) return;
+  c.rows = c.rows || [];
+  if (a === 'rv') { c.rv = c.rv || []; const i = +el.dataset.i; c.rv[i] = !c.rv[i]; await cySave(); return cyPaint(); }
+  if (a === 'tg') { const r = c.rows.find(x => x.id === el.dataset.r); if (!r) return; r[el.dataset.k] = !r[el.dataset.k]; await cySave(); return cyPaint(); }
+  if (a === 'rowadd') {
+    const v = await cyRowForm(null, c.rows.length ? c.rows[c.rows.length - 1].subject : ''); if (!v) return;
+    v.topic.split('\n').map(x => x.trim()).filter(Boolean).forEach(x => c.rows.push({ id: uid(), topic: x, subject: v.subject, st: false, nt: false }));
+    await cySave(); return cyPaint();
+  }
+  if (a === 'row') {
+    const r = c.rows.find(x => x.id === el.dataset.r); if (!r) return;
+    const v = await cyRowForm(r); if (!v) return;
+    if (v.del) c.rows = c.rows.filter(x => x.id !== r.id); else Object.assign(r, v);
+    await cySave(); return cyPaint();
+  }
+  if (a === 'edit') {
+    const v = await cyForm(c.id); if (!v) return;
+    if (v.del) { if (!await ask({ title: 'Delete cycle?', input: false, ok: 'Delete', danger: true })) return; cy.list = cy.list.filter(x => x.id !== c.id); }
+    else { Object.assign(c, v); c.rv = (c.rv || []).slice(0, v.gaps.length); }
     await cySave(); toast('Saved'); cyPaint();
   }
 });
-function wkPdf(w) {
-  const html = `<!doctype html><meta charset="utf-8"><title>${esc(w.name)}</title><style>body{font:14px/1.6 'Noto Sans Bengali',system-ui,sans-serif;color:#121212;background:#fff}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}td.y,td.n{width:60px}.y,.n{color:#fff;background:#d71921;text-align:center}.y{background:#14804a}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><h2>${esc(w.name)}</h2><p>${w.from} → ${w.to}</p><table><tr><th>No</th><th>Topic name</th><th>Subject</th><th>Studied</th><th>Note</th></tr>${w.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.topic)}</td><td>${esc(r.subject)}</td>${[r.st, r.nt].map(v => `<td class="${v ? 'y' : 'n'}">&nbsp;</td>`).join('')}</tr>`).join('')}</table>`;
-  if (IS_APP) return saveFile(new Blob([html], { type: 'text/html' }), w.name + '.html');
-  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0';
-  f.onload = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); };
-  f.srcdoc = html; document.body.appendChild(f);
-}
 
 function route() {
   app.dataset.ok = '1';
@@ -1810,7 +1780,7 @@ function route() {
   setNav(k, id);
   if (k === 'routine') return viewRoutine();
   if (k === 'wk') return viewWeekly();
-  if (k === 'dl') return viewDeadlines();
+  if (k === 'dl') return id ? viewDeadline(id) : viewDeadlines();
   if (k === 'r') return viewRev();
   if (k === 's') return viewSubject(id);
   if (k === 'f') return viewFile(id);
@@ -1988,7 +1958,7 @@ async function viewFile(id) {
   const h = findFile(id); if (!h) return go('/');
   const { s, f } = h, pdf = f.mime === 'application/pdf'; pdfCtl = null;
   app.innerHTML = `<div class="vbar">
-    ${s ? `<button class="ic" data-a="backSubject" data-id="${s.id}">${ic('back')}</button>` : `<button class="ic" data-a="dlBack">${ic('back')}</button>`}
+    ${s ? `<button class="ic" data-a="backSubject" data-id="${s.id}">${ic('back')}</button>` : `<button class="ic" data-a="dlBack" data-id="${h.t.id}">${ic('back')}</button>`}
     <span class="fvn">${esc(f.name)}</span>
     ${pdf ? '<button class="btn ghost mini" data-a="pdfZoom" data-id="-1">−</button><button class="btn ghost mini" data-a="pdfZoom" data-id="1">+</button>' : ''}
     <button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button></div>
@@ -2011,7 +1981,7 @@ Object.assign(actions, {
     inp.click();
   },
   openFile: id => go('/f/' + id),
-  dlBack: () => go('/dl'),
+  dlBack: id => go('/dl/' + id),
   pdfZoom: d => { if (pdfCtl) pdfCtl.zoom(+d); },
   async dlFile(id) {
     const h = findFile(id); if (!h) return;
