@@ -86,6 +86,7 @@ function dlForm(id) {
         value="${e.time || ''}"></div>
       <div class="fld"><button type="button" class="btn ghost mini" id="dlC">No date</button></div>
       <div class="fld"><select id="dlR">${opts}</select></div>
+      <div class="fld"><select id="dlP"><option value="">No payment</option><option value="pending" ${e.pay === 'pending' ? 'selected' : ''}>Payment pending</option><option value="paid" ${e.pay === 'paid' ? 'selected' : ''}>Payment done</option></select><input id="dlA" placeholder="Amount (optional)" maxlength="20" value="${esc(e.amt || '')}"></div>
       ${(e.files || []).length ? `<div class="dlrm">${e.files.map(f => `<div class="dlf" data-fid="${f.id}"><span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span><div class="nm">${esc(f.name)}</div><button class="btn ghost mini" data-rm="${f.id}">Remove</button></div>`).join('')}</div>` : ''}
       <div class="row"><button class="btn ghost" id="mc">Cancel</button>
       <button class="btn" id="mo">${id ? 'Update' : 'Add'}</button></div></div>`;
@@ -102,7 +103,7 @@ function dlForm(id) {
       if (rem && window.Notification && Notification.permission === 'default') {
         try { Notification.requestPermission(); } catch {}
       }
-      close({ title, date, time: date ? q('#dlM').value : '', rem, fired: false, rm: [...d.querySelectorAll('.dlf.gone')].map(x => x.dataset.fid) });
+      close({ title, date, time: date ? q('#dlM').value : '', rem, pay: q('#dlP').value, amt: q('#dlA').value.trim(), fired: false, rm: [...d.querySelectorAll('.dlf.gone')].map(x => x.dataset.fid) });
     };
     if (!id) q('#dlT').focus();
   });
@@ -130,14 +131,15 @@ async function dlUpload(did, list) {
   upEnd(); if (ok) { toast(ok === 1 ? 'File added' : ok + ' files added'); if (location.hash === '#/dl') viewDeadlines(); }
 }
 const dlCls = ms => ms <= 0 ? 'bad' : ms < 86400000 ? 'warn' : 'ok';
+const payChip = d => d.pay ? `<span class="chip pay ${d.pay === 'paid' ? 'ok' : 'late'}">${d.pay === 'paid' ? 'Paid' : 'Pending'}${d.amt ? ' · ' + esc(d.amt) : ''}</span>` : '';
 function viewDeadlines() {
   const now = Date.now(), rank = d => { const m = dlDue(d); return m === null ? 2 : m - now <= 0 ? 1 : 0; };
   const list = [...dlList()].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? (dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a)) : rank(a) === 1 ? dlDue(b) - dlDue(a) : 0));
   const rows = list.map(d => {
     const due = dlDue(d), ms = due === null ? null : due - now, r = DL_REM.find(x => x[0] === d.rem), open = dlOpen.has(d.id), nf = (d.files || []).length;
     const when = due === null ? 'No date' : new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (d.time ? ' · ' + d.time : '');
-    return `<div class="card dlc ${open ? 'open' : ''}"><button type="button" class="dl-h" data-a="dlToggle" data-id="${d.id}"><div class="dl-t"><div class="nm">${esc(d.title)}</div><small>${open ? '' : when}${!open && nf ? (due === null ? '' : ' · ') + nf + (nf === 1 ? ' file' : ' files') : ''}</small></div>${ms === null ? '' : `<div class="left ${dlCls(ms)}" data-due="${due}">${dlLeft(ms)}</div>`}<svg class="dl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-    ${open ? `<div class="dl-b"><div class="dl-kv"><span>Date</span><b>${when}</b></div>${r && r[0] && due !== null ? `<div class="dl-kv"><span>Reminder</span><b>${r[1]}</b></div>` : ''}${dlFiles(d)}<div class="row" style="justify-content:flex-start;gap:8px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}" style="color:var(--red)">Delete</button></div></div>` : ''}</div>`;
+    return `<div class="card dlc ${open ? 'open' : ''}"><button type="button" class="dl-h" data-a="dlToggle" data-id="${d.id}"><div class="dl-t"><div class="nm">${esc(d.title)}${payChip(d)}</div><small>${open ? '' : when}${!open && nf ? (due === null ? '' : ' · ') + nf + (nf === 1 ? ' file' : ' files') : ''}</small></div>${ms === null ? '' : `<div class="left ${dlCls(ms)}" data-due="${due}">${dlLeft(ms)}</div>`}<svg class="dl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    ${open ? `<div class="dl-b"><div class="dl-kv"><span>Date</span><b>${when}</b></div>${d.pay ? `<div class="dl-kv"><span>Payment</span><b>${payChip(d)}<button class="btn ghost mini" data-a="dlPay" data-id="${d.id}" style="margin-left:8px">${d.pay === 'paid' ? 'Mark pending' : 'Mark paid'}</button></b></div>` : ''}${r && r[0] && due !== null ? `<div class="dl-kv"><span>Reminder</span><b>${r[1]}</b></div>` : ''}${dlFiles(d)}<div class="row" style="justify-content:flex-start;gap:8px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}" style="color:var(--red)">Delete</button></div></div>` : ''}</div>`;
   }).join('');
   app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Deadlines</h1>${topCtl()}</div>
     <button class="add" style="margin-top:0" data-a="dlAdd">+ Add deadline</button>
@@ -167,6 +169,7 @@ Object.assign(actions, {
     await saveSL(); toast('Saved'); viewDeadlines(); dlTick();
   },
   dlEdit: id => actions.dlAdd(id),
+  async dlPay(id) { const o = dlList().find(x => x.id === id); if (!o) return; o.pay = o.pay === 'paid' ? 'pending' : 'paid'; await saveSL(); viewDeadlines(); },
   dlToggle: id => { dlOpen.has(id) ? dlOpen.delete(id) : dlOpen.add(id); viewDeadlines(); },
   dlAttach(id) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'application/pdf,image/*';

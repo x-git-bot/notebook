@@ -19,6 +19,12 @@ async function viewWeekly() {
     if (location.hash === '#/wk') app.innerHTML = `<div class="wrap"><div class="empty">Could not load. ${esc(e.message)}<br><br><button class="btn ghost" onclick="viewWeekly()">Retry</button></div></div>`;
   }
 }
+const WK_PROMPT = 'Read my syllabus / topic list (photo, PDF or text) and reply with ONLY a JSON array, no explanation and no markdown fences. Each item: {"topic": "short topic name", "subject": "subject name"}. Keep the original language and the original order. Do not use double quote characters inside text.';
+function wkParseTopics(t) {
+  const s = String(t).replace(/```[a-zA-Z]*/g, ''), i = s.search(/[\[{]/);
+  if (i >= 0) { try { let v = JSON.parse(s.slice(i, s.lastIndexOf(s[i] === '[' ? ']' : '}') + 1)); if (!Array.isArray(v)) v = v.topics || [v]; return v.map(o => typeof o === 'string' ? { topic: o, subject: '' } : { topic: String(o.topic || o.name || o.title || ''), subject: String(o.subject || '') }).filter(o => o.topic.trim()); } catch {} }
+  return s.split('\n').map(l => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(Boolean).map(l => { const p = l.split(/\s*[|\t]\s*/); return { topic: p[0], subject: p[1] || '' }; });
+}
 function wkPaint() {
   if (wkMode === 'cy') return cyPaint();
   const L = cySorted(), d = wkData(), rows = wkCur(), ed = !!wkDraft, head = `<h1 class="t">Weekly overview</h1>${wkSeg()}`;
@@ -30,6 +36,7 @@ function wkPaint() {
   <div class="wk-bar"><select data-f="sel">${L.map(c => `<option value="${c.id}" ${c.id === d.sel ? 'selected' : ''}>${esc(c.name)} · ${cyRange(c)}</option>`).join('')}</select>
     <button class="btn mini" data-w="edit">${ed ? 'Save' : 'Edit'}</button>
     <button class="btn ghost mini" data-a="theme" aria-label="Light or dark">${resolvedTheme() === 'light' ? '☾' : '☀'}</button></div>
+  <div class="row" style="justify-content:flex-start;gap:8px;margin:0 0 10px;flex-wrap:wrap"><button class="btn ghost mini" data-w="import">Paste topic list (JSON)</button><button class="btn ghost mini" data-w="prompt">Copy AI prompt</button></div>
   <div class="tp-sum"><span><b>${rows.filter(r => r.st).length}</b> studied</span><span><b>${rows.filter(r => r.nt).length}</b> notes</span><span><b>${rows.length}</b> topics</span></div>
   <div class="tp">${rows.map((r, i) => `<div class="tp-r"><div class="tp-n">${i + 1}</div><div class="tp-m">${ed ? inp(r, 'topic', 'Topic') + inp(r, 'subject', 'Subject') : `<b>${esc(r.topic) || '—'}</b>${r.subject ? `<small>${esc(r.subject)}</small>` : ''}`}</div>${yn(r, 'st', 'Study')}${yn(r, 'nt', 'Note')}${ed ? `<button class="tp-x" data-w="del" data-r="${r.id}">Remove</button>` : ''}</div>`).join('') || '<div class="empty">No subtopics yet for this cycle.</div>'}</div>
   <button class="add" data-w="add">+ Add topic</button></div>`;
@@ -44,6 +51,14 @@ app.addEventListener('click', async e => {
   const a = el.dataset.w;
   if (a === 'edit') { if (wkDraft) { await wkCommit(); toast('Saved'); } else wkDraft = JSON.parse(JSON.stringify(wk)); return wkPaint(); }
   if (a === 'st' || a === 'nt') { const r = wkCur().find(r => r.id === el.dataset.r); r[a] = !r[a]; if (!wkDraft) wkSave(); return wkPaint(); }
+  if (a === 'prompt') { try { await navigator.clipboard.writeText(WK_PROMPT); toast('Prompt copied. Paste it in Gemini with your syllabus.'); } catch { toast('Copy failed'); } return; }
+  if (a === 'import') {
+    const txt = await ndAskText('Paste topic list', 'Paste JSON like [{"topic":"Cell","subject":"Biology"}] or one topic per line (Topic | Subject).'); if (!txt) return;
+    const list = wkParseTopics(txt); if (!list.length) return toast('No topics found');
+    if (!wkDraft) wkDraft = JSON.parse(JSON.stringify(wk));
+    const rs = wkCur(); list.forEach(o => { const r = wkRow(); r.topic = o.topic; r.subject = o.subject; rs.push(r); });
+    await wkCommit(); toast(list.length + ' topics added'); return wkPaint();
+  }
   if (!wkDraft) wkDraft = JSON.parse(JSON.stringify(wk));
   const rows = wkCur();
   if (a === 'add') rows.push(wkRow());
@@ -252,9 +267,12 @@ function route() {
   if (!pass) return viewLogin();
   const [, k, id] = (location.hash.slice(1) || '/').split('/');
   flush(); cur = null;
+  if (role === 'user' && !['learn', 'me', 'v', 'f'].includes(k)) return go('/learn');
   if (wkDraft && k !== 'wk') wkCommit();
   window.scrollTo(0, 0);
   setNav(k, id);
+  if (k === 'learn') return viewLearn();
+  if (k === 'me') return viewMe();
   if (k === 'routine') return viewRoutine();
   if (k === 'wk') return viewWeekly();
   if (k === 'dl') return viewDeadlines();

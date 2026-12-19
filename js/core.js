@@ -5,6 +5,9 @@ const LOCAL = !!window.Capacitor && /^(localhost|127\.0\.0\.1)$/.test(location.h
 const IS_APP = !!window.Capacitor;
 let apiBase = LOCAL ? (localStorage.getItem('nn_api') || '') : '';
 let tree = { subjects: [] };
+let fromLearn = false, learnSel = '';
+let role = localStorage.getItem('nn_role') || 'admin';   // 'admin' uploads content, 'user' learns
+const ADMIN_ONLY = /^(saveTree|savePrompts|saveLog|savePage|putFileChunk|deleteFiles|deletePages)$/;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
@@ -15,7 +18,7 @@ function toast(m) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
 }
 
-const I={sync:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',power:'<path d="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',back:'<path d="M15 5l-7 7 7 7"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2M4 19v-5h5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H19v-5"/><path d="M9 8h6"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',chev:'<path d="M6 9l6 6 6-6"/>',bell:'<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 1 0-9 0v5zM10 20a2 2 0 0 0 4 0"/>',grip:'<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',flame:'<path d="M12 3c.6 3.2 4.5 5 4.5 9.6A4.5 4.5 0 0 1 12 17a4.5 4.5 0 0 1-4.5-4.4c0-1.7.8-2.8 1.7-3.8.2 1.2.8 1.9 1.6 2.2C10.5 8.2 10.8 5.5 12 3z"/>',plus:'<path d="M12 5v14M5 12h14"/>',pdf:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 14h5M9.5 17h5"/>'};
+const I={chk:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',star:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/>',sync:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',power:'<path d="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',back:'<path d="M15 5l-7 7 7 7"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2M4 19v-5h5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H19v-5"/><path d="M9 8h6"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',chev:'<path d="M6 9l6 6 6-6"/>',bell:'<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 1 0-9 0v5zM10 20a2 2 0 0 0 4 0"/>',grip:'<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',flame:'<path d="M12 3c.6 3.2 4.5 5 4.5 9.6A4.5 4.5 0 0 1 12 17a4.5 4.5 0 0 1-4.5-4.4c0-1.7.8-2.8 1.7-3.8.2 1.2.8 1.9 1.6 2.2C10.5 8.2 10.8 5.5 12 3z"/>',plus:'<path d="M12 5v14M5 12h14"/>',pdf:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 14h5M9.5 17h5"/>'};
 I.shelf='<path d="M5 4h4v13H5zM10.5 7h3.5v10h-3.5zM16 5.5l3.6-.9 2.4 12-3.6.9zM3 20.5h18"/>';
 const ic = n => `<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 const pad = n => String(n).padStart(2, '0');
@@ -33,11 +36,12 @@ function tasks() {
   return out;
 }
 
-const NOTE_THEME = ':root{--bg:#0f1114;--card:#16181c;--line:#2a2d34;--tx:#e9e7e2;--mu:#8f939b;--red:#e5766f;--green:#6cc496;color-scheme:dark}:root[data-theme=light]{--bg:#f4f5f7;--card:#ffffff;--line:#e2e5ea;--tx:#14181d;--mu:#646d78;--red:#c4413a;--green:#1f8657;color-scheme:light}body{font-size:14px!important;line-height:1.75!important}p{margin:0 0 1.1em!important}li{margin:0 0 .5em!important}h1,h2,h3{line-height:1.35!important;margin:1.2em 0 .6em!important}h1{font-size:20px!important}h2{font-size:17px!important}h3{font-size:15px!important}'
-  + "body{font-family:'Instrument Sans','Noto Sans Bengali',system-ui,sans-serif!important}h1,h2{font-family:'Schibsted Grotesk','Noto Sans Bengali',system-ui,sans-serif!important;letter-spacing:-.02em}h3,.label,.tab{font-family:'Instrument Sans','Noto Sans Bengali',system-ui,sans-serif!important}.note,.q{border-radius:14px}.q button.opt{border-radius:10px}";
-const noteCss = () => fontCss + NOTE_THEME;
+const NOTE_THEME = ':root{--bg:#131f24;--card:#1f2c33;--line:#37464f;--tx:#f1f7fb;--mu:#8fa5b2;--red:#ff4b4b;--green:#58cc02;--blue:#1cb0f6;color-scheme:dark}:root[data-theme=light]{--bg:#ffffff;--card:#ffffff;--line:#e5e5e5;--tx:#3c3c3c;--mu:#777777;--red:#ff4b4b;--green:#58cc02;--blue:#1cb0f6;color-scheme:light}body{font-size:16px!important;line-height:1.7!important;font-weight:600}p{margin:0 0 1.1em!important}li{margin:0 0 .5em!important}h1,h2,h3{line-height:1.3!important;margin:1.1em 0 .5em!important;font-weight:900!important}h1{font-size:24px!important}h2{font-size:19px!important;color:var(--blue)}h3{font-size:16px!important}'
+  + "body{font-family:'Nunito','Noto Sans Bengali',system-ui,sans-serif!important}h1,h2,h3,.label,.tab{font-family:'Nunito','Noto Sans Bengali',system-ui,sans-serif!important;letter-spacing:0}.note,.q{border-radius:20px!important;border:2px solid var(--line)!important;border-bottom-width:4px!important}.q button.opt{border-radius:16px!important;border:2px solid var(--line)!important;border-bottom-width:4px!important;font-weight:800;background:var(--card)!important}.q button.opt:active{transform:translateY(2px)}.q button.right{background:#d7ffb8!important;border-color:var(--green)!important;color:#3d8c00!important}.q button.wrong{background:#ffdfe0!important;border-color:var(--red)!important;color:#d12b2b!important}.tab{border-radius:14px!important;border:2px solid var(--line)!important;border-bottom-width:4px!important;font-weight:900!important;text-transform:uppercase}.tab.on{background:var(--blue)!important;border-color:#1899d6!important;color:#fff!important}.red{color:var(--blue)!important}.bar{border-bottom:2px solid var(--line)!important}";
+const NOTE_EXAM = `.q .label{display:flex;justify-content:space-between;align-items:center}.star{background:none;border:0;font-size:26px;line-height:1;color:var(--mu);padding:0 4px;cursor:pointer}.star.on{color:#ffc800}.bar{flex-wrap:wrap}.acts{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}.tab.go{background:var(--green)!important;color:#fff!important;border-color:#46a302!important}.exh{display:flex;align-items:center;gap:12px;width:100%}.tmr{font-weight:900;font-size:22px;background:var(--blue);color:#fff;padding:6px 14px;border-radius:14px;border-bottom:4px solid #1899d6;min-width:84px;text-align:center}.tmr.low{background:var(--red);border-bottom-color:#d12b2b}.exi{flex:1;font-weight:800;line-height:1.25}.exi small{display:block;color:var(--mu);font-size:11px;font-weight:700}.q button.opt.sel{border-color:var(--blue)!important;background:#ddf4ff!important;color:#0a6fa3!important}.exf{display:flex;gap:8px;justify-content:center;margin:16px 0;flex-wrap:wrap}.res{text-align:center;padding:18px 4px}.pct{font-size:58px;font-weight:900;color:var(--blue);line-height:1.1}.rg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.rg span{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:10px 4px;font-weight:800;font-size:11px;color:var(--mu)}.rg b{display:block;font-size:20px;color:var(--tx)}.rg b.g{color:var(--green)}.rg b.r{color:var(--red)}`;
+const noteCss = () => fontCss + NOTE_THEME + NOTE_EXAM;
 /* ---- MCQ progress bridge: pages talk to the server through NP ---- */
-const HELPER = '<script>(function(){var s={},rs=[];window.NP={loaded:false,data:function(){return s},record:function(id,ok,p){var a=s[id]||(s[id]={c:0,w:0});ok?a.c++:a.w++;a.last=!!ok;a.p=p;a.t=Date.now();parent.postMessage({np:"rec",id:id,ok:!!ok,p:p},"*");return a},reset:function(){parent.postMessage({np:\"reset\"},\"*\")},onReady:function(f){rs.push(f);if(NP.loaded)f()}};addEventListener("message",function(e){if(e.data&&e.data.np==="init"){s=e.data.data||{};if(e.data.theme){document.documentElement.setAttribute("data-theme",e.data.theme)}if(e.data.css&&!NP._f){NP._f=1;var st=document.createElement("style");st.textContent=e.data.css;(document.head||document.documentElement).appendChild(st)}NP.loaded=true;rs.forEach(function(f){f()})}});parent.postMessage({np:"hello"},"*")})()<\/script>';
+const HELPER = '<script>(function(){var s={},rs=[];window.NP={loaded:false,data:function(){return s},record:function(id,ok,p){var a=s[id]||(s[id]={c:0,w:0});ok?a.c++:a.w++;a.last=!!ok;a.p=p;a.t=Date.now();parent.postMessage({np:"rec",id:id,ok:!!ok,p:p},"*");return a},reset:function(){parent.postMessage({np:\"reset\"},\"*\")},patch:function(it){it.forEach(function(x){var a=s[x.id]||(s[x.id]={c:0,w:0}),k;for(k in (x.set||{}))a[k]=x.set[k];(x.del||[]).forEach(function(k){delete a[k]})});parent.postMessage({np:"patch",items:it},"*")},onReady:function(f){rs.push(f);if(NP.loaded)f()}};addEventListener("message",function(e){if(e.data&&e.data.np==="init"){s=e.data.data||{};if(e.data.theme){document.documentElement.setAttribute("data-theme",e.data.theme)}if(e.data.css&&!NP._f){NP._f=1;var st=document.createElement("style");st.textContent=e.data.css;(document.head||document.documentElement).appendChild(st)}NP.loaded=true;rs.forEach(function(f){f()})}});parent.postMessage({np:"hello"},"*")})()<\/script>';
 const wrap = h => (h = isNd(h) ? renderNd(h) : h, /<head[^>]*>/i.test(h)) ? h.replace(/<head[^>]*>/i, m => m + HELPER) : HELPER + h;
 let cur = null, saveT = null, pending = null;
 function sums(p) { let c = 0, w = 0; for (const k in p) { c += p[k].c || 0; w += p[k].w || 0; } return { c, w }; }
@@ -69,6 +73,11 @@ window.addEventListener('message', e => {
       c.prog = {}; updStat(); idbSet('prog:' + c.id, { data: {} }); pending = c; clearTimeout(saveT); saveT = setTimeout(doSave, 150);
       fr.contentWindow.postMessage({ np: 'init', data: {}, css: noteCss(), theme: resolvedTheme() }, '*');
     });
+    return;
+  }
+  if (m.np === 'patch') {
+    (m.items || []).forEach(it => { const a = cur.prog[it.id] || (cur.prog[it.id] = { c: 0, w: 0 }); Object.assign(a, it.set || {}); (it.del || []).forEach(k => delete a[k]); });
+    updStat(); if (cur.save) { idbSet('prog:' + cur.id, { data: cur.prog }); pending = cur; clearTimeout(saveT); saveT = setTimeout(doSave, 150); }
     return;
   }
   if (m.np === 'rec') {
@@ -104,7 +113,7 @@ async function loginApi(pw) {   // the only call that sends the password; the se
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) { const e = new Error(j.error || 'Wrong password'); e.auth = true; throw e; }
   if (!r.ok || !j.token) { const e = new Error(j.error || 'Server error'); e.server = true; throw e; }
-  return j.token;
+  return { token: j.token, role: j.role || 'admin' };
 }
 /* ---- sync: tree saves carry a revision number; if another device saved first, the two versions are merged ---- */
 let treeRev = 0, baseTree = null;
@@ -134,6 +143,7 @@ function setOff(t) {
   });
 }
 async function api(action, data = {}) {
+  if (role === 'user' && ADMIN_ONLY.test(action)) return { ok: true };   // learners never write content
   // keep a local copy of everything written, so offline reads match
   if (action === 'saveTree') await idbSet('tree', { tree: data.tree, rev: treeRev, base: baseTree });
   else if (action === 'savePrompts') await idbSet('prompts', { prompts: data.prompts });
@@ -232,13 +242,13 @@ const subIdsOfSubject = s => s.topics.flatMap(subIdsOfTopic);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const hasSubtle = () => !!(window.crypto && crypto.subtle);
 async function pbk(pw, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']); return b64u(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, k, 256)); }
-async function authSave(pw, tok) { if (!hasSubtle()) return idbSet('auth', { tok }); const salt = crypto.getRandomValues(new Uint8Array(16)); await idbSet('auth', { tok, salt: [...salt], hash: await pbk(pw, salt) }); }
-async function authCheck(pw) { const a = await idbGet('auth'); if (!a || !a.hash || !a.tok || !a.salt || !hasSubtle()) return null; return (await pbk(pw, new Uint8Array(a.salt))) === a.hash ? a.tok : null; }
+async function authSave(pw, tok) { if (!hasSubtle()) return idbSet('auth', { tok, role }); const salt = crypto.getRandomValues(new Uint8Array(16)); await idbSet('auth', { tok, role, salt: [...salt], hash: await pbk(pw, salt) }); }
+async function authCheck(pw) { const a = await idbGet('auth'); if (!a || !a.hash || !a.tok || !a.salt || !hasSubtle()) return null; if ((await pbk(pw, new Uint8Array(a.salt))) !== a.hash) return null; role = a.role || 'admin'; localStorage.setItem('nn_role', role); return a.tok; }
 /* ---------- visual helpers ---------- */
 function markSvg() {
-  return `<svg viewBox="0 0 96 96" fill="none"><rect width="96" height="96" fill="#0b0b0b"/><circle cx="27.0" cy="27.0" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="27.0" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="37.5" r="3.6" fill="#f2f2f2"/><circle cx="37.5" cy="37.5" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="37.5" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="48.0" r="3.6" fill="#f2f2f2"/><circle cx="48.0" cy="48.0" r="3.6" fill="#d71921"/><circle cx="69.0" cy="48.0" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="58.5" r="3.6" fill="#f2f2f2"/><circle cx="58.5" cy="58.5" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="58.5" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="69.0" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="69.0" r="3.6" fill="#f2f2f2"/></svg>`;
+  return `<svg viewBox="0 0 96 96" fill="none"><rect width="96" height="96" rx="24" fill="#1cb0f6"/><path d="M20 36 28 14l16 12h8l16-12 8 22v28c0 12-12 22-28 22S20 76 20 64z" fill="#fff"/><path d="M26 62c0 9 10 16 22 16s22-7 22-16V50H26z" fill="#ddf4ff"/><circle cx="36" cy="44" r="10" fill="#1cb0f6"/><circle cx="60" cy="44" r="10" fill="#1cb0f6"/><circle cx="37" cy="44" r="5" fill="#fff"/><circle cx="59" cy="44" r="5" fill="#fff"/><circle cx="38" cy="44" r="2.6" fill="#0b2a3d"/><circle cx="58" cy="44" r="2.6" fill="#0b2a3d"/><path d="m42 54 6 7 6-7z" fill="#ffc800"/></svg>`;
 }
-const TILES = ['#7c9cff','#d71921','#6cc496','#e5766f','#a68cff','#5fc3d6'];
+const TILES = ['#1cb0f6','#1899d6','#2b70c9','#49c0f8','#ce82ff','#ff9600'];
 const tileOf = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.codePointAt(0)) >>> 0; return TILES[h % TILES.length]; };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night'; };
 function viewLogin(err = '') {
@@ -246,11 +256,11 @@ function viewLogin(err = '') {
   app.innerHTML = `<div class="login">
     <div class="mk">${markSvg()}</div>
     <h2>Notes</h2>
-    <p class="tag">Your private study vault</p>
+    <p class="tag">Learn a little every day</p>
     ${LOCAL ? `<input id="su" type="url" placeholder="https://your-site.vercel.app" value="${esc(apiBase)}" autocapitalize="off" autocomplete="off" spellcheck="false">` : ''}
     <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
     <div class="err" id="er">${esc(err)}</div>
-    <button class="btn" id="go">Unlock</button></div>`;
+    <button class="btn" id="go">Get started</button></div>`;
   const shake = () => { const l = app.querySelector('.login'); if (l) { l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); } };
   const pw = document.getElementById('pw');
   const submit = async () => {
@@ -261,7 +271,7 @@ function viewLogin(err = '') {
       apiBase = u; localStorage.setItem('nn_api', u);
     }
     try {
-      pass = await loginApi(typed);
+      const lg = await loginApi(typed); pass = lg.token; role = lg.role; localStorage.setItem('nn_role', role); location.hash = '';
       localStorage.setItem('nn_tok', pass); await authSave(typed, pass); await boot();
     } catch (e) {
       pass = '';
@@ -293,8 +303,10 @@ function viewHome() {
     <div class="top"><div class="logo">${markSvg()}<span>Notes</span></div>
       ${topCtl()}</div>
     <div class="label" style="margin:-6px 2px 4px">${greet()} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div>
-    <button class="btn" style="width:100%;margin:6px 0 8px" data-a="ndPaste">Paste note from AI</button>
-    <div class="row" style="justify-content:flex-start;gap:8px;margin:0 0 6px"><button class="btn ghost mini" data-a="ndCopy" data-id="smart">Copy AI prompt: summary + MCQs</button><button class="btn ghost mini" data-a="ndCopy" data-id="exact">Copy AI prompt: exact copy</button></div>
+    <div class="adm-tag">Admin panel · you upload the content</div>
+    <button class="btn big" style="width:100%;margin:6px 0 8px" data-a="ndPaste">Paste note from AI</button>
+    <button class="btn ghost" style="width:100%;margin:0 0 8px" data-a="learnView">See what learners see</button>
+    <div class="label" style="margin:10px 2px 6px">Copy AI prompt</div><div class="row" style="justify-content:flex-start;gap:8px;margin:0 0 6px;flex-wrap:wrap"><button class="btn ghost mini" data-a="ndCopy" data-id="summary">Summary</button><button class="btn ghost mini" data-a="ndCopy" data-id="mcq">MCQs</button><button class="btn ghost mini" data-a="ndCopy" data-id="custom">Anything…</button><button class="btn ghost mini" data-a="ndCopy" data-id="exact">Exact copy</button></div>
     <div class="sec">Subjects<em>${tree.subjects.length}</em><span style="margin-left:auto">${editLbl()}</span></div>
     ${list ? `<div data-box="subject">${list}</div>` : `<div class="empty">No subjects yet.<br>Add one to start organising your notes.</div>`}
     <button class="add" data-a="addSubject">+ Add subject</button>
@@ -378,10 +390,10 @@ async function viewPage(id) {
   const f = ctxOf(id); if (!f) return go('/');
   if (!f.x.locked) return go('/e/' + id);
   app.innerHTML = `<div class="vbar">
-    ${id === 'routine' ? '' : `<button class="ic" data-a="backSubject" data-id="${f.s.id}">${ic('back')}</button>`}
+    ${id === 'routine' ? '' : role === 'user' || fromLearn ? `<button class="ic" data-a="learnView">${ic('x')}</button>` : `<button class="ic" data-a="backSubject" data-id="${f.s.id}">${ic('back')}</button>`}
     <span class="nm">${esc(f.x.name)}</span><span class="sync" id="st"></span>
     <button class="ic" data-a="resetProg" data-id="${id}" title="Reset MCQ progress">${ic('reset')}</button>
-    <button class="btn ghost mini" data-a="editSub" data-id="${id}">Edit</button></div>
+    ${role === 'user' || fromLearn ? '' : `<button class="btn ghost mini" data-a="editSub" data-id="${id}">Edit</button>`}</div>
     <iframe class="full ${id === 'routine' ? 'withnav' : ''}" id="fr" sandbox="allow-scripts allow-popups allow-forms allow-modals"></iframe>`;
   try {
     const [pgHtml, pr] = await Promise.all([loadPage(id), api('getProgress', { id })]);
