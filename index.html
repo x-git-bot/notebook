@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1114">
+<meta name="theme-color" content="#1cb0f6">
 <script>(function(){try{var t=localStorage.getItem("nn_theme");if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,11 +16,12 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=Sora:wght@600..700&family=Space+Grotesk:wght@500..600&family=Space+Mono:wght@400;700&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/duo.css">
 </head>
 <body>
-<div id="app"><div class="boot"><div class="orb"></div>Opening your notes…</div></div>
+<div id="app"><div class="boot"><div class="orb"></div>Getting your lessons ready…</div></div>
 <nav id="nav"></nav>
 
 <script>
@@ -37,7 +38,7 @@
   };
   function fail(m) {
     if (!a || a.getAttribute('data-ok') === '1') return;
-    a.innerHTML = '<div class="boot"><div>' + String(m).replace(/</g, '&lt;') + '</div><button onclick="nnReset()" style="background:#d71921;color:#fff;border:0;border-radius:999px;padding:12px 22px;font:700 14px system-ui">Reset app cache &amp; reload</button></div>';
+    a.innerHTML = '<div class="boot"><div>' + String(m).replace(/</g, '&lt;') + '</div><button onclick="nnReset()" style="background:#1cb0f6;color:#fff;border:0;border-radius:999px;padding:12px 22px;font:700 14px system-ui">Reset app cache &amp; reload</button></div>';
   }
   window.addEventListener('error', function (e) { fail('Error: ' + (e.message || 'unknown')); });
   window.addEventListener('unhandledrejection', function (e) { fail('Error: ' + ((e.reason && e.reason.message) || e.reason)); });
@@ -51,6 +52,7 @@
 <script src="/js/strategy.js"></script>
 <script src="/js/actions.js"></script>
 <script src="/js/study.js"></script>
+<script src="/js/learn.js"></script>
 <script src="/js/planner.js"></script>
 <script src="/js/files.js"></script>
 </body>
