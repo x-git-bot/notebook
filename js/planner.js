@@ -251,16 +251,22 @@ function route() {
   clearTimeout(enterT); enterT = setTimeout(() => { app.classList.remove('enter', 'first'); }, 2200); if (pass) firstRun = false;
   if (!pass) return viewLogin();
   const [, k, id] = (location.hash.slice(1) || '/').split('/');
+  if (typeof updateLearningShell === 'function') updateLearningShell(true, k);
+  if (typeof learningWorkspace !== 'undefined' && learningWorkspace === 'learn' && (k === 'e' || k === 'admin')) {
+    if (k === 'e') return go('/');
+    return go('/');
+  }
   flush(); cur = null;
   if (wkDraft && k !== 'wk') wkCommit();
   window.scrollTo(0, 0);
-  setNav(k, id);
+  setNav(k === 'routine' && tree.routine && tree.routine.locked ? 'v' : k, id);
   if (k === 'routine') return viewRoutine();
+  if (k === 'admin' && typeof viewContentStudio === 'function') return viewContentStudio();
   if (k === 'wk') return viewWeekly();
   if (k === 'dl') return viewDeadlines();
   if (k === 'shelf') return viewShelf();
   if (k === 'r') return viewRev();
-  if (k === 's') return viewSubject(id);
+  if (k === 's') return learningWorkspace === 'learn' ? viewLearningSubject(id) : viewSubject(id);
   if (k === 'f') return viewFile(id);
   if (k === 'e') return viewEditor(id);
   if (k === 'v') return viewPage(id);

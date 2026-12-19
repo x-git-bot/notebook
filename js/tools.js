@@ -45,12 +45,12 @@ async function inlineAssets(html) {
 /* ---------- light / dark theme ---------- */
 function resolvedTheme() {
   const t = localStorage.getItem('nn_theme');
-  return t || ((window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark');
+  return t || 'light';
 }
 function applyTheme() {
   const t = resolvedTheme(), de = document.documentElement, m = document.querySelector('meta[name=theme-color]');
   if (de) de.setAttribute('data-theme', t);
-  if (m) m.setAttribute('content', t === 'light' ? '#f5f5f2' : '#000000');
+  if (m) m.setAttribute('content', t === 'light' ? '#f7f9ff' : '#101c30');
 }
 applyTheme();
 

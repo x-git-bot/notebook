@@ -35,7 +35,15 @@ function tasks() {
 
 const NOTE_THEME = ':root{--bg:#0f1114;--card:#16181c;--line:#2a2d34;--tx:#e9e7e2;--mu:#8f939b;--red:#e5766f;--green:#6cc496;color-scheme:dark}:root[data-theme=light]{--bg:#f4f5f7;--card:#ffffff;--line:#e2e5ea;--tx:#14181d;--mu:#646d78;--red:#c4413a;--green:#1f8657;color-scheme:light}body{font-size:14px!important;line-height:1.75!important}p{margin:0 0 1.1em!important}li{margin:0 0 .5em!important}h1,h2,h3{line-height:1.35!important;margin:1.2em 0 .6em!important}h1{font-size:20px!important}h2{font-size:17px!important}h3{font-size:15px!important}'
   + "body{font-family:'Instrument Sans','Noto Sans Bengali',system-ui,sans-serif!important}h1,h2{font-family:'Schibsted Grotesk','Noto Sans Bengali',system-ui,sans-serif!important;letter-spacing:-.02em}h3,.label,.tab{font-family:'Instrument Sans','Noto Sans Bengali',system-ui,sans-serif!important}.note,.q{border-radius:14px}.q button.opt{border-radius:10px}";
-const noteCss = () => fontCss + NOTE_THEME;
+const noteCss = () => fontCss + NOTE_THEME + `
+:root[data-theme=light]{--bg:#f7f9ff;--card:#fff;--line:#dce5f3;--tx:#192d4c;--mu:#526681;--red:#c54442;--green:#18855d;--blue:#2675ed}
+:root[data-theme=dark]{--bg:#101c30;--card:#182940;--line:#2b405d;--tx:#e9f2ff;--mu:#a4b8d4;--blue:#72aaff}
+body{background:var(--bg);color:var(--tx)}
+header{padding:24px 0 10px}h1 .red,.label{color:var(--blue)}
+.note,.q{border-radius:17px;box-shadow:0 3px 0 var(--line)}
+.tab.on{background:var(--blue);border-color:var(--blue);color:white}
+.q button.opt{border-radius:12px}
+`;
 /* ---- MCQ progress bridge: pages talk to the server through NP ---- */
 const HELPER = '<script>(function(){var s={},rs=[];window.NP={loaded:false,data:function(){return s},record:function(id,ok,p){var a=s[id]||(s[id]={c:0,w:0});ok?a.c++:a.w++;a.last=!!ok;a.p=p;a.t=Date.now();parent.postMessage({np:"rec",id:id,ok:!!ok,p:p},"*");return a},reset:function(){parent.postMessage({np:\"reset\"},\"*\")},onReady:function(f){rs.push(f);if(NP.loaded)f()}};addEventListener("message",function(e){if(e.data&&e.data.np==="init"){s=e.data.data||{};if(e.data.theme){document.documentElement.setAttribute("data-theme",e.data.theme)}if(e.data.css&&!NP._f){NP._f=1;var st=document.createElement("style");st.textContent=e.data.css;(document.head||document.documentElement).appendChild(st)}NP.loaded=true;rs.forEach(function(f){f()})}});parent.postMessage({np:"hello"},"*")})()<\/script>';
 const wrap = h => (h = isNd(h) ? renderNd(h) : h, /<head[^>]*>/i.test(h)) ? h.replace(/<head[^>]*>/i, m => m + HELPER) : HELPER + h;
@@ -236,17 +244,18 @@ async function authSave(pw, tok) { if (!hasSubtle()) return idbSet('auth', { tok
 async function authCheck(pw) { const a = await idbGet('auth'); if (!a || !a.hash || !a.tok || !a.salt || !hasSubtle()) return null; return (await pbk(pw, new Uint8Array(a.salt))) === a.hash ? a.tok : null; }
 /* ---------- visual helpers ---------- */
 function markSvg() {
-  return `<svg viewBox="0 0 96 96" fill="none"><rect width="96" height="96" fill="#0b0b0b"/><circle cx="27.0" cy="27.0" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="27.0" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="37.5" r="3.6" fill="#f2f2f2"/><circle cx="37.5" cy="37.5" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="37.5" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="48.0" r="3.6" fill="#f2f2f2"/><circle cx="48.0" cy="48.0" r="3.6" fill="#d71921"/><circle cx="69.0" cy="48.0" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="58.5" r="3.6" fill="#f2f2f2"/><circle cx="58.5" cy="58.5" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="58.5" r="3.6" fill="#f2f2f2"/><circle cx="27.0" cy="69.0" r="3.6" fill="#f2f2f2"/><circle cx="69.0" cy="69.0" r="3.6" fill="#f2f2f2"/></svg>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#2477f3"/><path d="M10 15.5c6-2 10-1 14 2 4-3 8-4 14-2v17c-6-2-10-1-14 2-4-3-8-4-14-2z" fill="#fff"/><path d="M24 18v15M14 20c3-.5 5 0 7 1M27 21c2-1 4-1.5 7-1" fill="none" stroke="#8dbaff" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 const TILES = ['#7c9cff','#d71921','#6cc496','#e5766f','#a68cff','#5fc3d6'];
 const tileOf = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.codePointAt(0)) >>> 0; return TILES[h % TILES.length]; };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night'; };
 function viewLogin(err = '') {
+  if (typeof updateLearningShell === 'function') updateLearningShell(false);
   app.dataset.ok = '1'; document.getElementById('nav').className = '';
   app.innerHTML = `<div class="login">
     <div class="mk">${markSvg()}</div>
-    <h2>Notes</h2>
-    <p class="tag">Your private study vault</p>
+    <h2>Notebook</h2>
+    <p class="tag">Your learning workspace</p>
     ${LOCAL ? `<input id="su" type="url" placeholder="https://your-site.vercel.app" value="${esc(apiBase)}" autocapitalize="off" autocomplete="off" spellcheck="false">` : ''}
     <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
     <div class="err" id="er">${esc(err)}</div>
@@ -378,8 +387,9 @@ async function viewPage(id) {
   const f = ctxOf(id); if (!f) return go('/');
   if (!f.x.locked) return go('/e/' + id);
   app.innerHTML = `<div class="vbar">
-    ${id === 'routine' ? '' : `<button class="ic" data-a="backSubject" data-id="${f.s.id}">${ic('back')}</button>`}
+    ${id === 'routine' ? `<button class="ic" data-a="home" title="Learning path">${ic('back')}</button>` : `<button class="ic" data-a="backSubject" data-id="${f.s.id}">${ic('back')}</button>`}
     <span class="nm">${esc(f.x.name)}</span><span class="sync" id="st"></span>
+    ${id !== 'routine' ? `<button class="btn ghost mini" data-a="learningStatus" data-id="${esc(id)}">Status</button>` : ''}
     <button class="ic" data-a="resetProg" data-id="${id}" title="Reset MCQ progress">${ic('reset')}</button>
     <button class="btn ghost mini" data-a="editSub" data-id="${id}">Edit</button></div>
     <iframe class="full ${id === 'routine' ? 'withnav' : ''}" id="fr" sandbox="allow-scripts allow-popups allow-forms allow-modals"></iframe>`;
