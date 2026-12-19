@@ -6,6 +6,9 @@ const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TO
 const PASSWORD = process.env.APP_PASSWORD;
 
 const TREE_KEY = 'notes:tree';
+const REV_KEY = 'notes:treerev';          // goes up by 1 on every tree save; used to detect a save from another device
+const TOKEN_DAYS = 60;
+const MAX_FAILS = 8, LOCK_SECONDS = 900;   // 8 wrong passwords from one address locks it for 15 minutes
 const PROMPTS_KEY = 'notes:prompts';
 const LOG_KEY = 'notes:studylog';
 const pageKey = id => 'notes:page:' + id;
@@ -24,6 +27,36 @@ async function redis(cmd) {
   return j.result;
 }
 
+// Login tokens: "<expiry>.<signature>". The signature depends on APP_PASSWORD, so changing the password signs every device out.
+const SECRET = () => crypto.createHash('sha256').update('notes-token|' + PASSWORD + '|' + (process.env.SESSION_SECRET || '')).digest();
+const sign = exp => crypto.createHmac('sha256', SECRET()).update(String(exp)).digest('base64url');
+function makeToken() { const exp = Date.now() + TOKEN_DAYS * 864e5; return exp + '.' + sign(exp); }
+function tokenOk(t) {
+  const [exp, sig] = String(t || '').split('.');
+  if (!exp || !sig || !(Number(exp) > Date.now())) return false;
+  const a = Buffer.from(sig), b = Buffer.from(sign(exp));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+const clientId = req => crypto.createHash('sha256').update(String((req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'x')).digest('hex').slice(0, 24);
+const ALLOWED = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
+function cors(req, res) {   // only this site and the Android app may call the API from a browser
+  const o = req.headers.origin; res.setHeader('Vary', 'Origin');
+  if (o && (ALLOWED.includes(o) || o === 'https://' + req.headers.host)) res.setHeader('Access-Control-Allow-Origin', o);
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-token, x-password');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+}
+
+// atomic "save only if nobody else saved first"
+const CAS = `local r = redis.call('GET', KEYS[2]) or '0'
+if r ~= ARGV[1] then return 0 end
+redis.call('SET', KEYS[1], ARGV[2])
+redis.call('SET', KEYS[2], ARGV[3])
+return 1`;
+async function readTree() {
+  const [raw, rev] = await redis(['MGET', TREE_KEY, REV_KEY]);
+  return { tree: raw ? JSON.parse(raw) : { subjects: [] }, rev: Number(rev || 0) };
+}
+
 function sameText(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
   const hb = crypto.createHash('sha256').update(String(b)).digest();
@@ -32,16 +65,28 @@ function sameText(a, b) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  // allow the Android app (served from https://localhost) to call this API
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-password');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!URL_ || !TOKEN || !PASSWORD)
     return res.status(500).json({ error: 'Server not configured (missing env vars)' });
-  if (!sameText(req.headers['x-password'] || '', PASSWORD))
-    return res.status(401).json({ error: 'Wrong password' });
+
+  // 1) a valid login token, or 2) the password (login, and old app versions), with a lockout after repeated wrong passwords
+  const pw = req.headers['x-password'], tk = req.headers['x-token'];
+  let lockKey = null, isLogin = false;
+  if (!tokenOk(tk)) {
+    if (!pw) return res.status(401).json({ error: 'Please sign in again' });
+    lockKey = 'notes:fail:' + clientId(req);
+    try {
+      if (Number(await redis(['GET', lockKey]) || 0) >= MAX_FAILS)
+        return res.status(429).json({ error: 'Too many wrong passwords. Try again in 15 minutes.' });
+    } catch (e) { /* if the counter is unavailable, do not block */ }
+    if (!sameText(pw, PASSWORD)) {
+      try { if (await redis(['INCR', lockKey]) === 1) await redis(['EXPIRE', lockKey, String(LOCK_SECONDS)]); } catch (e) {}
+      return res.status(401).json({ error: 'Wrong password' });
+    }
+    isLogin = true;
+  }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   const { action } = body;
@@ -51,16 +96,34 @@ module.exports = async (req, res) => {
       case 'ping':
         return res.json({ ok: true });
 
-      case 'getTree': {
-        const raw = await redis(['GET', TREE_KEY]);
-        return res.json({ tree: raw ? JSON.parse(raw) : { subjects: [] } });
+      case 'login': {
+        if (!isLogin) return res.json({ token: makeToken() });
+        try { await redis(['DEL', lockKey]); } catch (e) {}
+        return res.json({ token: makeToken() });
       }
+
+      case 'getTree':
+        return res.json(await readTree());
 
       case 'saveTree': {
         if (!body.tree || !Array.isArray(body.tree.subjects))
           return res.status(400).json({ error: 'Bad tree' });
-        await redis(['SET', TREE_KEY, JSON.stringify(body.tree)]);
-        return res.json({ ok: true });
+        const str = JSON.stringify(body.tree);
+        if (str.length > 900_000) return res.status(413).json({ error: 'Tree too large' });
+        if (typeof body.rev !== 'number') {   // an old app version that does not send a revision: save as before
+          const cur = Number(await redis(['GET', REV_KEY]) || 0);
+          await redis(['SET', TREE_KEY, str]); await redis(['SET', REV_KEY, String(cur + 1)]);
+          return res.json({ ok: true, rev: cur + 1 });
+        }
+        const next = body.rev + 1;
+        let done;
+        try { done = await redis(['EVAL', CAS, '2', TREE_KEY, REV_KEY, String(body.rev), str, String(next)]); }
+        catch (e) {   // EVAL not available: same check without the atomic guarantee
+          const cur = Number(await redis(['GET', REV_KEY]) || 0);
+          if (cur === body.rev) { await redis(['SET', TREE_KEY, str]); await redis(['SET', REV_KEY, String(next)]); done = 1; } else done = 0;
+        }
+        if (Number(done) === 1) return res.json({ ok: true, rev: next });
+        return res.status(409).json({ error: 'conflict', ...(await readTree()) });
       }
 
       case 'getPrompts': {
