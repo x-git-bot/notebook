@@ -3,7 +3,9 @@ const crypto = require('crypto');
 
 const URL_ = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const PASSWORD = process.env.APP_PASSWORD;
+const PASSWORD = process.env.APP_PASSWORD;            // admin: uploads and edits content
+const USER_PASSWORD = process.env.USER_PASSWORD || ''; // learner (optional): read-only panel
+const USER_OK = ['ping','login','getTree','getPage','getFileChunk','getProgress','saveProgress','getPrompts','getLog'];
 
 const TREE_KEY = 'notes:tree';
 const REV_KEY = 'notes:treerev';          // goes up by 1 on every tree save; used to detect a save from another device
@@ -30,12 +32,12 @@ async function redis(cmd) {
 // Login tokens: "<expiry>.<signature>". The signature depends on APP_PASSWORD, so changing the password signs every device out.
 const SECRET = () => crypto.createHash('sha256').update('notes-token|' + PASSWORD + '|' + (process.env.SESSION_SECRET || '')).digest();
 const sign = exp => crypto.createHmac('sha256', SECRET()).update(String(exp)).digest('base64url');
-function makeToken() { const exp = Date.now() + TOKEN_DAYS * 864e5; return exp + '.' + sign(exp); }
-function tokenOk(t) {
-  const [exp, sig] = String(t || '').split('.');
-  if (!exp || !sig || !(Number(exp) > Date.now())) return false;
-  const a = Buffer.from(sig), b = Buffer.from(sign(exp));
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+function makeToken(role) { const exp = Date.now() + TOKEN_DAYS * 864e5; return role === 'user' ? exp + '.u.' + sign(exp + 'u') : exp + '.' + sign(exp); }
+function tokenRole(t) {   // returns 'admin', 'user' or null
+  const p = String(t || '').split('.'); const exp = p[0], user = p.length === 3 && p[1] === 'u', sig = p[p.length - 1];
+  if (!exp || !sig || !(Number(exp) > Date.now()) || (p.length !== 2 && !user)) return null;
+  const a = Buffer.from(sig), b = Buffer.from(sign(user ? exp + 'u' : exp));
+  return a.length === b.length && crypto.timingSafeEqual(a, b) ? (user ? 'user' : 'admin') : null;
 }
 const clientId = req => crypto.createHash('sha256').update(String((req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'x')).digest('hex').slice(0, 24);
 const ALLOWED = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
@@ -73,23 +75,25 @@ module.exports = async (req, res) => {
 
   // 1) a valid login token, or 2) the password (login, and old app versions), with a lockout after repeated wrong passwords
   const pw = req.headers['x-password'], tk = req.headers['x-token'];
-  let lockKey = null, isLogin = false;
-  if (!tokenOk(tk)) {
+  let lockKey = null, isLogin = false, role = tokenRole(tk);
+  if (!role) {
     if (!pw) return res.status(401).json({ error: 'Please sign in again' });
     lockKey = 'notes:fail:' + clientId(req);
     try {
       if (Number(await redis(['GET', lockKey]) || 0) >= MAX_FAILS)
         return res.status(429).json({ error: 'Too many wrong passwords. Try again in 15 minutes.' });
     } catch (e) { /* if the counter is unavailable, do not block */ }
-    if (!sameText(pw, PASSWORD)) {
+    const isAdmin = sameText(pw, PASSWORD), isUser = !isAdmin && !!USER_PASSWORD && sameText(pw, USER_PASSWORD);
+    if (!isAdmin && !isUser) {
       try { if (await redis(['INCR', lockKey]) === 1) await redis(['EXPIRE', lockKey, String(LOCK_SECONDS)]); } catch (e) {}
       return res.status(401).json({ error: 'Wrong password' });
     }
-    isLogin = true;
+    isLogin = true; role = isAdmin ? 'admin' : 'user';
   }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   const { action } = body;
+  if (role === 'user' && !USER_OK.includes(action)) return res.status(403).json({ error: 'Admins only' });
 
   try {
     switch (action) {
@@ -97,9 +101,9 @@ module.exports = async (req, res) => {
         return res.json({ ok: true });
 
       case 'login': {
-        if (!isLogin) return res.json({ token: makeToken() });
+        if (!isLogin) return res.json({ token: makeToken(role), role });
         try { await redis(['DEL', lockKey]); } catch (e) {}
-        return res.json({ token: makeToken() });
+        return res.json({ token: makeToken(role), role });
       }
 
       case 'getTree':
