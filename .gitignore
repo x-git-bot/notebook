@@ -1,0 +1,6 @@
+node_modules/
+android-app/www/
+android-app/android/
+*.keystore
+.DS_Store
+.vercel
