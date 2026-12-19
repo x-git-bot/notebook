@@ -1,6 +1,6 @@
 // Offline-first shell: the app opens with no internet. Notes data is cached in IndexedDB by index.html.
-const CACHE = 'notes-shell-v35';   // change this number whenever you deploy new files
-const SHELL = ['/', '/index.html', '/styles.css', '/js/merge.js', '/js/core.js', '/js/nd.js', '/js/tools.js', '/js/strategy.js', '/js/actions.js', '/js/study.js', '/js/planner.js', '/js/files.js', '/manifest.json', '/template.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon.svg', '/icons/apple-touch-icon.png'];
+const CACHE = 'notes-shell-v36';   // change this number whenever you deploy new files
+const SHELL = ['/', '/index.html', '/styles.css', '/duo.css', '/js/merge.js', '/js/core.js', '/js/nd.js', '/js/tools.js', '/js/strategy.js', '/js/actions.js', '/js/study.js', '/js/learn.js', '/js/planner.js', '/js/files.js', '/manifest.json', '/template.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon.svg', '/icons/apple-touch-icon.png'];
 const FONTS = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com)$/;
 
 self.addEventListener('install', e => {
