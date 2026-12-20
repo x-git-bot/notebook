@@ -1,11 +1,11 @@
-# Notes
+# Job Insights
 Subjects > Topics > Sub topics. Each sub topic is a page of notes + MCQs. Password protected, installable PWA, works offline.
 Stack: static files + `/api/notes.js` (Vercel function) + Upstash Redis.
 
 ## Add a note (about 3 taps)
-1. Home > **Copy AI prompt** (summary + MCQs, or exact copy for handwritten notes).
+1. Home > **Copy AI prompt** (MCQs, Anything…, or Exact copy).
 2. In Gemini paste the prompt, attach your photo or PDF, send. Gemini answers with JSON.
-3. Copy Gemini's reply, then Home > **Paste note from AI**. The app files it under the right Subject > Topic, creating them if needed.
+3. Copy Gemini's reply, then open **Admin** (top right) > **Add notes**, paste it and press Preview. The app files it under the right Subject > Topic, creating them if needed.
 
 Pages are stored as data and drawn by one shared engine (`js/nd.js`), so design changes update every note. Old HTML pages still work.
 Several chapters in one reply (a JSON list) are filed in one go.

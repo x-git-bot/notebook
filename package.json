@@ -1,5 +1,5 @@
 {
-  "name": "nothing-notes",
+  "name": "job-insights",
   "version": "1.0.0",
   "private": true,
   "description": "Personal notes: Subjects > Topics > Sub topics (HTML pages). GitHub + Vercel + Upstash Redis.",
