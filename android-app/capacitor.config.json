@@ -7,5 +7,14 @@
     "url": "https://notebook-self-omega.vercel.app",
     "androidScheme": "https",
     "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0f1114"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
   }
 }

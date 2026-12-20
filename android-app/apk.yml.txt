@@ -5,6 +5,9 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'admin.css'
+      - 'js/**'
+      - 'katex/**'
       - 'template.html'
       - 'android-app/**'
       - '.github/workflows/apk.yml'
@@ -28,8 +31,8 @@ jobs:
         working-directory: android-app
         run: |
           rm -rf www && mkdir -p www
-          cp ../index.html ../template.html ../manifest.json www/
-          cp -r ../icons www/icons
+          cp ../index.html ../template.html ../manifest.json ../styles.css ../duo.css ../admin.css ../sw.js www/
+          cp -r ../icons ../js ../katex www/
 
       - name: Install
         working-directory: android-app
@@ -40,6 +43,11 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Fit the app to Android phones (status bar, notch, gesture bar, keyboard)
+        run: |
+          D=android-app/android/app/src/main/java/com/mynotes/nothing
+          mkdir -p $D && cp android-app/MainActivity.java $D/MainActivity.java
 
       - name: App icon and splash (optional)
         working-directory: android-app
