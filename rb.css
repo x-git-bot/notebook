@@ -15,3 +15,19 @@
 .ctl .cb.ed,.ctl .cb.adm{width:auto;padding:0 12px;border-radius:999px;font-weight:900;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
 .ctl .cb.adm{background:var(--blue);color:#fff}.ctl .cb.adm:hover{background:var(--blue-d);color:#fff}
 .ctl .cb.ed.on{background:var(--blue);color:#fff}
+
+/* ---- subject screen: two columns, aligned Right / Wrong / Complete, add buttons only while editing ---- */
+body:not(.editing) .add[data-a="addSub"],body:not(.editing) .add[data-a="addFile"]{display:none!important}
+.sub .nm{flex:1 1 auto;min-width:0}
+.sub .cc{flex:none;align-self:center;text-align:center;font-size:12px;font-weight:800;color:var(--mu);white-space:nowrap}
+.sub .cr,.sub .cw{width:62px}.sub .cs{width:98px}
+.sub .cc .chip{display:inline-block;min-width:88px;text-align:center}
+@media(max-width:520px){.sub .cc{font-size:11px}.sub .cr,.sub .cw{width:50px}.sub .cs{width:84px}.sub .cc .chip{min-width:76px}}
+.wrap.wide [data-box="topic"]{display:grid;grid-template-columns:1fr;gap:0 14px;align-items:start}
+@media(min-width:900px){.wrap.wide,body:has(#nav.on) .wrap.wide{max-width:1180px!important}.wrap.wide [data-box="topic"]{grid-template-columns:1fr 1fr}}
+.fico{min-width:54px;text-align:center}
+/* ---- smoother PDF viewer ---- */
+.fview.pdf{overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+.pg{background:#fff;position:relative;contain:layout paint;transform:translateZ(0)}
+.pg canvas{position:absolute;inset:0;height:100%}
+.pgno{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(20,24,29,.78);color:#fff;font:800 12px system-ui,sans-serif;padding:6px 11px;border-radius:999px;pointer-events:none}

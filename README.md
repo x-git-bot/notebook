@@ -2,13 +2,12 @@
 Subjects > Topics > Sub topics. Each sub topic is a page of notes + MCQs. Password protected, installable PWA, works offline.
 Stack: static files + `/api/notes.js` (Vercel function) + Upstash Redis.
 
-## Add a note (about 3 taps)
-1. Home > **Copy AI prompt** (MCQs, Anything…, or Exact copy).
-2. In Gemini paste the prompt, attach your photo or PDF, send. Gemini answers with JSON.
-3. Copy Gemini's reply, then open **Admin** (top right) > **Add notes**, paste it and press Preview. The app files it under the right Subject > Topic, creating them if needed.
+## Add MCQs (about 3 taps)
+1. Open **Admin** (top right) > **Add MCQs** and choose Subject > Topic > Sub topic (or make new ones).
+2. Copy the **MCQs from PDF** prompt, paste it in Gemini with your PDF, send. Gemini answers with JSON (it never picks the subject or topic).
+3. Paste Gemini's reply, press Preview, then **Add**.
 
-Pages are stored as data and drawn by one shared engine (`js/nd.js`), so design changes update every note. Old HTML pages still work.
-Several chapters in one reply (a JSON list) are filed in one go.
+Notes are not generated any more (use your PDF). In MCQ text: `**bold**`, `<i>italic</i>`, `<u>underline</u>`, `` `inline code` `` and fenced JavaScript blocks (```js ... ```) are drawn with a code viewer (syntax colours + Copy). Old pages that still have notes keep working.
 
 ## Environment variables (Vercel)
 - `APP_PASSWORD` (required), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (required)
