@@ -259,7 +259,12 @@ app.addEventListener('click', async e => {
   await shSave(); shPaint();
 });
 
-function route() {
+function route() {   // keep the scroll position when the same page is redrawn (tick a chip, collapse a topic, pick a timeline...)
+  const same = location.hash === lastHash, y = window.scrollY;
+  routeInner();
+  if (same) { window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); }
+}
+function routeInner() {
   app.dataset.ok = '1';
   const fresh = location.hash !== lastHash; lastHash = location.hash;
   app.classList.toggle('enter', fresh); app.classList.toggle('first', fresh && firstRun && !!pass);
@@ -269,7 +274,7 @@ function route() {
   flush(); cur = null;
   if (role === 'user' && !['learn', 'me', 'v', 'f'].includes(k)) return go('/learn');
   if (wkDraft && k !== 'wk') wkCommit();
-  window.scrollTo(0, 0);
+  if (fresh) window.scrollTo(0, 0);
   setNav(k, id);
   if (k === 'learn') return viewLearn();
   if (k === 'me') return viewMe();
@@ -280,6 +285,8 @@ function route() {
   if (k === 'r') return viewRev();
   if (k === 's') return viewSubject(id);
   if (k === 'f') return viewFile(id);
+  if (k === 'admin') return viewAdmin();
+  if (k === 'prog') return viewProg(id);
   if (k === 'e') return viewEditor(id);
   if (k === 'v') return viewPage(id);
   viewHome();

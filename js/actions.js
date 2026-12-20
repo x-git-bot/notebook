@@ -56,7 +56,7 @@ const actions = {
     m.onclick = e => { if (e.target === m) close(); };
   },
   stMenu() { stMenu = !stMenu; paintStg(); },
-  stPick(id) { stSel = id; stMenu = false; try { localStorage.setItem('nn_stsel', id); } catch {} paintStg(); window.scrollTo(0, 0); },
+  stPick(id) { stSel = id; stMenu = false; try { localStorage.setItem('nn_stsel', id); } catch {} paintStg(); },
   stPdf(id) { const { t } = stFind(id); if (t) stPdf(t); },
   syncNow: () => syncNow(false),
   theme: () => { localStorage.setItem('nn_theme', resolvedTheme() === 'light' ? 'dark' : 'light'); applyTheme(); route(); },
@@ -72,7 +72,7 @@ const actions = {
       try {
         tree = b.tree; normTree(); prompts = b.prompts || []; if (b.log) studyLog = b.log;
         for (const [id, html] of Object.entries(b.pages || {})) { const v = Date.now(), hit = findSub(id); if (hit) hit.x.v = v; await api('savePage', { id, html, v }); }
-        await api('saveTree', { tree }); await api('savePrompts', { prompts }); if (b.log) await api('saveLog', { log: studyLog }); for (const k of ['weekly', 'strategy', 'cycles']) if (b[k] && Object.keys(b[k]).length) await api('saveProgress', { id: k, data: b[k] }); toast('Restored'); route();
+        await api('saveTree', { tree }); await api('savePrompts', { prompts }); if (b.log) await api('saveLog', { log: studyLog }); for (const k of ['weekly', 'strategy', 'cycles', 'points']) if (b[k] && Object.keys(b[k]).length) await api('saveProgress', { id: k, data: b[k] }); toast('Restored'); route();
       } catch (e) { toast('Failed: ' + e.message); }
     };
     inp.click();
@@ -106,7 +106,7 @@ const actions = {
     const s = findSubject(sid); toast('Preparing download…');
     try {
       const pages = await fetchPages(s.topics.flatMap(t => t.subs));
-      const D = { name: s.name, topics: s.topics.map(t => ({ name: t.name, subs: t.subs.map(x => ({ name: x.name, html: isNd(pages[x.id]) ? renderNd(pages[x.id]) : (pages[x.id] || '') })) })) };
+      const D = { name: s.name, topics: s.topics.map(t => ({ name: t.name, subs: t.subs.map(x => ({ name: x.name, html: isNd(pages[x.id]) ? renderNd(pages[x.id], true) : (pages[x.id] || '') })) })) };
       const doc = EXPORT.split('__TITLE__').join(esc(s.name)).replace('__DATA__', () => JSON.stringify(D).replace(/</g, '\\u003c'));
       saveFile(new Blob([doc], { type: 'text/html' }), s.name + '.html');
     } catch (e) { toast('Failed: ' + e.message); }

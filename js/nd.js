@@ -6,7 +6,14 @@ const ND_ENGINE = "if(!window.NP){window.NP=(function(){var s={};return{data:fun
 const ND_FONTS = "https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&family=Noto+Sans+Bengali:wght@400..700&display=swap";
 
 const isNd = h => typeof h === 'string' && /^\s*\{\s*"nd"\s*:/.test(h);
-const ndTxt = s => esc(s == null ? '' : s).replace(/\*\*(.+?)\*\*/g, '<b class="red">$1</b>').replace(/\n/g, '<br>');
+/* text may hold **red bold** and a few safe tags written by the visual editor: <b> <i> <u> <br> <span class="c1-c5 / h1-h3"> */
+const ndTxt = s => esc(s == null ? '' : s).replace(/\*\*(.+?)\*\*/g, '<b class="red">$1</b>')
+  .replace(/&lt;(\/?)(b|i|u)&gt;/g, '<$1$2>').replace(/&lt;span class=&quot;((?:c[1-5]|h[1-3])(?: (?:c[1-5]|h[1-3]))?)&quot;&gt;/g, '<span class="$1">').replace(/&lt;\/span&gt;/g, '</span>').replace(/&lt;br\/?&gt;/g, '<br>').replace(/\n/g, '<br>');
+const ND_RICH_CSS = '.c1{color:#e5484d}.c2{color:#f08c00}.c3{color:#2f9e44}.c4{color:#1c7ed6}.c5{color:#9c36b5}.h1{background:rgba(255,212,59,.5);border-radius:3px}.h2{background:rgba(105,219,124,.45);border-radius:3px}.h3{background:rgba(255,135,195,.45);border-radius:3px}u{text-underline-offset:2px}.katex{font-size:1.08em}.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}';
+/* KaTeX is bundled in /katex (works offline). ext=true uses the CDN, for downloaded files. */
+const KATEX_CDN = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
+const katexHead = ext => { const b = ext ? KATEX_CDN : '/katex/'; return `<link rel="stylesheet" href="${b}katex.min.css"><script defer src="${b}katex.min.js"><\/script><script defer src="${b}contrib/auto-render.min.js"><\/script><script>(function(){var o={delimiters:[{left:"$$",right:"$$",display:true},{left:"\\\\[",right:"\\\\]",display:true},{left:"\\\\(",right:"\\\\)",display:false},{left:"$",right:"$",display:false}],throwOnError:false,ignoredTags:["script","noscript","style","textarea","pre","code","option"]},busy=0;function go(){if(busy||!window.renderMathInElement)return;busy=1;try{renderMathInElement(document.body,o)}catch(e){}setTimeout(function(){busy=0},0)}window.addEventListener("load",function(){go();new MutationObserver(function(){if(!busy)setTimeout(go,50)}).observe(document.body,{childList:true,subtree:true})});document.addEventListener("DOMContentLoaded",function(){setTimeout(go,300)})})()<\/script>`; };
+const KATEX_HEAD = katexHead(false);
 const ndHash = s => { let h = 5381; for (const c of String(s)) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 
 /* ---- read whatever Gemini sent: strips ``` fences and chatter, repairs small JSON slips ---- */
@@ -91,11 +98,11 @@ function ndSection(s) {
   const tb = s.table ? `<div style="overflow-x:auto"><table>${s.table.head.length ? `<tr>${s.table.head.map(h => `<th>${ndTxt(h)}</th>`).join('')}</tr>` : ''}${s.table.rows.map(r => `<tr>${r.map(c => `<td>${ndTxt(c)}</td>`).join('')}</tr>`).join('')}</table></div>` : '';
   return `<section class="note">${s.h ? `<h2>${ndTxt(s.h)}</h2>` : ''}${s.text ? `<p>${ndTxt(s.text)}</p>` : ''}${s.pre ? `<pre style="white-space:pre-wrap;font:inherit;margin:0">${esc(s.pre)}</pre>` : ''}${s.points && s.points.length ? `<ul>${s.points.map(li).join('')}</ul>` : ''}${tb}</section>`;
 }
-function renderNd(str) {
+function renderNd(str, ext) {
   let d; try { d = ndNorm(JSON.parse(str), 1); } catch (e) { return `<p style="font-family:sans-serif;padding:20px;color:#c4413a">This note could not be drawn: ${esc(e.message)}<br>Open Edit to fix the data.</p>`; }
   const quiz = d.mcqs.length ? `<div class="bar" id="bar"></div><div id="qs"></div>` : '';
   const script = d.mcqs.length ? `<script>const MCQS=${JSON.stringify(d.mcqs).replace(/</g, '\\u003c')};\n${ND_ENGINE}<\/script>` : '';
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(d.title)}</title><link href="${ND_FONTS}" rel="stylesheet"><style>${ND_CSS}</style><style id="duo"></style></head><body><main><header><div class="label">${esc(d.subject)} › ${esc(d.topic)}</div><h1>${esc(d.title)}<span class="red">.</span></h1></header>${d.notes.map(ndSection).join('')}${quiz}</main>${script}</body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(d.title)}</title><link href="${ND_FONTS}" rel="stylesheet"><style>${ND_CSS}</style><style>${ND_RICH_CSS}</style><style id="duo"></style>${katexHead(ext)}</head><body><main><header><div class="label">${esc(d.subject)} › ${esc(d.topic)}</div><h1>${esc(d.title)}<span class="red">.</span></h1></header>${d.notes.map(ndSection).join('')}${quiz}</main>${script}</body></html>`;
 }
 
 /* ---- the AI prompts (existing subject/topic names are added so Gemini files things consistently) ---- */
@@ -118,6 +125,7 @@ const ND_RULES = `Rules:
 - Keep the original language (Bengali stays Bengali). Never invent facts that are not in my material.
 - Wrap key exam words, names, dates and numbers in **double asterisks**; the app shows them in red.
 - "a" is the letter of the correct option (A, B, C or D).
+- Write maths in LaTeX: $x^2$ for inline and $$...$$ for display. In the JSON every backslash must be doubled, for example $\\\\frac{a}{b}$.
 - Do not use double quote characters inside any text; use ‘single curly quotes’ instead. Write line breaks as \\n.
 - "subject", "topic" and "title" must be short. Use the same subject and topic names for every page of the same book or chapter.`;
 function ndTreeHint() {

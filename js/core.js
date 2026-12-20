@@ -42,7 +42,7 @@ const NOTE_EXAM = `.q .label{display:flex;justify-content:space-between;align-it
 const noteCss = () => fontCss + NOTE_THEME + NOTE_EXAM;
 /* ---- MCQ progress bridge: pages talk to the server through NP ---- */
 const HELPER = '<script>(function(){var s={},rs=[];window.NP={loaded:false,data:function(){return s},record:function(id,ok,p){var a=s[id]||(s[id]={c:0,w:0});ok?a.c++:a.w++;a.last=!!ok;a.p=p;a.t=Date.now();parent.postMessage({np:"rec",id:id,ok:!!ok,p:p},"*");return a},reset:function(){parent.postMessage({np:\"reset\"},\"*\")},patch:function(it){it.forEach(function(x){var a=s[x.id]||(s[x.id]={c:0,w:0}),k;for(k in (x.set||{}))a[k]=x.set[k];(x.del||[]).forEach(function(k){delete a[k]})});parent.postMessage({np:"patch",items:it},"*")},onReady:function(f){rs.push(f);if(NP.loaded)f()}};addEventListener("message",function(e){if(e.data&&e.data.np==="init"){s=e.data.data||{};if(e.data.theme){document.documentElement.setAttribute("data-theme",e.data.theme)}if(e.data.css&&!NP._f){NP._f=1;var st=document.createElement("style");st.textContent=e.data.css;(document.head||document.documentElement).appendChild(st)}NP.loaded=true;rs.forEach(function(f){f()})}});parent.postMessage({np:"hello"},"*")})()<\/script>';
-const wrap = h => (h = isNd(h) ? renderNd(h) : h, /<head[^>]*>/i.test(h)) ? h.replace(/<head[^>]*>/i, m => m + HELPER) : HELPER + h;
+const wrap = h => { const nd = isNd(h); h = nd ? renderNd(h) : h; const H = nd ? HELPER : HELPER + KATEX_HEAD; return /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + H) : H + h; };
 let cur = null, saveT = null, pending = null;
 function sums(p) { let c = 0, w = 0; for (const k in p) { c += p[k].c || 0; w += p[k].w || 0; } return { c, w }; }
 function updStat() { const el = document.getElementById('st'); if (el && cur) { const { c, w } = sums(cur.prog); el.textContent = `${c} right · ${w} wrong`; } }
@@ -82,7 +82,7 @@ window.addEventListener('message', e => {
   }
   if (m.np === 'rec') {
     const a = cur.prog[m.id] || (cur.prog[m.id] = { c: 0, w: 0 });
-    m.ok ? a.c++ : a.w++; a.last = !!m.ok; a.p = m.p; a.t = Date.now(); updStat();
+    m.ok ? a.c++ : a.w++; a.last = !!m.ok; a.p = m.p; a.t = Date.now(); updStat(); if (cur.save) ptAdd();
     if (cur.save) { idbSet('prog:' + cur.id, { data: cur.prog }); pending = cur; clearTimeout(saveT); saveT = setTimeout(doSave, 150); }
   }
 });
@@ -289,32 +289,24 @@ function viewLogin(err = '') {
 function viewHome() {
   const td = today();
   let n = 0;
-  const list = tree.subjects.map(s => {
-    const ids = subIdsOfSubject(s), tc = s.topics.length, tot = ids.length, dn = s.topics.reduce((c, t) => c + doneN(t), 0);
-    const fin = s.topics.reduce((c, t) => c + doneN(t), 0), f = tot ? fin / tot : 0, c1 = tileOf(s.name);
-    return `<div class="card subj drag-item" style="--n:${n++}" data-type="subject" data-a="openSubject" data-id="${s.id}">
-      <button class="ic grip" data-a="noop">${ic('grip')}</button>
-      <div class="tile" style="--h:${c1}">${esc(Array.from(s.name.trim())[0] || '?').toUpperCase()}</div>
-      <div class="nm">${esc(s.name)}<small><span>${tc} topic${tc === 1 ? '' : 's'}</span><span>${tot} sub topic${tot === 1 ? '' : 's'}</span>${dn ? `<span class="okc">${dn} complete</span>` : ''}</small>
-        ${tot ? `<div class="meter"><i class="${f >= 1 ? 'ok' : ''}" style="--f:${f.toFixed(3)}"></i></div>` : ''}</div>
-      <button class="ic" data-a="rowEdit" data-kind="Subject" data-id="${s.id}">${ic('edit')}</button></div>`;
-  }).join('');
+  const list = subjCards();
   app.innerHTML = `<div class="wrap">
     <div class="top"><div class="logo">${markSvg()}<span>Notes</span></div>
       ${topCtl()}</div>
     <div class="label" style="margin:-6px 2px 4px">${greet()} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div>
     <div class="adm-tag">Admin panel · you upload the content</div>
+    ${progStrip()}
     <button class="btn big" style="width:100%;margin:6px 0 8px" data-a="ndPaste">Paste note from AI</button>
+    <button class="btn ghost" style="width:100%;margin:0 0 8px" data-a="adminOpen">Admin: add with preview, prompts</button>
     <button class="btn ghost" style="width:100%;margin:0 0 8px" data-a="learnView">See what learners see</button>
     <div class="label" style="margin:10px 2px 6px">Copy AI prompt</div><div class="row" style="justify-content:flex-start;gap:8px;margin:0 0 6px;flex-wrap:wrap"><button class="btn ghost mini" data-a="ndCopy" data-id="summary">Summary</button><button class="btn ghost mini" data-a="ndCopy" data-id="mcq">MCQs</button><button class="btn ghost mini" data-a="ndCopy" data-id="custom">Anything…</button><button class="btn ghost mini" data-a="ndCopy" data-id="exact">Exact copy</button></div>
     <div class="sec">Subjects<em>${tree.subjects.length}</em><span style="margin-left:auto">${editLbl()}</span></div>
-    ${list ? `<div data-box="subject">${list}</div>` : `<div class="empty">No subjects yet.<br>Add one to start organising your notes.</div>`}
+    ${list ? `<div class="sgrid" data-box="subject">${list}</div>` : `<div class="empty">No subjects yet.<br>Add one to start organising your notes.</div>`}
     <button class="add" data-a="addSubject">+ Add subject</button>
     <div class="sec">Data</div>
-    <button class="add" style="margin-top:0" data-a="backup">Download full backup</button>
+    <button class="add" style="margin-top:0" data-a="backupMenu">Backup (full notes or one subject)</button>
     <button class="add" data-a="restore">Restore from backup file</button></div>`;
-  setOff();
-
+  setOff(); subjImgsPaint();
 }
 
 const stLabel = x => x.status === 'completed' ? 'Complete' : 'Incomplete';
@@ -336,7 +328,7 @@ function viewSubject(sid) {
   app.innerHTML = `<div class="wrap">
     <button class="back" data-a="home">← Subjects</button>
     <h1 class="t">${esc(s.name)}</h1>
-    <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn ghost mini" data-a="dlSubject" data-id="${s.id}">Download subject</button>${editLbl()}</div>
+    <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn ghost mini" data-a="dlSubject" data-id="${s.id}">Download subject</button><button class="btn ghost mini" data-a="backupSubject" data-id="${s.id}">Backup subject</button>${editLbl()}</div>
     <div class="label" style="margin:20px 2px 12px;display:flex;justify-content:space-between"><span>Topics</span><span><span data-a="colAll" data-id="${s.id}" style="cursor:pointer">Collapse all</span> · <span data-a="expAll" data-id="${s.id}" style="cursor:pointer">Expand all</span></span></div>
     ${s.topics.length ? `<div data-box="topic">${topics}</div>` : `<div class="empty">No topics yet.<br>Add a topic to group your sub topics.</div>`}
     <button class="add" data-a="addTopic" data-id="${s.id}">+ Add topic</button></div>`;
@@ -510,7 +502,7 @@ window.addEventListener('pointermove', e => {
   const el = document.elementFromPoint(e.clientX, y); if (!el) return;
   const t = el.closest(`.drag-item[data-type="${type}"]`);
   if (t && t !== item && !item.contains(t)) {
-    const r = t.getBoundingClientRect(); t.parentNode.insertBefore(item, y < r.top + r.height / 2 ? t : t.nextSibling);
+    const r = t.getBoundingClientRect(); t.parentNode.insertBefore(item, (type === 'subject' ? e.clientX < r.left + r.width / 2 : y < r.top + r.height / 2) ? t : t.nextSibling);
   } else if (!t) { const box = el.closest(`[data-box="${type}"]`); if (box && !item.contains(box)) box.appendChild(item); }
 });
 function endDrag() {
