@@ -281,7 +281,7 @@ viewEditor = async function (id) {
     <div class="row" style="justify-content:flex-start;gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn ghost mini" data-add="text">+ Text</button><button class="btn ghost mini" data-add="points">+ Bullets</button></div>
     <div class="sec">MCQs<em id="emn">${base.mcqs.length}</em></div><div id="emq">${base.mcqs.map(edMcq).join('')}</div>
     <button class="btn ghost mini" data-add="mcq">+ MCQ</button>
-    <div class="label" style="margin:18px 2px">Maths: write <b>$x^2$</b> or <b>$$\\frac{a}{b}$$</b>. Press Preview to see it drawn. <a href="#" id="eraw" style="color:var(--blue,#d71921)">Open code view</a></div></div></div>`;
+    <div class="label" style="margin:18px 2px">Maths: write <b>$x^2$</b> or <b>$$\\frac{a}{b}$$</b>. Press Preview to see it drawn. <a href="#" id="eraw" style="color:var(--blue,#1cb0f6)">Open code view</a></div></div></div>`;
   const body = $q(app, '#eb'); let dirty = false;
   body.addEventListener('input', () => { dirty = true; });
   const ex = (c, v) => { document.execCommand('styleWithCSS', false, /foreColor|hiliteColor/.test(c)); document.execCommand(c, false, v); dirty = true; };
@@ -338,13 +338,10 @@ viewEditor = async function (id) {
 };
 
 
-/* ================= SINGLE ADMIN BUTTON: add notes, sync, dark mode, backup, restore, log out ================= */
+/* ================= ADMIN BUTTON: add notes, backup, restore, log out ================= */
 actions.adminMenu = () => {
-  const dark = resolvedTheme() === 'light';
   const m = adModal(`<h3 style="text-align:center">Admin</h3><div class="seg" style="flex-direction:column;margin:0;gap:8px">
     <button class="btn" data-k="add" style="width:100%;padding:14px">Add notes · preview &amp; prompts</button>
-    <button class="btn ghost" data-k="sync" style="width:100%;padding:13px">Sync now</button>
-    <button class="btn ghost" data-k="theme" style="width:100%;padding:13px">${dark ? 'Dark mode' : 'Light mode'}</button>
     <div class="label" style="margin:8px 2px 0">Data</div>
     <button class="btn ghost" data-k="backup" style="width:100%;padding:13px">Backup (full notes or one subject)</button>
     <button class="btn ghost" data-k="restore" style="width:100%;padding:13px">Restore from backup file</button>
@@ -352,7 +349,7 @@ actions.adminMenu = () => {
     <button class="btn ghost" data-k="" style="width:100%;padding:13px">Close</button></div>`);
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const k = b.dataset.k; m.remove();
-    if (k === 'add') actions.adminOpen(); else if (k === 'sync') syncNow(false); else if (k === 'theme') actions.theme();
+    if (k === 'add') actions.adminOpen();
     else if (k === 'backup') actions.backupMenu(); else if (k === 'restore') actions.restore(); else if (k === 'out') actions.logout();
   });
 };

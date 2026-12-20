@@ -81,8 +81,8 @@ function bars(items, o) {
   const bw = w / items.length, g = items.length > 12 ? 2 : 8;
   const yt = [0, .5, 1].map(f => { const y = pt + h - f * h, v = mx * f; return `<line x1="${pl}" x2="${W - 6}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${pl - 5}" y="${y + 3.5}" text-anchor="end" font-size="10" fill="var(--mu)">${o.int ? Math.round(v) : +v.toFixed(1)}</text>`; }).join('');
   const b = items.map((it, i) => { const bh = it.v / mx * h, x = pl + i * bw + g / 2, ok = o.goal && it.v >= o.goal - 1e-9;
-    return `<rect x="${x.toFixed(1)}" y="${(pt + h - bh).toFixed(1)}" width="${Math.max(2, bw - g).toFixed(1)}" height="${Math.max(it.v > 0 ? 2 : 0, bh).toFixed(1)}" rx="${Math.min(5, (bw - g) / 2)}" fill="${ok ? '#111111' : o.col}"/><text x="${(x + (bw - g) / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10" fill="var(--mu)">${it.l}</text>`; }).join('');
-  const gl = o.goal ? `<line x1="${pl}" x2="${W - 6}" y1="${pt + h - o.goal / mx * h}" y2="${pt + h - o.goal / mx * h}" stroke="#111111" stroke-width="1.5" stroke-dasharray="5 4"/>` : '';
+    return `<rect x="${x.toFixed(1)}" y="${(pt + h - bh).toFixed(1)}" width="${Math.max(2, bw - g).toFixed(1)}" height="${Math.max(it.v > 0 ? 2 : 0, bh).toFixed(1)}" rx="${Math.min(5, (bw - g) / 2)}" fill="${ok ? '#58cc02' : o.col}"/><text x="${(x + (bw - g) / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10" fill="var(--mu)">${it.l}</text>`; }).join('');
+  const gl = o.goal ? `<line x1="${pl}" x2="${W - 6}" y1="${pt + h - o.goal / mx * h}" y2="${pt + h - o.goal / mx * h}" stroke="#ffc800" stroke-width="1.5" stroke-dasharray="5 4"/>` : '';
   return `<svg viewBox="0 0 ${W} ${H}" class="chart">${yt}${b}${gl}</svg>`;
 }
 
@@ -123,12 +123,12 @@ function paintStreak() {
       <div class="row" style="margin:12px 0 0;gap:8px">${tStart() ? `<button class="btn big" style="flex:1" data-a="tStop">■ Stop <span id="tclk">${clk()}</span></button>` : `<button class="btn big" style="flex:1" data-a="tStart">▶ Start studying</button>`}<button class="btn ghost" data-a="tAdd">+ Add time</button></div></div>
     <div class="pgcard"><div class="row" style="margin:0"><div><b>Ideal study time</b><div class="mu sm">Reach it each day to keep the flame</div></div><button class="btn ghost mini" data-a="setGoal">${fmtH(g)} / day · Edit</button></div></div>
     <button class="btn ghost" style="width:100%;margin:2px 0 10px" data-a="pgGraph">${pg.graph ? 'Hide graph' : '📊 Show study graph'}</button>
-    ${pg.graph ? `<div class="pgcard">${rangeTabs()}${bars(sr.items.map(i => ({ ...i, v: i.v })), { col: '#9e1017', goal: pg.range === 'year' ? 0 : g })}<div class="mu sm" style="text-align:center">Total ${fmtH(sr.total)}${pg.range === 'year' ? '' : ' · green bar = goal reached'}</div></div>` : ''}`;
+    ${pg.graph ? `<div class="pgcard">${rangeTabs()}${bars(sr.items.map(i => ({ ...i, v: i.v })), { col: '#ff9600', goal: pg.range === 'year' ? 0 : g })}<div class="mu sm" style="text-align:center">Total ${fmtH(sr.total)}${pg.range === 'year' ? '' : ' · green bar = goal reached'}</div></div>` : ''}`;
 }
 function paintPoints() {
   const sr = series(d => +((pts || {})[d]) || 0, pg.range, pg.off), tot = ptsTotal(), li = lgOf(tot);
   return `<div class="pgcard"><div class="row" style="margin:0;align-items:center"><div class="row" style="gap:10px;margin:0;justify-content:flex-start">${badge(li, 44)}<div><b style="font-size:22px">${tot}</b> <span class="mu">total points</span><div class="mu sm">${LG[li].n} League · 1 MCQ solved = 1 point</div></div></div></div></div>
-    <div class="pgcard">${rangeTabs()}${bars(sr.items, { col: '#d71921', int: true, min: 4 })}<div class="mu sm" style="text-align:center">${sr.total} point${sr.total === 1 ? '' : 's'} in this ${pg.range}</div></div>`;
+    <div class="pgcard">${rangeTabs()}${bars(sr.items, { col: '#1cb0f6', int: true, min: 4 })}<div class="mu sm" style="text-align:center">${sr.total} point${sr.total === 1 ? '' : 's'} in this ${pg.range}</div></div>`;
 }
 function paintLeague() {
   const tot = ptsTotal(), me = lgOf(tot), s = pg.lg < 0 ? me : pg.lg, L = LG[s], nx = LG[s + 1], lo = L.lo, hi = nx ? nx.lo : null;
