@@ -86,8 +86,7 @@ let admPr = null;
 const admLoad = async () => { if (admPr) return admPr; try { admPr = (await api('getProgress', { id: ADM_KEY })).data; } catch {} if (!admPr || typeof admPr !== 'object') admPr = {}; admPr.over = admPr.over || {}; admPr.extra = admPr.extra || []; return admPr; };
 const admSave = () => api('saveProgress', { id: ADM_KEY, data: admPr }).catch(e => toast('Save failed: ' + e.message));
 const ADM_BUILTIN = [
-  { k: 'mcq', title: 'MCQs', desc: 'Copies every MCQ in your material (or writes up to 30 new ones) with answers and short reasons.' },
-  { k: 'exact', title: 'Exact copy', desc: 'For handwritten notes: copies every line as written, nothing shortened. Good for formulas.' }
+  { k: 'mcq', title: 'MCQs from PDF', desc: 'Copies every MCQ from your PDF with bold, italic, underline and JavaScript code kept. No subject or topic: you choose where it goes.' }
 ];
 const admDefault = k => ND_PROMPTS[k]();
 const admText = k => (admPr.over[k] != null ? admPr.over[k] : admDefault(k));
@@ -107,29 +106,35 @@ function admPromptForm(title, o) {
 let adm = { pages: [], idx: 0, ready: false };
 const admSel = (id, list, cur, newLbl, keepLbl) => `<select id="${id}">${keepLbl ? `<option value="">${keepLbl}</option>` : ''}${list.map(x => `<option value="${x.id}" ${x.id === cur ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="__new">${newLbl}</option></select>`;
 function admDest() {
-  const sv = $q(app, '#ds').value, tv = $q(app, '#dt').value;
-  const s = tree.subjects.find(x => x.id === sv), t = s && s.topics.find(x => x.id === tv);
-  return { s, t, sName: sv === '__new' ? $q(app, '#dsn').value.trim() : s ? s.name : '', tName: tv === '__new' ? $q(app, '#dtn').value.trim() : t ? t.name : '', title: $q(app, '#dti').value.trim() };
+  const sv = $q(app, '#ds').value, tv = $q(app, '#dt').value, xv = $q(app, '#dx').value;
+  const s = tree.subjects.find(x => x.id === sv), t = s && s.topics.find(x => x.id === tv), x = t && t.subs.find(y => y.id === xv);
+  return { s, t, x, sName: sv === '__new' ? $q(app, '#dsn').value.trim() : s ? s.name : '', tName: tv === '__new' ? $q(app, '#dtn').value.trim() : t ? t.name : '', title: xv === '__new' ? $q(app, '#dxn').value.trim() : x ? x.name : '' };
 }
 function admFillTopics() {
   const sv = $q(app, '#ds').value, s = tree.subjects.find(x => x.id === sv), sel = $q(app, '#dt');
-  sel.innerHTML = `<option value="">Use the AI’s topic name</option>` + (s ? s.topics.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('') : '') + '<option value="__new">＋ New topic…</option>';
-  $q(app, '#dsn').style.display = sv === '__new' ? '' : 'none'; admTopicNew();
+  sel.innerHTML = (s ? s.topics.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('') : '') + '<option value="__new">＋ New topic…</option>';
+  $q(app, '#dsn').style.display = sv === '__new' ? '' : 'none'; admFillSubs();
 }
-const admTopicNew = () => { $q(app, '#dtn').style.display = $q(app, '#dt').value === '__new' ? '' : 'none'; };
+function admFillSubs() {
+  const sv = $q(app, '#ds').value, tv = $q(app, '#dt').value, s = tree.subjects.find(x => x.id === sv), t = s && s.topics.find(x => x.id === tv), sel = $q(app, '#dx');
+  sel.innerHTML = (t ? t.subs.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('') : '') + '<option value="__new">＋ New sub topic…</option>';
+  $q(app, '#dtn').style.display = tv === '__new' ? '' : 'none'; admSubNew();
+}
+const admSubNew = () => { $q(app, '#dxn').style.display = $q(app, '#dx').value === '__new' ? '' : 'none'; };
 function admRead(text, fname) {   // JSON from AI -> pages; or a whole .html file -> one page
   if (/^\s*</.test(text)) return [{ html: text, title: (fname || 'Page').replace(/\.[^.]+$/, ''), subject: '', topic: '' }];
   return ndParse(text);
 }
 function admPreview() {
   const text = $q(app, '#atx').value.trim(); if (!text) return toast('Paste the AI reply or choose a file first');
+  { const d = admDest(); if (!d.sName || !d.tName) return toast('Choose the subject and topic first'); }
   try { adm.pages = admRead(text, adm.fname); } catch (e) { return toast(e.message); }
   adm.idx = 0; adm.ready = true; admPaint();
 }
 function admPaint() {
   const box = $q(app, '#apv'); if (!adm.ready) { box.innerHTML = ''; return; }
   const d = admDest(), p = adm.pages[adm.idx], one = adm.pages.length === 1;
-  const where = x => `${d.sName || x.subject || 'Inbox'} › ${d.tName || x.topic || 'New'} › ${(one && d.title) || x.title}`;
+  const where = x => `${d.sName || '(choose a subject)'} › ${d.tName || '(choose a topic)'} › ${(one && d.title) || x.title}`;
   box.innerHTML = `<div class="sec" style="margin-top:14px">Preview<em>${adm.pages.length} page${one ? '' : 's'}</em></div>
     ${one ? '' : `<div class="adtabs">${adm.pages.map((x, i) => `<button class="btn ghost mini ${i === adm.idx ? 'on' : ''}" data-i="${i}">${esc(x.title)}</button>`).join('')}</div>`}
     <div class="adwhere">Will be added to:<b>${esc(where(p))}</b></div>
@@ -145,11 +150,12 @@ async function admAdd() {
   const d = admDest(), one = adm.pages.length === 1, made = [];
   try {
     for (const p of adm.pages) {
-      const sName = d.sName || p.subject || 'Inbox', tName = d.tName || p.topic || 'New', title = (one && d.title) || p.title;
+      const sName = d.sName, tName = d.tName, title = (one && d.title) || p.title;
+      if (!sName || !tName) throw new Error('Choose the subject and topic first');
       let s = d.s && d.s.name === sName ? d.s : tree.subjects.find(x => ndKey(x.name) === ndKey(sName)); if (!s) tree.subjects.push(s = { id: uid(), name: sName, topics: [] });
       let t = d.t && d.t.name === tName && s === d.s ? d.t : s.topics.find(x => ndKey(x.name) === ndKey(tName)); if (!t) s.topics.push(t = { id: uid(), name: tName, subs: [] });
       let x = t.subs.find(y => ndKey(y.name) === ndKey(title)), name = title;
-      if (x && !await ask({ title: 'Replace “' + title + '”?', input: false, ok: 'Replace', msg: 'This page already exists in ' + s.name + ' › ' + t.name + '. Cancel keeps both.' })) {
+      if (x && !await ask({ title: 'Replace “' + title + '”?', input: false, ok: 'Replace', msg: 'This sub topic already has a page in ' + s.name + ' › ' + t.name + '. Replace it with these MCQs? Cancel keeps both.' })) {
         let n = 2; while (t.subs.some(y => ndKey(y.name) === ndKey(title + ' (' + n + ')'))) n++; name = title + ' (' + n + ')'; x = null;
       }
       if (!x) t.subs.push(x = { id: uid(), name, locked: true, status: 'not_started', done: [] });
@@ -166,28 +172,29 @@ async function viewAdmin() {
   await admLoad();
   const last = tree.subjects[0];
   const cards = ADM_BUILTIN.map(b => ({ id: b.k, title: b.title, desc: b.desc, text: admText(b.k), mod: admPr.over[b.k] != null, built: true }))
-    .concat(admPr.extra.map(e => ({ id: e.id, title: e.title, desc: e.desc || 'Your own prompt. The app adds the note format and rules for you.', text: e.text, extra: true })));
+    .concat(admPr.extra.map(e => ({ id: e.id, title: e.title, desc: e.desc || 'Your own prompt. The app adds the MCQ format and rules for you.', text: e.text, extra: true })));
   app.innerHTML = `<div class="wrap">
     <button class="back" data-a="adminBack">← Home</button><h1 class="t">Admin</h1>
     <div class="sec">1 · Where to add<em>choose first</em></div>
     <div class="adgrid">
-      <label>Subject</label>${admSel('ds', tree.subjects, '', '＋ New subject…', 'Use the AI’s subject name')}<input id="dsn" placeholder="New subject name" style="display:none" maxlength="80">
+      <label>Subject</label>${admSel('ds', tree.subjects, last ? last.id : '', '＋ New subject…')}<input id="dsn" placeholder="New subject name" style="display:none" maxlength="80">
       <label>Topic</label><select id="dt"></select><input id="dtn" placeholder="New topic name" style="display:none" maxlength="80">
-      <label>Page title <small>(optional, one page only)</small></label><input id="dti" placeholder="Leave empty to use the AI’s title" maxlength="80">
+      <label>Sub topic</label><select id="dx"></select><input id="dxn" placeholder="New sub topic name" style="display:none" maxlength="80">
     </div>
     <div class="sec">2 · The file</div>
-    <textarea class="code" id="atx" style="height:24dvh" spellcheck="false" placeholder="Paste Gemini’s reply here (JSON), or choose a .json / .html file…"></textarea>
+    <textarea class="code" id="atx" style="height:24dvh" spellcheck="false" placeholder="Paste Gemini’s reply here (JSON), or choose a .json file…"></textarea>
     <div class="row" style="justify-content:flex-start;gap:8px;margin:8px 0"><button class="btn ghost" id="afb">Choose file</button><button class="btn big" id="apb" style="flex:1">Preview</button><input type="file" id="afi" accept=".json,.txt,.html,.htm,application/json,text/*" hidden></div>
     <div id="apv"></div>
     <div class="sec">AI prompts<em>${cards.length}</em></div>
-    <div class="label" style="margin:0 2px 8px">Copy a prompt, paste it in Gemini with your photo/PDF, then paste the reply above. Press Edit to change a prompt and save your own version.</div>
+    <div class="label" style="margin:0 2px 8px">Copy the prompt, paste it in Gemini with your MCQ PDF, then paste the reply above. Gemini never picks the subject or topic: you choose it in step 1.</div>
     ${cards.map(c => `<div class="card adp"><div class="nm"><b>${esc(c.title)}</b>${c.mod ? ' <span class="chip ok" style="cursor:default">edited</span>' : ''}<small>${esc(c.desc)}</small></div>
       <details><summary>Show prompt</summary><pre class="adcode">${esc(c.extra ? ND_PROMPTS.custom(c.text) : c.text)}</pre></details>
       <div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost mini" data-pa="copy" data-id="${c.id}">Copy</button><button class="btn ghost mini" data-pa="edit" data-id="${c.id}">Edit</button>${c.mod ? `<button class="btn ghost mini" data-pa="reset" data-id="${c.id}">Reset</button>` : ''}${c.extra ? `<button class="btn danger mini" data-pa="del" data-id="${c.id}">Delete</button>` : ''}</div></div>`).join('')}
     <button class="add" data-pa="new">+ Write my own prompt</button></div>`;
   admFillTopics(); adm.fname = '';
   $q(app, '#ds').onchange = () => { admFillTopics(); adm.ready = false; admPaint(); };
-  $q(app, '#dt').onchange = admTopicNew;
+  $q(app, '#dt').onchange = () => { admFillSubs(); adm.ready = false; admPaint(); };
+  $q(app, '#dx').onchange = admSubNew;
   $q(app, '#afb').onclick = () => $q(app, '#afi').click();
   $q(app, '#afi').onchange = async e => { const f = e.target.files[0]; if (!f) return; adm.fname = f.name; $q(app, '#atx').value = await f.text(); admPreview(); };
   $q(app, '#apb').onclick = admPreview;
@@ -201,7 +208,7 @@ async function viewAdmin() {
     } else if (a === 'reset') delete admPr.over[id];
     else if (a === 'del') { if (!await ask({ title: 'Delete prompt?', input: false, ok: 'Delete', danger: true })) return; admPr.extra = admPr.extra.filter(x => x.id !== id); }
     else if (a === 'new') {
-      const v = await admPromptForm('New prompt', { name: '', desc: '', text: '', label: 'Your instruction, for example: make 20 hard MCQs from page 3 and a comparison table' });
+      const v = await admPromptForm('New prompt', { name: '', desc: '', text: '', label: 'Your instruction, for example: make 20 hard MCQs from page 3' });
       if (!v) return; admPr.extra.push({ id: uid(), title: v.name || 'My prompt', desc: v.desc, text: v.text });
     }
     await admSave(); const y = scrollY; viewAdmin().then(() => scrollTo(0, y));
@@ -276,12 +283,12 @@ viewEditor = async function (id) {
     <div class="edtools" id="etl"><button data-c="bold" title="Bold"><b>B</b></button><button data-c="italic" title="Italic"><i>I</i></button><button data-c="underline" title="Underline"><u>U</u></button><i class="sep"></i>
     ${ED_C.map((c, i) => `<button class="dot" data-fg="${i}" style="--c:rgb(${c})" title="Colour"></button>`).join('')}<i class="sep"></i>
     ${ED_H.map((c, i) => `<button class="hl" data-bg="${i}" style="--c:rgba(${c},.55)" title="Highlighter">A</button>`).join('')}<i class="sep"></i><button data-c="removeFormat" title="Clear formatting">Tx</button></div>
-    <div class="edbody" id="eb"><div class="label" style="margin:2px 2px 10px">${esc(base.subject)} › ${esc(base.topic)}</div>
+    <div class="edbody" id="eb">
     <div id="esecs">${base.notes.map(edSec).join('')}</div>
-    <div class="row" style="justify-content:flex-start;gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn ghost mini" data-add="text">+ Text</button><button class="btn ghost mini" data-add="points">+ Bullets</button></div>
+    <div class="row" style="justify-content:flex-start;gap:8px;margin:10px 0;flex-wrap:wrap"></div>
     <div class="sec">MCQs<em id="emn">${base.mcqs.length}</em></div><div id="emq">${base.mcqs.map(edMcq).join('')}</div>
     <button class="btn ghost mini" data-add="mcq">+ MCQ</button>
-    <div class="label" style="margin:18px 2px">Maths: write <b>$x^2$</b> or <b>$$\\frac{a}{b}$$</b>. Press Preview to see it drawn. <a href="#" id="eraw" style="color:var(--blue,#1cb0f6)">Open code view</a></div></div></div>`;
+    <div class="label" style="margin:18px 2px">Formatting in MCQs: <b>**bold**</b>, <b>&lt;i&gt;italic&lt;/i&gt;</b>, <b>&lt;u&gt;underline&lt;/u&gt;</b>, <b>\`code\`</b>, and a JavaScript block between <b>\`\`\`js</b> and <b>\`\`\`</b>. Maths: <b>$x^2$</b>. Press Preview to see it drawn. <a href="#" id="eraw" style="color:var(--blue,#1cb0f6)">Open code view</a></div></div></div>`;
   const body = $q(app, '#eb'); let dirty = false;
   body.addEventListener('input', () => { dirty = true; });
   const ex = (c, v) => { document.execCommand('styleWithCSS', false, /foreColor|hiliteColor/.test(c)); document.execCommand(c, false, v); dirty = true; };
@@ -341,7 +348,7 @@ viewEditor = async function (id) {
 /* ================= ADMIN BUTTON: add notes, backup, restore, log out ================= */
 actions.adminMenu = () => {
   const m = adModal(`<h3 style="text-align:center">Admin</h3><div class="seg" style="flex-direction:column;margin:0;gap:8px">
-    <button class="btn" data-k="add" style="width:100%;padding:14px">Add notes · preview &amp; prompts</button>
+    <button class="btn" data-k="add" style="width:100%;padding:14px">Add MCQs · preview &amp; prompt</button>
     <div class="label" style="margin:8px 2px 0">Data</div>
     <button class="btn ghost" data-k="backup" style="width:100%;padding:13px">Backup (full notes or one subject)</button>
     <button class="btn ghost" data-k="restore" style="width:100%;padding:13px">Restore from backup file</button>

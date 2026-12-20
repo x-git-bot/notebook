@@ -15,11 +15,12 @@ function findFile(id) {
   }
   for (const d of dlList()) { const f = (d.files || []).find(x => x.id === id); if (f) return { s: null, t: d, f }; }
 }
+const fileNums = t => { const l = t.files || []; let m = 0; l.forEach(f => { if (f.no > m) m = f.no; }); l.forEach(f => { if (!f.no) f.no = ++m; }); return m; };   // every PDF in a topic keeps its own number 1, 2, 3…
 function fileRows(t) {
-  const l = t.files || []; if (!l.length) return '';
+  const l = t.files || []; if (!l.length) return ''; fileNums(t);
   const hide = colSet.has(t.id) ? ' style="display:none"' : '';
   return `<div class="subs files" data-box="file"${hide}>${l.map(f => `<div class="sub" data-a="openFile" data-id="${f.id}">
-    <span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span>
+    <span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'} ${f.no}</span>
     <div class="nm">${esc(f.name)}<small><span>${fmtSize(f.size)}</span></small></div>
     <button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button>
     <button class="ic" data-a="rowEdit" data-kind="File" data-id="${f.id}">${ic('edit')}</button></div>`).join('')}</div>`;
@@ -49,11 +50,11 @@ async function putChunk(id, i, data) {
 async function uploadFiles(tid, list) {
   const hit = findTopic(tid); if (!hit) return;
   if (!navigator.onLine) return toast('Connect to the internet to add files');
-  const t = hit.t; let ok = 0;
+  const t = hit.t; let ok = 0; fileNums(t);
   for (const file of list) {
     const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-    if (!isPdf && !/^image\//.test(file.type)) { toast('Only PDF or images: ' + file.name); continue; }
-    const blob = isPdf ? file : await shrinkImg(file);
+    if (!isPdf) { toast('Only PDF files: ' + file.name); continue; }
+    const blob = file;
     if (blob.size > FMAX) { toast(file.name + ' is over 20 MB'); continue; }
     const id = uid(), n = Math.max(1, Math.ceil(blob.size / CH));
     try {
@@ -64,7 +65,7 @@ async function uploadFiles(tid, list) {
     } catch (e) { upEnd(); toast('Upload failed: ' + e.message); dropFiles([{ id, n }]); continue; }
     const mime = isPdf ? 'application/pdf' : (blob.type || file.type);
     const name = blob === file ? file.name : file.name.replace(/\.[^.]+$/, '') + '.jpg';
-    (t.files || (t.files = [])).push({ id, name, mime, size: blob.size, n });
+    (t.files || (t.files = [])).push({ id, name, mime, size: blob.size, n, no: fileNums(t) + 1 });
     await idbSet('file:' + id, { blob: new Blob([blob], { type: mime }) });
     await persist(); ok++;
   }
@@ -100,24 +101,33 @@ async function showPdf(box, blob) {
   const v1 = (await doc.getPage(1)).getViewport({ scale: 1 });
   box.className = 'fview pdf';
   box.innerHTML = `<div class="pdfin">${Array.from({ length: doc.numPages }, (_, i) =>
-    `<div class="pg" data-n="${i + 1}" style="aspect-ratio:${v1.width}/${v1.height}"></div>`).join('')}</div>`;
-  const inner = box.firstChild, pages = [...inner.children]; let z = 1;
-  const drop = d => { d._on = false; d.querySelectorAll('canvas').forEach(c => { c.width = 0; c.remove(); }); };
-  async function draw(d) {
-    if (d._on) return; d._on = true;
+    `<div class="pg" data-n="${i + 1}" style="aspect-ratio:${v1.width}/${v1.height}"></div>`).join('')}</div><div class="pgno" id="pgno">1 / ${doc.numPages}</div>`;
+  const inner = box.firstChild, pages = [...inner.children].filter(x => x.classList.contains('pg')); let z = 1, tz = null;
+  const MAXPX = 5e6;   // keep each page canvas small enough for phones
+  const drop = d => { d._on = false; d._rt && d._rt.cancel && d._rt.cancel(); d._rt = null; d.querySelectorAll('canvas').forEach(c => { c.width = 0; c.remove(); }); };
+  async function draw(d, force) {
+    if (d._busy || (d._on && !force)) return; d._busy = true; d._on = true;
     try {
-      const pg = await doc.getPage(+d.dataset.n);
-      const vp = pg.getViewport({ scale: d.clientWidth / v1.width * Math.min(window.devicePixelRatio || 1, z >= 2 ? 1.5 : 2) });
+      const pg = await doc.getPage(+d.dataset.n), w = d.clientWidth || 1;
+      let k = w / v1.width * Math.min(window.devicePixelRatio || 1, 2);
+      const vp0 = pg.getViewport({ scale: k }); if (vp0.width * vp0.height > MAXPX) k *= Math.sqrt(MAXPX / (vp0.width * vp0.height));
+      const vp = pg.getViewport({ scale: k });
       const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
-      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-      if (d._on) d.appendChild(c);
-    } catch { d._on = false; }
+      d._rt = pg.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: vp }); await d._rt.promise;
+      if (!d._on) return;
+      const old = [...d.querySelectorAll('canvas')]; d.appendChild(c);   // new picture goes on top first, then the old one is removed: no white flash
+      old.forEach(o => { o.width = 0; o.remove(); });
+    } catch { /* cancelled or failed: the page will retry when it scrolls into view */ if (!d.querySelector('canvas')) d._on = false; }
+    finally { d._busy = false; }
   }
-  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? draw(e.target) : drop(e.target)), { root: box, rootMargin: '900px 0px' });
-  pages.forEach(p => io.observe(p));
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) draw(e.target); }), { root: box, rootMargin: '1600px 0px' });
+  const far = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) drop(e.target); }), { root: box, rootMargin: '5000px 0px' });
+  pages.forEach(p => { near.observe(p); far.observe(p); });
+  const pgno = box.querySelector('#pgno'), seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > 0.3) pgno.textContent = e.target.dataset.n + ' / ' + doc.numPages; }), { root: box, threshold: [0.3, 0.6] });
+  pages.forEach(p => seen.observe(p));
   pdfCtl = { zoom: d => {
-    z = Math.max(1, Math.min(3, z + d * 0.5)); inner.style.width = z * 100 + '%';
-    io.disconnect(); pages.forEach(drop); pages.forEach(p => io.observe(p));
+    z = Math.max(1, Math.min(3, z + d * 0.5)); inner.style.width = z * 100 + '%';   // instant: the existing pictures just scale
+    clearTimeout(tz); tz = setTimeout(() => pages.forEach(p => { if (p._on) draw(p, true); }), 250);   // then redraw sharp, in place
   } };
 }
 function showImg(box, blob) {
@@ -130,7 +140,7 @@ async function viewFile(id) {
   const { s, f } = h, pdf = f.mime === 'application/pdf'; pdfCtl = null;
   app.innerHTML = `<div class="vbar">
     ${s ? `<button class="ic" data-a="backSubject" data-id="${s.id}">${ic('back')}</button>` : `<button class="ic" data-a="dlBack">${ic('back')}</button>`}
-    <span class="fvn">${esc(f.name)}</span>
+    <span class="fvn">${f.no ? 'PDF ' + f.no + ' · ' : ''}${esc(f.name)}</span>
     ${pdf ? '<button class="btn ghost mini" data-a="pdfZoom" data-id="-1">−</button><button class="btn ghost mini" data-a="pdfZoom" data-id="1">+</button>' : ''}
     <button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button></div>
     <div class="fview" id="fv"><div class="boot" style="padding-top:20vh"><div class="orb"></div><span id="fp">Loading…</span></div></div>`;
@@ -147,7 +157,7 @@ async function viewFile(id) {
 Object.assign(actions, {
   addFile(tid) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true;
-    inp.accept = 'application/pdf,image/*';
+    inp.accept = 'application/pdf';
     inp.onchange = () => { const l = [...inp.files]; if (l.length) uploadFiles(tid, l); };
     inp.click();
   },
