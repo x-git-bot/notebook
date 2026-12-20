@@ -19,6 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/duo.css">
+<link rel="stylesheet" href="/admin.css">
 </head>
 <body>
 <div id="app"><div class="boot"><div class="orb"></div>Getting your lessons ready…</div></div>
@@ -42,7 +43,7 @@
   }
   window.addEventListener('error', function (e) { fail('Error: ' + (e.message || 'unknown')); });
   window.addEventListener('unhandledrejection', function (e) { fail('Error: ' + ((e.reason && e.reason.message) || e.reason)); });
-  setTimeout(function () { fail('The app did not start (build 13).'); }, 6000);
+  setTimeout(function () { fail('The app did not start (build 15).'); }, 6000);
 })();
 </script>
 <script src="/js/merge.js"></script>
@@ -55,5 +56,7 @@
 <script src="/js/learn.js"></script>
 <script src="/js/planner.js"></script>
 <script src="/js/files.js"></script>
+<script src="/js/admin.js"></script>
+<script src="/js/progress.js"></script>
 </body>
 </html>
