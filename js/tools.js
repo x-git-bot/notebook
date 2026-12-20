@@ -44,13 +44,12 @@ async function inlineAssets(html) {
 
 /* ---------- light / dark theme ---------- */
 function resolvedTheme() {
-  const t = localStorage.getItem('nn_theme');
-  return t || ((window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark');
+  return localStorage.getItem('nn_theme') || 'light';
 }
 function applyTheme() {
   const t = resolvedTheme(), de = document.documentElement, m = document.querySelector('meta[name=theme-color]');
   if (de) de.setAttribute('data-theme', t);
-  if (m) m.setAttribute('content', t === 'light' ? '#f5f5f2' : '#000000');
+  if (m) m.setAttribute('content', t === 'light' ? '#ffffff' : '#000000');
 }
 applyTheme();
 
@@ -70,18 +69,22 @@ localStorage.removeItem('nn_rem');
 /* study log data is kept on the server and in backups, but there is no timer or log screen any more */
 let studyLog = {};
 let syncing = false, lastSync = Date.now();
-const topCtl = () => `<div style="display:flex;align-items:center;gap:8px"><span class="sync" id="off" data-a="prefetch"></span><div class="ctl">
+const topCtl = () => role === 'user'
+  ? `<div style="display:flex;align-items:center;gap:8px"><span class="sync" id="off" data-a="prefetch"></span><div class="ctl">
   <button class="cb ${syncing ? 'spin' : ''}" data-a="syncNow" title="Sync (auto every minute)">${ic('sync')}</button><span class="sep"></span>
   <button class="cb th" data-a="theme" title="Light / dark">${ic(resolvedTheme() === 'light' ? 'moon' : 'sun')}</button><span class="sep"></span>
-  <button class="cb out" data-a="logout" title="Log out">${ic('power')}</button></div></div>`;
+  <button class="cb out" data-a="logout" title="Log out">${ic('power')}</button></div></div>`
+  : `<div style="display:flex;align-items:center;gap:8px"><span class="sync" id="off" data-a="prefetch"></span><div class="ctl">
+  <button class="cb ed ${editing ? 'on' : ''}" data-a="toggleEdit" title="Edit everything. Done saves and syncs">${editing ? 'Done' : 'Edit'}</button><span class="sep"></span>
+  <button class="cb adm ${syncing ? 'spin' : ''}" data-a="adminMenu" title="Admin: add notes, sync, backup, dark mode">${ic('sync')}<b>Admin</b></button></div></div>`;
 async function syncNow(silent) {
   if (syncing || !pass || !navigator.onLine) return;
   const k = (location.hash.split('/')[1] || '');
   if (silent && (k === 'e' || k === 'v' || k === 'f' || editing || document.querySelector('input:focus,textarea:focus,.ov,.modal'))) return;
-  syncing = true; document.querySelectorAll('[data-a=syncNow]').forEach(b => b.classList.add('spin'));
+  syncing = true; document.querySelectorAll('[data-a=syncNow],[data-a=adminMenu]').forEach(b => b.classList.add('spin'));
   try {
     await flushOutbox();
-    if (await pendingTree()) { syncing = false; document.querySelectorAll('[data-a=syncNow]').forEach(b => b.classList.remove('spin')); return; }
+    if (await pendingTree()) { syncing = false; document.querySelectorAll('[data-a=syncNow],[data-a=adminMenu]').forEach(b => b.classList.remove('spin')); return; }
     const t = (await api('getTree')).tree, l = (await api('getLog').catch(() => ({ log: studyLog }))).log || {};
     const ch = JSON.stringify(t) !== JSON.stringify(tree) || JSON.stringify(l) !== JSON.stringify(studyLog);
     if (ch) { tree = t; studyLog = l; normTree(); }
@@ -90,12 +93,12 @@ async function syncNow(silent) {
     if (!silent) toast(ch ? 'Synced · updated' : 'Already up to date');
     prefetchAll();
   } catch (e) { if (!silent) toast('Sync failed: ' + e.message); }
-  syncing = false; document.querySelectorAll('[data-a=syncNow]').forEach(b => b.classList.remove('spin'));
+  syncing = false; document.querySelectorAll('[data-a=syncNow],[data-a=adminMenu]').forEach(b => b.classList.remove('spin'));
 }
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(true); }, 60000);
 
 /* ---------- bottom tabs, collapsible topics, routine page ---------- */
-const NAV = [['home', 'Notes', 'book'], ['routine', 'Routine', 'list'], ['weekly', 'Weekly', 'chart'], ['deadline', 'Deadlines', 'cal'], ['shelf', 'Shelf', 'shelf']];
+const NAV = [['home', 'Home', 'book'], ['routine', 'Routine', 'list'], ['weekly', 'Weekly', 'chart'], ['deadline', 'Deadlines', 'cal'], ['shelf', 'Shelf', 'shelf']];
 function setNav(k, id) {
   const n = document.getElementById('nav'); if (!n) return;
   const cur = k === 'dl' ? 'deadline' : k === 'wk' ? 'weekly' : k === 'routine' ? 'routine' : k === 'shelf' ? 'shelf' : 'home', idx = NAV.findIndex(x => x[0] === cur);

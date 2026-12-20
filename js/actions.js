@@ -40,12 +40,14 @@ const actions = {
   toggleEdit() {
     editing = !editing; document.body.classList.toggle('editing', editing);
     document.querySelectorAll('[data-a="toggleEdit"]').forEach(b => { b.textContent = editing ? 'Done' : 'Edit'; b.classList.toggle('on', editing); });
+    if (!editing) syncNow(false);   // one Edit button: pressing Done saves and merges with the server
   },
   rowEdit(id, d) {
     const k = ROWK[d.kind]; if (!k) return;
     const m = document.createElement('div'); m.className = 'modal';
     m.innerHTML = `<div class="box" style="max-width:300px"><div class="seg" style="flex-direction:column;margin:0">
       <button class="btn ghost" id="r1" style="width:100%;padding:14px">${k[2]}</button>
+      ${d.kind === 'Subject' ? '<button class="btn ghost" id="r3" style="width:100%;padding:14px">Change picture</button>' : ''}
       <button class="btn danger" id="r2" style="width:100%;padding:14px">Delete</button>
       <button class="btn ghost" id="r0" style="width:100%;padding:14px">Cancel</button></div></div>`;
     document.body.appendChild(m);
@@ -53,6 +55,7 @@ const actions = {
     m.querySelector('#r0').onclick = close;
     m.querySelector('#r1').onclick = () => { close(); actions[k[0]](id, d); };
     m.querySelector('#r2').onclick = () => { close(); actions[k[1]](id, d); };
+    const r3 = m.querySelector('#r3'); if (r3) r3.onclick = () => { close(); actions.subjImg(id); };
     m.onclick = e => { if (e.target === m) close(); };
   },
   stMenu() { stMenu = !stMenu; paintStg(); },

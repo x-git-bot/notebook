@@ -29,7 +29,7 @@ function viewLearn() {
     path += `<section class="unit"><div class="ubanner"><div><small>UNIT ${unit}${n ? ` · ${dn}/${n}` : ''}</small><h3>${esc(t.name)}</h3></div><div class="ubar"><i style="width:${n ? Math.round(dn * 100 / n) : 0}%"></i></div></div>
       <div class="ppath">${nodes || '<div class="empty" style="padding:18px">Lessons coming soon</div>'}</div>${files ? `<div class="resrcs"><small>Resources</small>${files}</div>` : ''}</section>`;
   });
-  app.innerHTML = `<div class="learn"><header class="lhead"><div class="logo">${markSvg()}<span>Notes</span></div>${statChips()}</header>
+  app.innerHTML = `<div class="learn"><header class="lhead"><div class="logo">${markSvg()}<span>Job Insights</span></div>${statChips()}</header>
     <div class="courses">${chips}</div>
     ${role === 'admin' ? `<button class="back" style="margin:6px 0" data-a="adminView">← Back to admin panel</button>` : ''}
     ${s ? (s.topics.length ? path : '<div class="empty">No units in this course yet.</div>') : '<div class="empty">No courses yet.<br>Your teacher is preparing the first lessons.</div>'}</div>`;

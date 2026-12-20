@@ -81,8 +81,8 @@ function bars(items, o) {
   const bw = w / items.length, g = items.length > 12 ? 2 : 8;
   const yt = [0, .5, 1].map(f => { const y = pt + h - f * h, v = mx * f; return `<line x1="${pl}" x2="${W - 6}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${pl - 5}" y="${y + 3.5}" text-anchor="end" font-size="10" fill="var(--mu)">${o.int ? Math.round(v) : +v.toFixed(1)}</text>`; }).join('');
   const b = items.map((it, i) => { const bh = it.v / mx * h, x = pl + i * bw + g / 2, ok = o.goal && it.v >= o.goal - 1e-9;
-    return `<rect x="${x.toFixed(1)}" y="${(pt + h - bh).toFixed(1)}" width="${Math.max(2, bw - g).toFixed(1)}" height="${Math.max(it.v > 0 ? 2 : 0, bh).toFixed(1)}" rx="${Math.min(5, (bw - g) / 2)}" fill="${ok ? '#58cc02' : o.col}"/><text x="${(x + (bw - g) / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10" fill="var(--mu)">${it.l}</text>`; }).join('');
-  const gl = o.goal ? `<line x1="${pl}" x2="${W - 6}" y1="${pt + h - o.goal / mx * h}" y2="${pt + h - o.goal / mx * h}" stroke="#ffc800" stroke-width="1.5" stroke-dasharray="5 4"/>` : '';
+    return `<rect x="${x.toFixed(1)}" y="${(pt + h - bh).toFixed(1)}" width="${Math.max(2, bw - g).toFixed(1)}" height="${Math.max(it.v > 0 ? 2 : 0, bh).toFixed(1)}" rx="${Math.min(5, (bw - g) / 2)}" fill="${ok ? '#111111' : o.col}"/><text x="${(x + (bw - g) / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10" fill="var(--mu)">${it.l}</text>`; }).join('');
+  const gl = o.goal ? `<line x1="${pl}" x2="${W - 6}" y1="${pt + h - o.goal / mx * h}" y2="${pt + h - o.goal / mx * h}" stroke="#111111" stroke-width="1.5" stroke-dasharray="5 4"/>` : '';
   return `<svg viewBox="0 0 ${W} ${H}" class="chart">${yt}${b}${gl}</svg>`;
 }
 
@@ -123,12 +123,12 @@ function paintStreak() {
       <div class="row" style="margin:12px 0 0;gap:8px">${tStart() ? `<button class="btn big" style="flex:1" data-a="tStop">■ Stop <span id="tclk">${clk()}</span></button>` : `<button class="btn big" style="flex:1" data-a="tStart">▶ Start studying</button>`}<button class="btn ghost" data-a="tAdd">+ Add time</button></div></div>
     <div class="pgcard"><div class="row" style="margin:0"><div><b>Ideal study time</b><div class="mu sm">Reach it each day to keep the flame</div></div><button class="btn ghost mini" data-a="setGoal">${fmtH(g)} / day · Edit</button></div></div>
     <button class="btn ghost" style="width:100%;margin:2px 0 10px" data-a="pgGraph">${pg.graph ? 'Hide graph' : '📊 Show study graph'}</button>
-    ${pg.graph ? `<div class="pgcard">${rangeTabs()}${bars(sr.items.map(i => ({ ...i, v: i.v })), { col: '#ff9600', goal: pg.range === 'year' ? 0 : g })}<div class="mu sm" style="text-align:center">Total ${fmtH(sr.total)}${pg.range === 'year' ? '' : ' · green bar = goal reached'}</div></div>` : ''}`;
+    ${pg.graph ? `<div class="pgcard">${rangeTabs()}${bars(sr.items.map(i => ({ ...i, v: i.v })), { col: '#9e1017', goal: pg.range === 'year' ? 0 : g })}<div class="mu sm" style="text-align:center">Total ${fmtH(sr.total)}${pg.range === 'year' ? '' : ' · green bar = goal reached'}</div></div>` : ''}`;
 }
 function paintPoints() {
   const sr = series(d => +((pts || {})[d]) || 0, pg.range, pg.off), tot = ptsTotal(), li = lgOf(tot);
   return `<div class="pgcard"><div class="row" style="margin:0;align-items:center"><div class="row" style="gap:10px;margin:0;justify-content:flex-start">${badge(li, 44)}<div><b style="font-size:22px">${tot}</b> <span class="mu">total points</span><div class="mu sm">${LG[li].n} League · 1 MCQ solved = 1 point</div></div></div></div></div>
-    <div class="pgcard">${rangeTabs()}${bars(sr.items, { col: '#1cb0f6', int: true, min: 4 })}<div class="mu sm" style="text-align:center">${sr.total} point${sr.total === 1 ? '' : 's'} in this ${pg.range}</div></div>`;
+    <div class="pgcard">${rangeTabs()}${bars(sr.items, { col: '#d71921', int: true, min: 4 })}<div class="mu sm" style="text-align:center">${sr.total} point${sr.total === 1 ? '' : 's'} in this ${pg.range}</div></div>`;
 }
 function paintLeague() {
   const tot = ptsTotal(), me = lgOf(tot), s = pg.lg < 0 ? me : pg.lg, L = LG[s], nx = LG[s + 1], lo = L.lo, hi = nx ? nx.lo : null;
@@ -178,7 +178,7 @@ function subjCards() {
     return `<div class="scard drag-item" style="--n:${n++};--h:${tileOf(s.name)}" data-type="subject" data-a="openSubject" data-id="${s.id}">
       <div class="sph">${esc(Array.from(s.name.trim())[0] || '?').toUpperCase()}</div><img class="simg" alt="" data-sid="${s.id}" hidden>
       <div class="sshade"></div>
-      <div class="stop"><button class="ic grip" data-a="noop">${ic('grip')}</button><span><button class="ic" data-a="subjImg" data-id="${s.id}" title="Picture"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button class="ic" data-a="rowEdit" data-kind="Subject" data-id="${s.id}">${ic('edit')}</button></span></div>
+      <div class="stop"><button class="ic grip" data-a="noop">${ic('grip')}</button><span><button class="ic" data-a="rowEdit" data-kind="Subject" data-id="${s.id}">${ic('edit')}</button></span></div>
       <div class="sbot"><div class="snm">${esc(s.name)}</div>
         <div class="sst"><span>${tc} topic${tc === 1 ? '' : 's'}</span><span class="${dn ? 'okc' : ''}">${dn} done</span><span>${Math.round(f * 100)}%</span></div>
         <div class="meter sm2"><i class="${f >= 1 ? 'ok' : ''}" style="--f:${f.toFixed(3)}"></i></div></div></div>`;
@@ -187,17 +187,17 @@ function subjCards() {
 function subjImgsPaint() {
   app.querySelectorAll('img.simg[data-sid]').forEach(async im => { const v = await simgGet(im.dataset.sid); if (v && im.isConnected) { im.src = v; im.hidden = false; im.closest('.scard').classList.add('has'); } });
 }
-const subjPrompt = name => `Create a square 1:1 illustration (1024 x 1024 px) for a study-app subject card called “${name}”.
+const subjPrompt = name => `Design a square 1:1 (1024 x 1024 px) course-card logo for a job-exam preparation app. The card is called “${name}”.
 
-STYLE: flat, soft-3D, clean and friendly, like a modern language-learning app. Rounded shapes, thick soft edges, no tiny details. Use only 4 to 5 colours from this palette: dark charcoal #16181c, blue #1cb0f6, green #58cc02, yellow #ffc800, white.
+STYLE: modern, bold and friendly, like a premium exam-prep course banner. Flat with a soft-3D feel, rounded shapes, clean and uncluttered. Use ONE strong colour family for the whole card (for example deep blue, purple, emerald green, red, orange or warm yellow) as a smooth soft gradient, with a few large translucent circles or soft shapes in the corners for depth. Add one or two simple, large icons or illustrations related to “${name}” (for example a briefcase, books, a pen, a magnifying glass, a trophy, a building or a seal), partly faded into the background like a watermark.
 
-BACKGROUND: one solid flat colour #16181c filling the entire canvas edge to edge. No gradient, no vignette, no border, no frame, no rounded corners, no glow or shadow spreading to the edges, so the picture melts into my app’s dark background.
+TEXT: write “${name}” as the big main heading in heavy bold lettering, high contrast, placed in the upper-left or centre area, filling about 60% of the card width. If the name is in Bengali, write it in Bengali with a thick, clear Bengali font. Under the heading you may add one short, smaller subtitle line. Spell every letter correctly.
 
-SUBJECT: one simple, iconic object or tiny scene that clearly represents “${name}”. Place it centred in the TOP 60% of the image with about 12% empty margin on the left, right and top.
+KEEP IT CLEAN: do NOT add a “Live” badge, a red dot, a button, a date, a price, a QR code, a watermark or any extra label. Do not draw a border or rounded corners: fill the full square edge to edge, because my app crops it into a rounded card itself.
 
-IMPORTANT: keep the BOTTOM 35% of the canvas completely empty (plain #16181c) because my app writes the subject name and a progress bar there.
+SAFE AREA: keep the bottom 25% of the card free of text (background and soft shapes only), because my app shows a progress strip there.
 
-NO text, letters, numbers, logos or watermarks. Keep exactly the same style for every subject I ask for, so all my cards look like one set.`;
+If I ask for several subjects, keep exactly the same layout and style for each one and change only the colour, the icon and the text, so all my cards look like one set.`;
 async function squareJpeg(file) {
   const bm = await createImageBitmap(file), k = Math.min(bm.width, bm.height), c = document.createElement('canvas'); c.width = c.height = 512;
   c.getContext('2d').drawImage(bm, (bm.width - k) / 2, (bm.height - k) / 2, k, k, 0, 0, 512, 512);
@@ -205,14 +205,13 @@ async function squareJpeg(file) {
 }
 actions.subjImg = async sid => {
   const s = findSubject(sid); if (!s) return; const has = await simgGet(sid);
-  const m = adModal(`<h3>${esc(s.name)} · picture</h3>
+  const m = adModal(`<h3 style="text-align:center">${esc(s.name)}</h3>
     <div class="spv">${has ? `<img src="${has}" alt="">` : '<span class="mu">No picture yet</span>'}</div>
-    <div class="label" style="margin:8px 2px">Make it with ChatGPT: copy the prompt, paste it in ChatGPT, then save the image and upload it here. It is cropped to a square.</div>
-    <div class="seg" style="flex-direction:column;margin:0;gap:8px"><button class="btn" id="p1" style="width:100%;padding:13px">${has ? 'Change picture' : 'Upload picture'}</button>
-    <button class="btn ghost" id="p2" style="width:100%;padding:13px">Copy ChatGPT prompt</button>${has ? '<button class="btn danger" id="p3" style="width:100%;padding:13px">Remove picture</button>' : ''}<button class="btn ghost" id="p0" style="width:100%;padding:13px">Close</button></div>`);
+        <div class="seg" style="flex-direction:column;margin:0;gap:8px"><button class="btn" id="p1" style="width:100%;padding:13px">${has ? 'Change picture' : 'Upload picture'}</button>
+    <button class="btn ghost" id="p2" style="width:100%;padding:13px">Copy prompt</button>${has ? '<button class="btn danger" id="p3" style="width:100%;padding:13px">Remove picture</button>' : ''}<button class="btn ghost" id="p0" style="width:100%;padding:13px">Close</button></div>`);
   const save = async img => { simg.set(sid, img); idbSet('simg:' + sid, { img }); try { await api('saveProgress', { id: 'si_' + sid, data: img ? { img } : {} }); } catch (e) { toast('Saved on this phone, will sync: ' + e.message); } };
   $q(m, '#p0').onclick = () => m.remove();
-  $q(m, '#p2').onclick = async () => { try { await navigator.clipboard.writeText(subjPrompt(s.name)); toast('Prompt copied. Paste it in ChatGPT.'); } catch { toast('Copy failed'); } };
+  $q(m, '#p2').onclick = async () => { try { await navigator.clipboard.writeText(subjPrompt(s.name)); toast('Prompt copied'); } catch { toast('Copy failed'); } };
   const r = $q(m, '#p3'); if (r) r.onclick = async () => { m.remove(); await save(''); route(); };
   $q(m, '#p1').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
     i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const u = await squareJpeg(f); m.remove(); await save(u); toast('Picture saved'); route(); } catch { toast('Could not read that image'); } }; i.click(); };
