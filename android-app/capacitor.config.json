@@ -1,8 +1,8 @@
 {
   "appId": "com.mynotes.nothing",
-  "appName": "Notes",
+  "appName": "Job Insights",
   "webDir": "www",
-  "backgroundColor": "#0f1114",
+  "backgroundColor": "#ffffff",
   "server": {
     "url": "https://notebook-self-omega.vercel.app",
     "androidScheme": "https",
@@ -10,7 +10,7 @@
   },
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#0f1114"
+    "backgroundColor": "#ffffff"
   },
   "plugins": {
     "SplashScreen": {
