@@ -6,6 +6,9 @@ on:
     paths:
       - 'index.html'
       - 'admin.css'
+      - 'duo.css'
+      - 'rb.css'
+      - 'styles.css'
       - 'js/**'
       - 'katex/**'
       - 'template.html'
@@ -31,7 +34,7 @@ jobs:
         working-directory: android-app
         run: |
           rm -rf www && mkdir -p www
-          cp ../index.html ../template.html ../manifest.json ../styles.css ../duo.css ../admin.css ../sw.js www/
+          cp ../index.html ../template.html ../manifest.json ../styles.css ../duo.css ../admin.css ../rb.css ../sw.js www/
           cp -r ../icons ../js ../katex www/
 
       - name: Install
@@ -48,6 +51,11 @@ jobs:
         run: |
           D=android-app/android/app/src/main/java/com/mynotes/nothing
           mkdir -p $D && cp android-app/MainActivity.java $D/MainActivity.java
+
+      - name: Allow vibration (haptic feedback)
+        run: |
+          M=android-app/android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' $M
 
       - name: App icon and splash (optional)
         working-directory: android-app
