@@ -21,9 +21,9 @@ function fileRows(t) {
   const hide = colSet.has(t.id) ? ' style="display:none"' : '';
   return `<div class="subs files" data-box="file"${hide}>${l.map(f => `<div class="sub" data-a="openFile" data-id="${f.id}">
     <span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'} ${f.no}</span>
-    <div class="nm">${esc(f.name)}<small><span>${fmtSize(f.size)}</span></small></div>
-    <button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button>
-    <button class="ic" data-a="rowEdit" data-kind="File" data-id="${f.id}">${ic('edit')}</button></div>`).join('')}</div>`;
+    <div class="nm">${esc(f.name)}<small><span>${f.url ? 'Google Drive' : fmtSize(f.size)}</span></small></div>
+    ${f.url ? '' : `<button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button>`}
+    <button class="ic ted" data-a="rowEdit" data-kind="File" data-id="${f.id}">${ic('edit')}</button></div>`).join('')}</div>`;
 }
 let upEl = null;
 const upMsg = m => {
@@ -137,6 +137,7 @@ function showImg(box, blob) {
 }
 async function viewFile(id) {
   const h = findFile(id); if (!h) return go('/');
+  if (h.f.url) { window.open(h.f.url, '_blank', 'noopener'); return history.back(); }
   const { s, f } = h, pdf = f.mime === 'application/pdf'; pdfCtl = null;
   app.innerHTML = `<div class="vbar">
     ${s ? `<button class="ic" data-a="backSubject" data-id="${s.id}">${ic('back')}</button>` : `<button class="ic" data-a="dlBack">${ic('back')}</button>`}
@@ -154,14 +155,61 @@ async function viewFile(id) {
     box.innerHTML = `<div class="empty">${esc(e.message === 'Offline' || /fetch|abort/i.test(e.message) ? 'Not saved on this phone yet. Connect to the internet to open it.' : e.message)}</div>`;
   }
 }
+// Android app: keep one copy in Documents/Job Insights and open it in the phone's PDF viewer (Drive PDF viewer etc.)
+const FOLDER = 'Job Insights';
+const nativePdf = () => { const P = window.Capacitor && Capacitor.Plugins; return IS_APP && P && P.Filesystem && P.FileOpener ? P : null; };
+async function openOutside(f) {
+  const P = nativePdf();
+  const path = `${FOLDER}/${f.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|#%]/g, '_').slice(0, 60)}-${f.id}.pdf`;
+  try {
+    let uri = '';
+    for (const directory of ['DOCUMENTS', 'EXTERNAL']) {   // already saved: do not download again
+      try { const st = await P.Filesystem.stat({ path, directory }); if (st.size === f.size) { uri = st.uri; break; } } catch {}
+    }
+    if (!uri) {
+      const data = (await b64(await loadFile(f, p => upMsg('Saving ' + p + '%')))).split(',')[1];
+      try { uri = (await P.Filesystem.writeFile({ path, data, directory: 'DOCUMENTS', recursive: true })).uri; }
+      catch { uri = (await P.Filesystem.writeFile({ path, data, directory: 'EXTERNAL', recursive: true })).uri; }
+    }
+    upEnd();
+    await P.FileOpener.open({ filePath: uri, contentType: 'application/pdf', openWithDefault: true });
+  } catch (e) { upEnd(); toast('Could not open. Check internet and that a PDF viewer is installed.'); }
+}
+async function addDriveLink(tid) {
+  const url = String(await ask({ title: 'Google Drive link', ok: 'Next', msg: 'In Drive: Share → Copy link, then paste it here.' }) || '').trim();
+  if (!url) return;
+  if (!/^https:\/\/(drive|docs)\.google\.com\//.test(url)) return toast('That is not a Google Drive link');
+  const name = await ask({ title: 'PDF name', ok: 'Add' }); if (!name) return;
+  const hit = findTopic(tid); if (!hit) return;
+  const t = hit.t;
+  (t.files || (t.files = [])).push({ id: uid(), name, mime: 'application/pdf', url, size: 0, n: 0, no: fileNums(t) + 1 });
+  await persist(); toast('File added'); route();
+}
+function pickPdf(tid) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true;
+  inp.accept = 'application/pdf';
+  inp.onchange = () => { const l = [...inp.files]; if (l.length) uploadFiles(tid, l); };
+  inp.click();
+}
 Object.assign(actions, {
   addFile(tid) {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true;
-    inp.accept = 'application/pdf';
-    inp.onchange = () => { const l = [...inp.files]; if (l.length) uploadFiles(tid, l); };
-    inp.click();
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="box" style="max-width:300px"><div class="seg" style="flex-direction:column;margin:0">
+      <button class="btn ghost" id="p1" style="width:100%;padding:14px">Upload from phone</button>
+      <button class="btn ghost" id="p2" style="width:100%;padding:14px">Google Drive link</button>
+      <button class="btn ghost" id="mc" style="width:100%;padding:14px">Cancel</button></div></div>`;
+    document.body.appendChild(m);
+    m.querySelector('#mc').onclick = () => m.remove();
+    m.querySelector('#p1').onclick = () => { m.remove(); pickPdf(tid); };
+    m.querySelector('#p2').onclick = () => { m.remove(); addDriveLink(tid); };
+    m.onclick = e => { if (e.target === m) m.remove(); };
   },
-  openFile: id => go('/f/' + id),
+  openFile(id) {
+    const h = findFile(id); if (!h) return;
+    if (h.f.url) return void window.open(h.f.url, '_blank', 'noopener');   // opens in Drive, nothing is saved
+    if (h.f.mime === 'application/pdf' && nativePdf()) return void openOutside(h.f);
+    go('/f/' + id);
+  },
   dlBack: () => go('/dl'),
   pdfZoom: d => { if (pdfCtl) pdfCtl.zoom(+d); },
   async dlFile(id) {
@@ -209,11 +257,11 @@ if ('serviceWorker' in navigator && !LOCAL) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 (async () => {   // stay signed in: restore the saved token if the browser cleared localStorage
-  if (!pass) { const a = await idbGet('auth'); if (a && a.tok) { pass = a.tok; localStorage.setItem('nn_tok', pass); } }
+  if (!pass && !localStorage.getItem('nn_locked')) { const a = await idbGet('auth'); if (a && a.tok) { pass = a.tok; localStorage.setItem('nn_tok', pass); } }
   // one-time upgrade: older versions kept the password itself on this device. Swap it for a token, then delete it.
   const a0 = await idbGet('auth'), old = localStorage.getItem('nn_pass') || (a0 && a0.pass);
   if (old && (!LOCAL || apiBase)) {
-    try { pass = await loginApi(old); localStorage.setItem('nn_tok', pass); await authSave(old, pass); localStorage.removeItem('nn_pass'); }
+    try { pass = (await loginApi(old)).token; localStorage.setItem('nn_tok', pass); await authSave(old, pass); localStorage.removeItem('nn_pass'); }
     catch (e) { if (e.auth) { localStorage.removeItem('nn_pass'); pass = ''; await idbSet('auth', {}); } else if (!pass) pass = 'pending-upgrade'; }   // offline: try again next start
   }
   (pass && (!LOCAL || apiBase)) ? boot() : viewLogin();

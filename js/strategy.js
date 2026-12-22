@@ -48,7 +48,7 @@ function paintStg() {
         <button class="add" data-a="stAddStep" data-id="${cur.id}">+ Add step</button></div>`;
   }
   app.innerHTML = `<div class="wrap">
-    <div class="top" style="margin-bottom:8px"><h1 class="t" style="margin:6px 0">Strategy</h1>${editLbl()}</div>
+    <div class="top" style="margin-bottom:8px"><h1 class="t" style="margin:6px 0">Strategy</h1></div>
     ${bar}${card || '<div class="empty">No timelines yet.<br>Add one, or paste your data with JavaScript.</div>'}
     <button class="add" data-a="stAddTl">+ Add timeline</button>
     <button class="add" data-a="stJs">${ic('edit')}<span style="display:inline-block;margin-left:8px">Add with JavaScript</span></button></div>`;

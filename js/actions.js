@@ -1,6 +1,6 @@
 /* ---------- actions ---------- */
 const actions = {
-  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'weekly' ? '/wk' : id === 'deadline' ? '/dl' : id === 'shelf' ? '/shelf' : '/'),
+  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'habits' ? '/habits' : id === 'weekly' ? '/wk' : id === 'deadline' ? '/dl' : id === 'shelf' ? '/shelf' : '/'),
   toggleTopic: id => { colSet.has(id) ? colSet.delete(id) : colSet.add(id); saveCol(); route(); },
   colAll: id => { findSubject(id).topics.forEach(t => colSet.add(t.id)); saveCol(); route(); },
   expAll: id => { findSubject(id).topics.forEach(t => colSet.delete(t.id)); saveCol(); route(); },
@@ -143,7 +143,7 @@ const actions = {
   },
   async logout() {
     if (!await ask({ title: 'Lock the app?', input: false, ok: 'Lock', msg: 'You will need your password to open it again.' })) return;
-    localStorage.removeItem('nn_tok'); pass = ''; viewLogin();   // the salted hash stays so the phone can unlock offline
+    await flushOutbox().catch(() => {}); localStorage.removeItem('nn_tok'); localStorage.setItem('nn_locked', '1'); pass = ''; viewLogin();   // the salted hash stays so the phone can unlock offline
   },
   openSubject: id => go('/s/' + id),
   backSubject: id => go(id ? '/s/' + id : '/routine'),

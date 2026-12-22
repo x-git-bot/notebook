@@ -22,7 +22,7 @@ function viewStudyTab() {
   }
   const last7 = [...Array(7)].map((_, i) => { const d = new Date(end); d.setDate(d.getDate() - i); return Number(days[fd(d)]) || 0; });
   let streak = 0; for (let d = new Date(end); ; d.setDate(d.getDate() - 1)) { const h = Number(days[fd(d)]) || 0; if (h >= ideal) streak++; else if (fd(d) === td) continue; else break; }
-  app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Study time</h1>${topCtl()}</div>
+  app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Study time</h1></div>
     <div class="stg"><div><b>${slH(Number(days[td]) || 0)}</b><span>Today</span></div><div><b>${slH(last7.reduce((a, b) => a + b, 0))}</b><span>Last 7 days</span></div><div><b>${streak}d</b><span>Goal streak</span></div></div>
     <div class="card"><div class="hm-bar"><b>${hmEdit ? 'Editing heatmap' : 'Heatmap'}</b>${hmEdit ? '<span><button class="btn ghost sm" data-a="hmCancel">Cancel</button> <button class="btn sm" data-a="hmSave">Save</button></span>' : '<button class="btn ghost sm" data-a="hmEdit">Edit</button>'}</div>
       ${hmEdit ? `<div class="hm-ed"><div class="label">${sel}</div><div class="fld"><button class="btn ghost sm" data-a="hmAdj" data-id="-0.5">−0.5</button><input type="number" id="stE" min="0" max="24" step="0.25" inputmode="decimal" placeholder="Hours" value="${days[sel] != null ? days[sel] : ''}"><button class="btn ghost sm" data-a="hmAdj" data-id="0.5">+0.5</button></div><div class="row" style="justify-content:flex-start;margin:10px 0 12px"><button class="btn sm" data-a="hmSet">Apply</button><button class="btn ghost sm" data-a="hmClr">Clear day</button></div></div>` : ''}
@@ -84,6 +84,7 @@ function dlForm(id) {
       <div class="fld"><input type="date" id="dlD"
         value="${e.date || ''}"><input type="time" id="dlM"
         value="${e.time || ''}"></div>
+      <label class="mu sm">Exam date<input type="date" id="dlX" value="${e.exam || ''}"></label>
       <div class="fld"><button type="button" class="btn ghost mini" id="dlC">No date</button></div>
       <div class="fld"><select id="dlR">${opts}</select></div>
       <div class="fld"><select id="dlP"><option value="">No payment</option><option value="pending" ${e.pay === 'pending' ? 'selected' : ''}>Payment pending</option><option value="paid" ${e.pay === 'paid' ? 'selected' : ''}>Payment done</option></select><input id="dlA" placeholder="Amount (optional)" maxlength="20" value="${esc(e.amt || '')}"></div>
@@ -103,7 +104,7 @@ function dlForm(id) {
       if (rem && window.Notification && Notification.permission === 'default') {
         try { Notification.requestPermission(); } catch {}
       }
-      close({ title, date, time: date ? q('#dlM').value : '', rem, pay: q('#dlP').value, amt: q('#dlA').value.trim(), fired: false, rm: [...d.querySelectorAll('.dlf.gone')].map(x => x.dataset.fid) });
+      close({ title, exam: q('#dlX').value, date, time: date ? q('#dlM').value : '', rem, pay: q('#dlP').value, amt: q('#dlA').value.trim(), fired: false, rm: [...d.querySelectorAll('.dlf.gone')].map(x => x.dataset.fid) });
     };
     if (!id) q('#dlT').focus();
   });
@@ -131,17 +132,24 @@ async function dlUpload(did, list) {
   upEnd(); if (ok) { toast(ok === 1 ? 'File added' : ok + ' files added'); if (location.hash === '#/dl') viewDeadlines(); }
 }
 const dlCls = ms => ms <= 0 ? 'bad' : ms < 86400000 ? 'warn' : 'ok';
+const dlD = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
 const payChip = d => d.pay ? `<span class="chip pay ${d.pay === 'paid' ? 'ok' : 'late'}">${d.pay === 'paid' ? 'Paid' : 'Pending'}${d.amt ? ' · ' + esc(d.amt) : ''}</span>` : '';
+let dlAdm = [];
+async function dlShared() {
+  try { const l = (await api('getShared', { id: 'deadlines' })).data.list || []; if (JSON.stringify(l) !== JSON.stringify(dlAdm)) { dlAdm = l; if (location.hash === '#/dl') viewDeadlines(); } } catch {}
+}
 function viewDeadlines() {
+  if (role === 'user') dlShared();
+  const adm = role === 'user' ? dlAdm.map(d => ({ ...d, adm: true, pay: d.pay ? (studyLog.mypay || {})[d.id] || 'pending' : '' })) : [];
   const now = Date.now(), rank = d => { const m = dlDue(d); return m === null ? 2 : m - now <= 0 ? 1 : 0; };
-  const list = [...dlList()].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? (dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a)) : rank(a) === 1 ? dlDue(b) - dlDue(a) : 0));
+  const list = [...adm, ...dlList()].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? (dlOrder === 'asc' ? dlDue(a) - dlDue(b) : dlDue(b) - dlDue(a)) : rank(a) === 1 ? dlDue(b) - dlDue(a) : 0));
   const rows = list.map(d => {
     const due = dlDue(d), ms = due === null ? null : due - now, r = DL_REM.find(x => x[0] === d.rem), open = dlOpen.has(d.id), nf = (d.files || []).length;
     const when = due === null ? 'No date' : new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (d.time ? ' · ' + d.time : '');
-    return `<div class="card dlc ${open ? 'open' : ''}"><button type="button" class="dl-h" data-a="dlToggle" data-id="${d.id}"><div class="dl-t"><div class="nm">${esc(d.title)}${payChip(d)}</div><small>${open ? '' : when}${!open && nf ? (due === null ? '' : ' · ') + nf + (nf === 1 ? ' file' : ' files') : ''}</small></div>${ms === null ? '' : `<div class="left ${dlCls(ms)}" data-due="${due}">${dlLeft(ms)}</div>`}<svg class="dl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-    ${open ? `<div class="dl-b"><div class="dl-kv"><span>Date</span><b>${when}</b></div>${d.pay ? `<div class="dl-kv"><span>Payment</span><b>${payChip(d)}<button class="btn ghost mini" data-a="dlPay" data-id="${d.id}" style="margin-left:8px">${d.pay === 'paid' ? 'Mark pending' : 'Mark paid'}</button></b></div>` : ''}${r && r[0] && due !== null ? `<div class="dl-kv"><span>Reminder</span><b>${r[1]}</b></div>` : ''}${dlFiles(d)}<div class="row" style="justify-content:flex-start;gap:8px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}" style="color:var(--red)">Delete</button></div></div>` : ''}</div>`;
+    return `<div class="card dlc ${open ? 'open' : ''}"><button type="button" class="dl-h" data-a="dlToggle" data-id="${d.id}"><div class="dl-t"><div class="nm">${esc(d.title)}</div><div class="dl-cols"><span>${payChip(d) || '—'}</span><span>Apply by<b>${dlD(d.date)}</b></span><span>Exam<b>${dlD(d.exam)}</b></span></div></div>${ms === null ? '' : `<div class="left ${dlCls(ms)}" data-due="${due}">${dlLeft(ms)}</div>`}<svg class="dl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    ${open ? `<div class="dl-b"><div class="dl-kv"><span>Application deadline</span><b>${when}</b></div><div class="dl-kv"><span>Exam date</span><b>${dlD(d.exam)}</b></div>${d.pay ? `<div class="dl-kv"><span>Payment</span><b>${payChip(d)}</b></div>` : ''}${r && r[0] && due !== null ? `<div class="dl-kv"><span>Reminder</span><b>${r[1]}</b></div>` : ''}${d.adm ? (d.pay ? `<button class="btn ghost mini" data-a="dlMyPay" data-id="${d.id}">${d.pay === 'paid' ? 'Mark pending' : 'I have paid'}</button>` : '') : `${dlFiles(d)}<div class="row" style="justify-content:flex-start;gap:8px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}" style="color:var(--red)">Delete</button></div>`}</div>` : ''}</div>`;
   }).join('');
-  app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Deadlines</h1>${topCtl()}</div>
+  app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Deadlines</h1></div>
     <button class="add" style="margin-top:0" data-a="dlAdd">+ Add deadline</button>
     <div class="sec">All<em>${list.length}</em><span style="margin-left:auto"><button class="btn ghost mini" data-a="dlSort">${dlOrder === 'asc' ? 'Soonest first ↑' : 'Latest first ↓'}</button></span></div>
     ${rows || '<div class="empty">No deadlines yet.</div>'}</div>`;
@@ -169,6 +177,7 @@ Object.assign(actions, {
     await saveSL(); toast('Saved'); viewDeadlines(); dlTick();
   },
   dlEdit: id => actions.dlAdd(id),
+  async dlMyPay(id) { const m = studyLog.mypay || (studyLog.mypay = {}); m[id] = m[id] === 'paid' ? 'pending' : 'paid'; await saveSL(); viewDeadlines(); },
   async dlPay(id) { const o = dlList().find(x => x.id === id); if (!o) return; o.pay = o.pay === 'paid' ? 'pending' : 'paid'; await saveSL(); viewDeadlines(); },
   dlToggle: id => { dlOpen.has(id) ? dlOpen.delete(id) : dlOpen.add(id); viewDeadlines(); },
   dlAttach(id) {

@@ -7,7 +7,7 @@ let apiBase = LOCAL ? (localStorage.getItem('nn_api') || '') : '';
 let tree = { subjects: [] };
 let fromLearn = false, learnSel = '';
 let role = localStorage.getItem('nn_role') || 'admin';   // 'admin' uploads content, 'user' learns
-const ADMIN_ONLY = /^(saveTree|savePrompts|saveLog|savePage|putFileChunk|deleteFiles|deletePages)$/;
+const ADMIN_ONLY = /^(saveTree|savePrompts|savePage|putFileChunk|deleteFiles|deletePages)$/;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
@@ -113,7 +113,7 @@ async function loginApi(pw) {   // the only call that sends the password; the se
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) { const e = new Error(j.error || 'Wrong password'); e.auth = true; throw e; }
   if (!r.ok || !j.token) { const e = new Error(j.error || 'Server error'); e.server = true; throw e; }
-  return { token: j.token, role: j.role || 'admin' };
+  return { token: j.token, role: j.role || 'admin', name: j.name || '' };
 }
 /* ---- sync: tree saves carry a revision number; if another device saved first, the two versions are merged ---- */
 let treeRev = 0, baseTree = null;
@@ -130,9 +130,10 @@ async function saveTreeNet(local) {
 }
 let mergedNow = false;
 const pendingTree = async () => { const o = await idbGet('outbox'); return !!(o && o['saveTree:']); };
-const RK = { getTree: () => 'tree', getPrompts: () => 'prompts', getLog: () => 'log', getProgress: d => 'prog:' + d.id };
+const RK = { getTree: () => 'tree', getPrompts: () => 'prompts', getLog: () => 'log', getProgress: d => 'prog:' + d.id, getShared: d => 'shared:' + d.id };
 const qk = (a, d) => a + ':' + (d.id || '');
 let warned = false, offTxt = '';
+const wipeLocal = () => idb.then(db => db ? new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').clear(); t.oncomplete = t.onerror = () => res(); }) : undefined);
 async function queue(action, data) { const o = (await idbGet('outbox')) || {}; o[qk(action, data)] = { action, data }; await idbSet('outbox', o); setOff(); }
 async function unqueue(action, data) { const o = await idbGet('outbox'); const k = qk(action, data); if (o && o[k]) { delete o[k]; await idbSet('outbox', o); } }
 function setOff(t) {
@@ -203,8 +204,8 @@ async function prefetchAll() {
       try { await loadPage(x.id); await api('getProgress', { id: x.id }); } catch { bad++; }
       setOff(`Saving offline ${++n}/${subs.length}`);
     }));
-  for (const d of dlList()) for (const f of d.files || []) { try { await loadFile(f); } catch {} }
-  pf = false; setOff(bad ? `Offline: ${bad} missing` : `Offline ready · ${subs.length}`);
+  for (const d of dlList()) for (const f of d.files || []) { if (f.url) continue; try { await loadFile(f); } catch {} }
+  pf = false; setOff(bad ? `Offline: ${bad} missing` : '');
 }
 
 async function persist() {
@@ -271,13 +272,17 @@ function viewLogin(err = '') {
       apiBase = u; localStorage.setItem('nn_api', u);
     }
     try {
-      const lg = await loginApi(typed); pass = lg.token; role = lg.role; localStorage.setItem('nn_role', role); location.hash = '';
+      const lg = await loginApi(typed);
+      const who = lg.role + ':' + lg.name, was = localStorage.getItem('nn_who');
+      if (was ? was !== who : lg.role === 'user') await wipeLocal();   // never show one person's data to another
+      localStorage.setItem('nn_who', who); localStorage.removeItem('nn_locked');
+      pass = lg.token; role = lg.role; localStorage.setItem('nn_role', role); location.hash = '';
       localStorage.setItem('nn_tok', pass); await authSave(typed, pass); await boot();
     } catch (e) {
       pass = '';
       if (e.auth || e.server) { shake(); return (er.textContent = e.message); }
       const tok = await authCheck(typed);   // no internet: check against the login saved on this phone
-      if (tok) { pass = tok; localStorage.setItem('nn_tok', pass); await boot(); }
+      if (tok) { pass = tok; localStorage.removeItem('nn_locked'); localStorage.setItem('nn_tok', pass); await boot(); }
       else { const a = await idbGet('auth'); shake(); er.textContent = a && a.hash ? 'Wrong password' : 'No internet. Sign in once online on this phone.'; }
     }
   };
@@ -294,7 +299,6 @@ function viewHome() {
     <div class="top"><div class="logo">${markSvg()}<span>Job Insights</span></div>
       ${topCtl()}</div>
     <div class="label" style="margin:-6px 2px 4px">${greet()} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div>
-    <div class="adm-tag">Admin panel · you upload the content</div>
     ${progStrip()}
     <div class="sec">Subjects<em>${tree.subjects.length}</em></div>
     ${list ? `<div class="sgrid" data-box="subject">${list}</div>` : `<div class="empty">No subjects yet.<br>Add one to start organising your notes.</div>`}
@@ -308,26 +312,36 @@ const topicDone = t => t.subs.length > 0 && doneN(t) === t.subs.length;
 
 function viewSubject(sid) {
   const s = findSubject(sid); if (!s) return go('/');
-  const topics = s.topics.map(t => `<div class="card drag-item" data-type="topic" data-id="${t.id}">
-    <div class="topic-h"><button class="ic grip" data-a="noop">${ic('grip')}</button><button class="ic chev ${colSet.has(t.id) ? 'c' : ''}" data-a="toggleTopic" data-id="${t.id}">${ic('chev')}</button><div class="nm" data-a="toggleTopic" data-id="${t.id}">${esc(t.name)}<small><span>${t.subs.length} sub topic${t.subs.length === 1 ? '' : 's'}</span><span class="chip ${topicDone(t) ? 'ok' : 'no'}" style="cursor:default">${topicDone(t) ? 'Complete' : 'Incomplete'} · ${doneN(t)}/${t.subs.length}</span></small></div>
-      <button class="ic" data-a="rowEdit" data-kind="Topic" data-id="${t.id}">${ic('edit')}</button></div>
-    <div class="subs" data-box="sub" ${colSet.has(t.id) ? 'style="display:none"' : ''}>${t.subs.map(x => `<div class="sub drag-item" data-type="sub" data-id="${x.id}" data-a="openSub">
+  const topics = s.topics.map(t => {
+    const n = t.subs.length, d = doneN(t), full = topicDone(t), hide = colSet.has(t.id) ? 'style="display:none"' : '';
+    return `<div class="card tcard drag-item ${full ? 'full' : ''}" data-type="topic" data-id="${t.id}">
+    <div class="topic-h"><button class="ic grip" data-a="noop">${ic('grip')}</button><div class="nm" data-a="toggleTopic" data-id="${t.id}"><span class="tname">${esc(t.name)}</span>${full ? '<span class="fire" aria-hidden="true">🔥</span>' : ''}</div>
+      <button class="ic ted" data-a="rowEdit" data-kind="Topic" data-id="${t.id}">${ic('edit')}</button></div>
+    <div class="subs" data-box="sub" ${hide}>${t.subs.map(x => {
+      const ok = x.status === 'completed', tr = x.stats && (x.stats.c + x.stats.w);
+      return `<div class="sub drag-item" data-type="sub" data-id="${x.id}" data-a="openSub">
       <button class="ic grip" data-a="noop">${ic('grip')}</button>
-      <span class="dot st-${x.status}"></span><div class="nm">${esc(x.name)}</div>
-      ${(() => { const n = x.stats && (x.stats.c + x.stats.w); return `<span class="cc cr">${n ? 'Right ' + x.stats.c : '–'}</span><span class="cc cw">${n ? 'Wrong ' + x.stats.w : '–'}</span>`; })()}<span class="cc cs"><span class="chip ${x.status === 'completed' ? 'ok' : 'no'}" data-a="setStatus" data-id="${x.id}">${stLabel(x)}</span></span>
-      <button class="ic" data-a="rowEdit" data-kind="Sub" data-id="${x.id}">${ic('edit')}</button></div>`).join('')}</div>
+      <div class="nm">${esc(x.name)}${tr ? `<small class="rw"><b>✓${x.stats.c}</b> <i>✗${x.stats.w}</i></small>` : ''}</div>
+      <button class="tick ${ok ? 'ok' : 'no'}" data-a="setStatus" data-id="${x.id}" title="${stLabel(x)}" aria-label="${stLabel(x)}" aria-pressed="${ok}">${ok ? '✓' : '✗'}</button>
+      <button class="ic ted" data-a="rowEdit" data-kind="Sub" data-id="${x.id}">${ic('edit')}</button></div>`; }).join('')}</div>
     ${fileRows(t)}
-    <button class="add" data-a="addSub" data-id="${t.id}" ${colSet.has(t.id) ? 'style="display:none"' : ''}>+ Add sub topic</button>
-    <button class="add" data-a="addFile" data-id="${t.id}" ${colSet.has(t.id) ? 'style="display:none"' : ''}>+ Add PDF</button></div>`).join('');
+    <button class="add" data-a="addSub" data-id="${t.id}" ${hide}>+ Add sub topic</button>
+    <button class="add" data-a="addFile" data-id="${t.id}" ${hide}>+ Add PDF</button>
+    <div class="tprog"><div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${n ? Math.round(d / n * 100) : 0}%"></i></div><span>${d}/${n}</span></div></div>`; }).join('');
   app.innerHTML = `<div class="wrap wide">
     <button class="back" data-a="home">← Subjects</button>
     <h1 class="t">${esc(s.name)}</h1>
-    <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn ghost mini" data-a="dlSubject" data-id="${s.id}">Download subject</button><button class="btn ghost mini" data-a="backupSubject" data-id="${s.id}">Backup subject</button>${editLbl()}</div>
+    <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn ghost mini" data-a="dlSubject" data-id="${s.id}">Download subject</button></div>
     <div class="label" style="margin:20px 2px 12px;display:flex;justify-content:space-between"><span>Topics</span><span><span data-a="colAll" data-id="${s.id}" style="cursor:pointer">Collapse all</span> · <span data-a="expAll" data-id="${s.id}" style="cursor:pointer">Expand all</span></span></div>
     ${s.topics.length ? `<div data-box="topic">${topics}</div>` : `<div class="empty">No topics yet.<br>Add a topic to group your sub topics.</div>`}
     <button class="add" data-a="addTopic" data-id="${s.id}">+ Add topic</button></div>`;
 }
 
+const ROUTINE_PROMPT = `Make my daily routine page as ONE complete HTML file with the CSS and JavaScript inside it. Reply with only the code.
+- Mobile first (360px wide), no side scrolling; leave 90px space at the bottom for the app's menu bar.
+- A nice background and clean UI: time blocks as cards, the current block highlighted, a tap to tick each one.
+- It runs in a sandboxed frame: do not use localStorage or cookies, and no external libraries or images (draw with CSS or inline SVG).
+- Keep all my times and text exactly. If I give no routine below, ask me for it first.`;
 async function viewEditor(id) {
   const f = ctxOf(id); if (!f) return go('/');
   app.innerHTML = `<div class="wrap"><div class="boot" style="padding-top:30vh"><div class="orb"></div>Loading…</div></div>`;
@@ -341,12 +355,15 @@ async function viewEditor(id) {
       <button class="btn ghost" id="pvb">Preview</button>
       <button class="btn ghost" id="mo">Make offline</button>
       <button class="btn ghost" id="up">Upload</button>
+      ${id === 'routine' ? '<button class="btn ghost" id="rp">Copy AI prompt</button>' : ''}
       <input type="file" id="fi" accept=".html,.htm,text/html" hidden></div>
     <textarea class="code" id="ed" spellcheck="false" placeholder="Paste note JSON from AI or HTML here, or upload a .html file…"></textarea>
     <div id="pvwrap" style="display:none"><iframe class="pv" id="pv" sandbox="allow-scripts allow-popups allow-forms allow-modals"></iframe></div>
     </div>`;
   const ed = document.getElementById('ed'); ed.value = isNd(html) ? JSON.stringify(JSON.parse(html), null, 1) : html;
   const pvw = document.getElementById('pvwrap'), pv = document.getElementById('pv');
+  const rp = document.getElementById('rp');
+  if (rp) rp.onclick = async () => { try { await navigator.clipboard.writeText(ROUTINE_PROMPT + (ed.value.trim() ? '\n\nMy current code:\n' + ed.value : '')); toast('Prompt copied'); } catch { toast('Copy failed'); } };
   document.getElementById('up').onclick = () => document.getElementById('fi').click();
   document.getElementById('fi').onchange = async e => { const file = e.target.files[0]; if (file) { ed.value = await file.text(); toast('File loaded'); } };
   document.getElementById('mo').onclick = async () => {

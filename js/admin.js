@@ -9,7 +9,7 @@ const adModal = (html, wide) => {
 };
 
 /* ================= (1) BACKUP: full notes or one subject ================= */
-const BK_EXTRA = ['weekly', 'strategy', 'cycles', 'points'];
+const BK_EXTRA = ['weekly', 'strategy', 'cycles', 'points', 'shelf', 'habits'];
 async function bkProgress(subs) {
   const out = {}, ids = subs.filter(x => x.locked).map(x => x.id);
   for (let i = 0; i < ids.length; i += 5)

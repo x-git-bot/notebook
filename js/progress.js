@@ -1,4 +1,4 @@
-/* ---------- streak flame, point graph, leagues, subject grid with pictures ---------- */
+/* ---------- streak flame, task heatmap, point graph, leagues, subject grid with pictures ---------- */
 const NS = 'http://www.w3.org/2000/svg';
 
 /* ===== points: 1 MCQ answered = 1 point, kept per day ===== */
@@ -43,20 +43,30 @@ function badge(i, px, locked) {
     ${L.inf ? `<path d="M30 50c0-8 7-11 12-6.5L58 56c5 4.5 12 1.5 12-6s-7-10.5-12-6.5L42 56c-5 4.5-12 1.5-12-6z" fill="none" stroke="url(#${id}i)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}</svg>`;
 }
 
-/* ===== streak ===== */
-const gHist = () => studyLog.goalHist || (studyLog.goalHist = []);   // [[fromDate, hours]] so a new goal never breaks old days
-const gOn = d => { let g = null; gHist().forEach(([f, h]) => { if (f <= d) g = h; }); return g != null ? g : (gHist()[0] ? gHist()[0][1] : Number(studyLog.ideal) > 0 ? Number(studyLog.ideal) : 2); };
+/* ===== streak: counted in tasks completed per day (studyLog.tasks), not hours ===== */
+const gHist = () => studyLog.taskHist || (studyLog.taskHist = []);   // [[fromDate, minimum]] so a new minimum never breaks old days
+const gOn = d => { let g = null; gHist().forEach(([f, n]) => { if (f <= d) g = n; }); return g != null ? g : (gHist()[0] ? gHist()[0][1] : 3); };
 const gToday = () => gOn(today());
-const hDay = d => Number((studyLog.days || {})[d]) || 0;
-const hit = d => hDay(d) >= gOn(d) - 1e-9 && hDay(d) > 0;
+const taskMap = () => studyLog.tasks || {};
+const tDay = d => Number(taskMap()[d]) || 0;
+const hit = d => tDay(d) > 0 && tDay(d) >= gOn(d);
+const paused = d => (studyLog.pauses || []).some(([a, b]) => d >= a && (!b || d <= b));   // [[from, to|null]]
+const isPaused = () => (studyLog.pauses || []).some(p => !p[1]);
+const firstDay = () => Object.keys(taskMap()).filter(k => tDay(k) > 0).sort()[0] || today();
 function streakInfo() {
-  let d = today(), n = 0; if (!hit(d)) d = addDays(d, -1);
-  while (hit(d)) { n++; d = addDays(d, -1); }
-  const ks = Object.keys(studyLog.days || {}).filter(hit).sort(); let best = 0, run = 0, prev = '';
-  ks.forEach(k => { run = prev && addDays(prev, 1) === k ? run + 1 : 1; best = Math.max(best, run); prev = k; });
-  return { n, best: Math.max(best, n), done: hit(today()) };
+  const t = today(), first = firstDay(); let d = hit(t) ? t : addDays(t, -1), n = 0;
+  while (d >= first && (hit(d) || paused(d))) { if (hit(d)) n++; d = addDays(d, -1); }   // paused days never break it
+  let best = 0, run = 0;
+  for (let k = first; k <= t; k = addDays(k, 1)) { if (hit(k)) best = Math.max(best, ++run); else if (!paused(k) && k !== t) run = 0; }
+  return { n, best: Math.max(best, n), done: hit(t) };
 }
-const fmtH = h => { const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60 ? m % 60 + 'm' : ''}`.trim() : m + 'm'; };
+function consistency(from) {   // days that reached the minimum / days that counted
+  const t = today(), first = firstDay(); let ok = 0, all = 0;
+  for (let d = from > first ? from : first; d <= t; d = addDays(d, 1)) {
+    if (hit(d)) { ok++; all++; } else if (!paused(d) && d !== t) all++;   // today counts once reached
+  }
+  return { ok, all, pc: all ? Math.round(ok * 100 / all) : 0 };
+}
 const flame = (px, on) => `<svg viewBox="0 0 64 80" width="${px}" height="${px * 1.25}" class="flame ${on ? 'on' : ''}"><defs><linearGradient id="fl${px}${on ? 1 : 0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${on ? '#ffd54a' : '#8d8d8d'}"/><stop offset=".55" stop-color="${on ? '#ff9a1f' : '#6a6a6a'}"/><stop offset="1" stop-color="${on ? '#ff4d2e' : '#4c4c4c'}"/></linearGradient></defs>
   <path d="M32 3c3 14 20 22 20 42a20 20 0 0 1-40 0c0-9 4-15 9-20 0 7 3 11 7 12-3-13 0-24 4-34z" fill="url(#fl${px}${on ? 1 : 0})"/>
   <path d="M32 38c2 8 11 12 11 22a11 11 0 0 1-22 0c0-6 3-9 6-12 0 4 2 6 4 6-1-6 0-12 1-16z" fill="${on ? '#fff3b0' : '#9a9a9a'}" opacity=".9"/></svg>`;
@@ -87,79 +97,123 @@ function bars(items, o) {
 }
 
 /* ===== the Progress screen ===== */
-let pg = { tab: 'streak', range: 'week', off: 0, graph: false, lg: -1 }, tick = null;
-const tStart = () => +localStorage.getItem('nn_tstart') || 0;
+let pg = { tab: 'streak', range: 'week', off: 0, lg: -1, sel: '', draft: null };
 async function saveLogNow() { try { await api('saveLog', { log: studyLog }); } catch (e) { toast('Not saved: ' + e.message); } }
-async function addHours(h, d0) {
-  if (!(h > 0)) return; const days = studyLog.days || (studyLog.days = {}); let d = d0 || today();
-  days[d] = Math.round(((+days[d] || 0) + h) * 1000) / 1000; await saveLogNow();
-}
 function rangeTabs(tab) { return `<div class="seg pgseg">${['week', 'month', 'year'].map(r => `<button class="${pg.range === r ? 'on' : ''}" data-a="pgRange" data-id="${r}">${r[0].toUpperCase() + r.slice(1)}</button>`).join('')}</div>
   <div class="pgnav"><button class="ic" data-a="pgOff" data-id="-1">‹</button><b>${series(() => 0, pg.range, pg.off).title}</b><button class="ic" data-a="pgOff" data-id="1" ${pg.off >= 0 ? 'disabled' : ''}>›</button></div>`; }
 function viewProg(tab) {
   if (role === 'user') return go('/learn');
-  if (tab && ['streak', 'points', 'league'].includes(tab)) pg.tab = tab;
+  if (tab && ['streak', 'spaced', 'points', 'league'].includes(tab)) pg.tab = tab;
+  cyLoad().then(() => { if (location.hash.startsWith('#/prog') && pg.tab === 'spaced') paintProg(); });
   ptsLoad().then(() => { if (location.hash.startsWith('#/prog')) paintProg(); });
   paintProg();
 }
 function paintProg() {
-  clearInterval(tick); const y = scrollY;
-  const tabs = `<div class="seg pgseg">${[['streak', 'Streak'], ['points', 'Points'], ['league', 'League']].map(([k, l]) => `<button class="${pg.tab === k ? 'on' : ''}" data-a="pgTab" data-id="${k}">${l}</button>`).join('')}</div>`;
+  const y = scrollY, ow = document.getElementById('ghw'), ox = ow ? ow.scrollLeft : null;
+  const tabs = `<div class="seg pgseg">${[['streak', 'Streak'], ['spaced', 'Spaced rep'], ['points', 'Points'], ['league', 'League']].map(([k, l]) => `<button class="${pg.tab === k ? 'on' : ''}" data-a="pgTab" data-id="${k}">${l}</button>`).join('')}</div>`;
   let body = '';
-  if (pg.tab === 'streak') body = paintStreak(); else if (pg.tab === 'points') body = paintPoints(); else body = paintLeague();
+  if (pg.tab === 'streak') body = paintStreak(); else if (pg.tab === 'spaced') body = cyHtml(); else if (pg.tab === 'points') body = paintPoints(); else body = paintLeague();
   app.innerHTML = `<div class="wrap"><button class="back" data-a="home">← Home</button><h1 class="t">Progress</h1>${tabs}${body}</div>`;
   scrollTo(0, y);
-  if (pg.tab === 'streak') { const e = document.getElementById('tclk'); if (e) tick = setInterval(() => { if (!document.getElementById('tclk')) return clearInterval(tick); document.getElementById('tclk').textContent = clk(); }, 1000); }
-  if (pg.tab === 'league') { const s = app.querySelector('.lgrow .sel'); if (s) s.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+  if (pg.tab === 'streak') { const w = document.getElementById('ghw'); if (w) w.scrollLeft = ox == null ? w.scrollWidth : ox; }
+  if (pg.tab === 'league') lgInit();
 }
-const clk = () => { const s = Math.max(0, Math.floor((Date.now() - tStart()) / 1000)); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(pad).join(':'); };
+const nTasks = n => `${n} task${n === 1 ? '' : 's'}`;
+function heatmap() {
+  const t = today(), src = pg.draft || taskMap(), sel = pg.sel || t;
+  const dow = new Date(t + 'T00:00').getDay(), start = addDays(t, -(52 * 7 + dow));
+  let cells = '', months = '', last = -1, total = 0;
+  for (let i = 0; i < 53 * 7; i++) {
+    const d = addDays(start, i), fut = d > t, n = Number(src[d]) || 0, g = gOn(d);
+    if (i % 7 === 0) { const m = new Date(d + 'T00:00'); months += `<span>${m.getMonth() !== last ? m.toLocaleDateString('en-GB', { month: 'short' }) : ''}</span>`; last = m.getMonth(); }
+    if (!fut) total += n;
+    const lv = !n ? 0 : n >= g * 1.5 ? 4 : n >= g ? 3 : n >= g / 2 ? 2 : 1;
+    cells += fut ? '<i class="fut"></i>' : `<i class="l${lv} ${!n && paused(d) ? 'pz' : ''} ${d === sel ? 'sel' : ''}" data-a="ghPick" data-id="${d}" title="${d}: ${nTasks(n)}"></i>`;
+  }
+  const n = Number(src[sel]) || 0;
+  return `<div class="pgcard"><div class="ghbar"><b>${pg.draft ? 'Editing past days' : nTasks(total) + ' in the last year'}</b>${pg.draft ? '<span><button class="btn ghost mini" data-a="ghCancel">Cancel</button> <button class="btn mini" data-a="ghSave">Save</button></span>' : '<button class="btn ghost mini" data-a="ghEdit">Edit</button>'}</div>
+    <div class="ghw" id="ghw"><div class="ghm">${months}</div><div class="gh">${cells}</div></div>
+    <div class="ghkey"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
+    <div class="ghsel"><span><b>${fmt(sel)}</b> · ${nTasks(n)}${paused(sel) ? ' · paused' : ''}</span>${pg.draft ? `<span class="ghadj"><button class="btn ghost mini" data-a="ghAdj" data-id="-1">−</button><b>${n}</b><button class="btn ghost mini" data-a="ghAdj" data-id="1">+</button></span>` : ''}</div>
+    ${pg.draft ? '<div class="mu sm">Tap a day, change its number, then Save.</div>' : ''}</div>`;
+}
 function paintStreak() {
-  const st = streakInfo(), g = gToday(), td = hDay(today()) + (tStart() ? (Date.now() - tStart()) / 36e5 : 0), f = Math.min(1, td / g);
-  const wk = Array.from({ length: 7 }, (_, i) => { const d = addDays(mon(today()), i), on = hit(d), fut = d > today(); return `<div class="wd ${on ? 'on' : ''} ${d === today() ? 'now' : ''} ${fut ? 'fut' : ''}"><span>${'MTWTFSS'[i]}</span>${flame(18, on)}</div>`; }).join('');
-  const sr = series(d => hDay(d), pg.range, pg.off);
-  return `<div class="pgcard flamecard">${flame(92, st.done)}<div class="big">${st.n}</div><div class="mu">day streak${st.done ? '' : st.n ? ' · study today to keep it' : ' · reach your goal today to start'}</div><div class="mu sm">Best: ${st.best} day${st.best === 1 ? '' : 's'}</div></div>
-    <div class="pgcard"><div class="row" style="margin:0"><b>Today</b><span class="mu">${fmtH(td)} / ${fmtH(g)}</span></div><div class="meter pgm"><i class="${f >= 1 ? 'ok' : ''}" style="--f:${f.toFixed(3)}"></i></div>
+  const st = streakInfo(), g = gToday(), td = tDay(today()), f = Math.min(1, td / g), pz = isPaused();
+  const wk = Array.from({ length: 7 }, (_, i) => { const d = addDays(mon(today()), i), on = hit(d), fut = d > today(); return `<div class="wd ${on ? 'on' : ''} ${d === today() ? 'now' : ''} ${fut ? 'fut' : ''}"><span>${'MTWTFSS'[i]}</span>${!on && !fut && paused(d) ? '<em class="pzi">⏸</em>' : flame(18, on)}</div>`; }).join('');
+  const cw = consistency(mon(today())), cm = consistency(today().slice(0, 8) + '01');
+  const con = (label, c) => `<div><b>${c.pc}%</b><span>${label}</span><small>${c.ok} of ${c.all} day${c.all === 1 ? '' : 's'}</small></div>`;
+  return `<div class="pgcard flamecard">${flame(92, st.done)}<div class="big">${st.n}</div><div class="mu">day streak${pz ? ' · paused' : st.done ? '' : st.n ? ' · finish today’s tasks to keep it' : ' · finish today’s tasks to start'}</div><div class="mu sm">Best: ${st.best} day${st.best === 1 ? '' : 's'}</div>
+      <div class="cons">${con('This week', cw)}${con('This month', cm)}</div>
+      <button class="btn ghost mini" data-a="pzToggle">${pz ? '▶ Resume streak' : '⏸ Pause mode'}</button>
+      ${pz ? '<div class="mu sm" style="margin-top:6px">Missed days will not break your streak until you resume.</div>' : ''}</div>
+    <div class="pgcard"><div class="row" style="margin:0;justify-content:space-between"><b>Today’s tasks</b><span class="mu">${td} / ${g}</span></div><div class="meter pgm"><i class="${f >= 1 ? 'ok' : ''}" style="--f:${f.toFixed(3)}"></i></div>
       <div class="week">${wk}</div>
-      <div class="row" style="margin:12px 0 0;gap:8px">${tStart() ? `<button class="btn big" style="flex:1" data-a="tStop">■ Stop <span id="tclk">${clk()}</span></button>` : `<button class="btn big" style="flex:1" data-a="tStart">▶ Start studying</button>`}<button class="btn ghost" data-a="tAdd">+ Add time</button></div></div>
-    <div class="pgcard"><div class="row" style="margin:0"><div><b>Ideal study time</b><div class="mu sm">Reach it each day to keep the flame</div></div><button class="btn ghost mini" data-a="setGoal">${fmtH(g)} / day · Edit</button></div></div>
-    <button class="btn ghost" style="width:100%;margin:2px 0 10px" data-a="pgGraph">${pg.graph ? 'Hide graph' : '📊 Show study graph'}</button>
-    ${pg.graph ? `<div class="pgcard">${rangeTabs()}${bars(sr.items.map(i => ({ ...i, v: i.v })), { col: '#ff9600', goal: pg.range === 'year' ? 0 : g })}<div class="mu sm" style="text-align:center">Total ${fmtH(sr.total)}${pg.range === 'year' ? '' : ' · green bar = goal reached'}</div></div>` : ''}`;
+      <div class="row" style="margin:12px 0 0;gap:8px"><button class="btn big" style="flex:1" data-a="taskAdd" data-id="1">✓ Task done</button><button class="btn ghost" data-a="taskAdd" data-id="-1" ${td ? '' : 'disabled'}>Undo</button></div></div>
+    <div class="pgcard"><div class="row" style="margin:0;justify-content:space-between"><div><b>Minimum tasks per day</b><div class="mu sm">Reach it each day to keep the flame</div></div><button class="btn ghost mini" data-a="setGoal">${g} · Edit</button></div></div>
+    ${heatmap()}`;
 }
 function paintPoints() {
   const sr = series(d => +((pts || {})[d]) || 0, pg.range, pg.off), tot = ptsTotal(), li = lgOf(tot);
   return `<div class="pgcard"><div class="row" style="margin:0;align-items:center"><div class="row" style="gap:10px;margin:0;justify-content:flex-start">${badge(li, 44)}<div><b style="font-size:22px">${tot}</b> <span class="mu">total points</span><div class="mu sm">${LG[li].n} League · 1 MCQ solved = 1 point</div></div></div></div></div>
     <div class="pgcard">${rangeTabs()}${bars(sr.items, { col: '#1cb0f6', int: true, min: 4 })}<div class="mu sm" style="text-align:center">${sr.total} point${sr.total === 1 ? '' : 's'} in this ${pg.range}</div></div>`;
 }
-function paintLeague() {
-  const tot = ptsTotal(), me = lgOf(tot), s = pg.lg < 0 ? me : pg.lg, L = LG[s], nx = LG[s + 1], lo = L.lo, hi = nx ? nx.lo : null;
+function lgInfo(s) {
+  const tot = ptsTotal(), me = lgOf(tot), L = LG[s], nx = LG[s + 1], lo = L.lo, hi = nx ? nx.lo : null;
   const f = hi ? Math.max(0, Math.min(1, (tot - lo) / (hi - lo))) : tot >= lo ? 1 : 0;
-  const mid = hi ? Math.round((lo + hi) / 2) : '';
-  const row = LG.map((l, i) => `<button class="lgb ${i === s ? 'sel' : ''}" data-a="lgPick" data-id="${i}">${badge(i, i === s ? 96 : 50, i > me)}</button>`).join('');
-  const msg = s > me ? `${L.lo - tot} more points to unlock` : s === me ? (nx ? `${nx.lo - tot} points to ${nx.n}` : 'Top league reached') : 'League completed';
-  return `<div class="pgcard lgcard" style="--lc:${L.c[1]}"><div class="lgrow">${row}</div><div class="lgname">${L.n} League</div>
-    <div class="lgbar"><i style="width:${(f * 100).toFixed(1)}%"></i>${tot >= lo || s === me ? `<span class="pill" style="left:clamp(0%,${(f * 100).toFixed(1)}%,calc(100% - 78px))">⭐ ${tot}</span>` : ''}${hi ? `<span class="shield ${f >= .5 ? 'on' : ''}">${'🛡'}</span>` : ''}</div>
-    <div class="lgnum"><span>${lo}</span><span>${mid}</span><span>${hi || '∞'}</span></div><div class="mu sm" style="text-align:center;margin-top:10px">${msg}</div></div>
-    <div class="pgcard"><b>All leagues</b>${LG.map((l, i) => `<div class="lgl ${i <= me ? '' : 'dim'}">${badge(i, 30, i > me)}<span>${l.n}</span><em>${l.lo}${i < LG.length - 1 ? '–' + (LG[i + 1].lo - 1) : '+'} pts</em></div>`).join('')}</div>`;
+  const msg = s > me ? `${lo - tot} more points to unlock` : s === me ? (nx ? `${nx.lo - tot} points to ${nx.n}` : 'Top league reached') : 'League completed';
+  return `<div class="lgname" style="--tc:${L.c[1]}">${L.n} League</div>
+    <div class="lgbar"><i style="width:${(f * 100).toFixed(1)}%"></i>${tot >= lo || s === me ? `<span class="pill" style="left:clamp(0%,${(f * 100).toFixed(1)}%,calc(100% - 78px))">⭐ ${tot}</span>` : ''}${hi ? `<span class="shield ${f >= .5 ? 'on' : ''}">🛡</span>` : ''}</div>
+    <div class="lgnum"><span>${lo}</span><span>${hi ? Math.round((lo + hi) / 2) : ''}</span><span>${hi || '∞'}</span></div><div class="mu sm" style="text-align:center;margin-top:10px">${msg}</div>`;
+}
+function paintLeague() {
+  const me = lgOf(ptsTotal()), s = pg.lg < 0 ? me : pg.lg;
+  const row = LG.map((l, i) => `<button class="lgb ${i === s ? 'sel' : ''}" data-a="lgPick" data-id="${i}" aria-label="${l.n} League">${badge(i, 128)}</button>`).join('');
+  return `<div class="pgcard lgcard" style="--lc:${LG[s].c[1]}"><div class="lgrow">${row}</div><div id="lginfo">${lgInfo(s)}</div></div>
+    <div class="pgcard"><b>All leagues</b>${LG.map((l, i) => `<div class="lgl ${i <= me ? '' : 'dim'}">${badge(i, 30, i > me)}<span class="lgt" style="--tc:${l.c[1]}">${l.n}</span><em>${l.lo}${i < LG.length - 1 ? '–' + (LG[i + 1].lo - 1) : '+'} pts</em></div>`).join('')}</div>`;
+}
+const lgLeft = (row, b) => b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2;
+function lgInit() {   // swipeable badges: the middle one grows, the card takes its colour
+  const row = app.querySelector('.lgrow'); if (!row) return;
+  const card = row.closest('.lgcard'), bs = [...row.children], me = lgOf(ptsTotal());
+  let cur = pg.lg < 0 ? me : pg.lg, raf = 0;
+  const frame = () => {
+    raf = 0; if (!row.isConnected) return;
+    const mid = row.scrollLeft + row.clientWidth / 2; let best = 0, bd = 1e9;
+    bs.forEach((b, i) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } const k = Math.max(0, 1 - d / b.offsetWidth); b.style.transform = `scale(${(.45 + .55 * k).toFixed(3)})`; });
+    if (best === cur) return;
+    bs[cur].classList.remove('sel'); cur = best; bs[cur].classList.add('sel');
+    card.style.setProperty('--lc', LG[cur].c[1]); document.getElementById('lginfo').innerHTML = lgInfo(cur);
+    if (navigator.vibrate) navigator.vibrate(8);
+  };
+  row.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true });
+  row.scrollLeft = lgLeft(row, bs[cur]); frame();
 }
 Object.assign(actions, {
   progOpen: id => { pg.tab = id || 'streak'; go('/prog/' + pg.tab); },
   pgTab: id => { pg.tab = id; pg.off = 0; paintProg(); }, pgRange: id => { pg.range = id; pg.off = 0; paintProg(); },
-  pgOff: id => { pg.off = Math.min(0, pg.off + +id); paintProg(); }, pgGraph: () => { pg.graph = !pg.graph; paintProg(); },
-  lgPick: id => { pg.lg = +id; paintProg(); },
-  tStart: () => { localStorage.setItem('nn_tstart', String(Date.now())); paintProg(); },
-  async tStop() {
-    const s = tStart(); if (!s) return; localStorage.removeItem('nn_tstart');
-    let a = s; while (ymd(new Date(a)) !== today()) { const d = ymd(new Date(a)), end = new Date(a); end.setHours(24, 0, 0, 0); await addHours((end - a) / 36e5, d); a = +end; }
-    await addHours((Date.now() - a) / 36e5); toast('Study time saved'); paintProg();
+  pgOff: id => { pg.off = Math.min(0, pg.off + +id); paintProg(); },
+  lgPick: id => { pg.lg = +id; const row = app.querySelector('.lgrow'); if (row) row.scrollTo({ left: lgLeft(row, row.children[+id]), behavior: 'smooth' }); },
+  async taskAdd(n) {
+    const m = studyLog.tasks || (studyLog.tasks = {}), d = today(), v = Math.max(0, (Number(m[d]) || 0) + Number(n));
+    if (v) m[d] = v; else delete m[d];
+    paintProg(); await saveLogNow();
   },
-  async tAdd() {
-    const v = await ask({ title: 'Add study time', value: '30', type: 'number', ok: 'Add', msg: 'Minutes you studied today.' }); if (!v) return;
-    const m = parseFloat(v); if (!(m > 0 && m <= 1440)) return toast('Enter minutes, 1 to 1440'); await addHours(m / 60); paintProg();
+  async pzToggle() {
+    const l = studyLog.pauses || (studyLog.pauses = []), t = today(), open = l.find(p => !p[1]);
+    if (!open) l.push([t, null]);
+    else if (open[0] >= t) l.splice(l.indexOf(open), 1);
+    else open[1] = addDays(t, -1);
+    paintProg(); await saveLogNow();
   },
+  ghPick: id => { pg.sel = id; paintProg(); },
+  ghEdit: () => { pg.draft = { ...taskMap() }; paintProg(); },
+  ghCancel: () => { pg.draft = null; paintProg(); },
+  async ghSave() { studyLog.tasks = pg.draft; pg.draft = null; paintProg(); await saveLogNow(); toast('Saved'); },
+  ghAdj(n) { const d = pg.sel || today(), v = Math.max(0, (Number(pg.draft[d]) || 0) + Number(n)); if (v) pg.draft[d] = v; else delete pg.draft[d]; paintProg(); },
   async setGoal() {
-    const v = await ask({ title: 'Ideal study time per day', value: String(gToday()), type: 'number', ok: 'Save', msg: 'Hours per day, for example 2 or 1.5. Past days keep the goal they had.' }); if (!v) return;
-    const h = parseFloat(v); if (!(h > 0 && h <= 24)) return toast('Enter hours, for example 2'); const hist = gHist(), t = today(), l = hist[hist.length - 1];
-    if (l && l[0] === t) l[1] = h; else hist.push([t, h]); studyLog.ideal = h; await saveLogNow(); paintProg();
+    const v = await ask({ title: 'Minimum tasks per day', value: String(gToday()), type: 'number', ok: 'Save', msg: 'A day counts for your streak when you finish at least this many. Past days keep the minimum they had.' }); if (!v) return;
+    const n = Math.round(Number(v)); if (!(n >= 1 && n <= 100)) return toast('Enter a number from 1 to 100'); const h = gHist(), t = today(), l = h[h.length - 1];
+    if (l && l[0] === t) l[1] = n; else h.push([t, n]); paintProg(); await saveLogNow();
   }
 });
 
@@ -169,6 +223,7 @@ const simgGet = async sid => {
   if (simg.has(sid)) return simg.get(sid);
   let v = ((await idbGet('simg:' + sid)) || {}).img || '';
   if (!v && navigator.onLine) { try { v = (await api('getProgress', { id: 'si_' + sid })).data.img || ''; if (v) idbSet('simg:' + sid, { img: v }); } catch {} }
+  if (!v && role === 'user' && navigator.onLine) { try { v = (await api('getShared', { id: 'si_' + sid })).data.img || ''; } catch {} }
   simg.set(sid, v); return v;
 };
 function subjCards() {
@@ -187,32 +242,31 @@ function subjCards() {
 function subjImgsPaint() {
   app.querySelectorAll('img.simg[data-sid]').forEach(async im => { const v = await simgGet(im.dataset.sid); if (v && im.isConnected) { im.src = v; im.hidden = false; im.closest('.scard').classList.add('has'); } });
 }
-const subjPrompt = name => `Design a square 1:1 (1024 x 1024 px) course-card logo for a job-exam preparation app. The card is called “${name}”.
+const subjPrompt = name => `Design a square 1:1 (1024 x 1024 px) cover picture about “${name}” for my study app.
 
-STYLE: modern, bold and friendly, like a premium exam-prep course banner. Flat with a soft-3D feel, rounded shapes, clean and uncluttered. Use ONE strong colour family for the whole card (for example deep blue, purple, emerald green, red, orange or warm yellow) as a smooth soft gradient, with a few large translucent circles or soft shapes in the corners for depth. Add one or two simple, large icons or illustrations related to “${name}” (for example a briefcase, books, a pen, a magnifying glass, a trophy, a building or a seal), partly faded into the background like a watermark.
+STYLE: modern, bold and friendly, flat with a soft-3D feel, rounded shapes, clean and uncluttered. ONE strong colour family with one clear central illustration that shows the topic.
 
-TEXT: write “${name}” as the big main heading in heavy bold lettering, high contrast, placed in the upper-left or centre area, filling about 60% of the card width. If the name is in Bengali, write it in Bengali with a thick, clear Bengali font. Under the heading you may add one short, smaller subtitle line. Spell every letter correctly.
+NO TEXT: do not put any text, letters, numbers, logo or watermark anywhere in the image. My app writes the name itself.
 
-KEEP IT CLEAN: do NOT add a “Live” badge, a red dot, a button, a date, a price, a QR code, a watermark or any extra label. Do not draw a border or rounded corners: fill the full square edge to edge, because my app crops it into a rounded card itself.
+Fill the whole square edge to edge (no border or rounded corners). Keep the bottom 25% simple, because my app shows a label there.
 
-SAFE AREA: keep the bottom 25% of the card free of text (background and soft shapes only), because my app shows a progress strip there.
-
-If I ask for several subjects, keep exactly the same layout and style for each one and change only the colour, the icon and the text, so all my cards look like one set.`;
+If I ask for several pictures, keep the same style and change only the colour and illustration.`;
 async function squareJpeg(file) {
   const bm = await createImageBitmap(file), k = Math.min(bm.width, bm.height), c = document.createElement('canvas'); c.width = c.height = 512;
   c.getContext('2d').drawImage(bm, (bm.width - k) / 2, (bm.height - k) / 2, k, k, 0, 0, 512, 512);
   let q = .85, u = c.toDataURL('image/jpeg', q); while (u.length > 330000 && q > .4) { q -= .1; u = c.toDataURL('image/jpeg', q); } return u;
 }
-actions.subjImg = async sid => {
-  const s = findSubject(sid); if (!s) return; const has = await simgGet(sid);
-  const m = adModal(`<h3 style="text-align:center">${esc(s.name)}</h3>
+actions.subjImg = sid => { const s = findSubject(sid); if (s) return picModal(sid, s.name, route); };
+async function picModal(sid, name, done) {
+  const has = await simgGet(sid);
+  const m = adModal(`<h3 style="text-align:center">${esc(name)}</h3>
     <div class="spv">${has ? `<img src="${has}" alt="">` : '<span class="mu">No picture yet</span>'}</div>
         <div class="seg" style="flex-direction:column;margin:0;gap:8px"><button class="btn" id="p1" style="width:100%;padding:13px">${has ? 'Change picture' : 'Upload picture'}</button>
     <button class="btn ghost" id="p2" style="width:100%;padding:13px">Copy prompt</button>${has ? '<button class="btn danger" id="p3" style="width:100%;padding:13px">Remove picture</button>' : ''}<button class="btn ghost" id="p0" style="width:100%;padding:13px">Close</button></div>`);
   const save = async img => { simg.set(sid, img); idbSet('simg:' + sid, { img }); try { await api('saveProgress', { id: 'si_' + sid, data: img ? { img } : {} }); } catch (e) { toast('Saved on this phone, will sync: ' + e.message); } };
   $q(m, '#p0').onclick = () => m.remove();
-  $q(m, '#p2').onclick = async () => { try { await navigator.clipboard.writeText(subjPrompt(s.name)); toast('Prompt copied'); } catch { toast('Copy failed'); } };
-  const r = $q(m, '#p3'); if (r) r.onclick = async () => { m.remove(); await save(''); route(); };
+  $q(m, '#p2').onclick = async () => { try { await navigator.clipboard.writeText(subjPrompt(name)); toast('Prompt copied'); } catch { toast('Copy failed'); } };
+  const r = $q(m, '#p3'); if (r) r.onclick = async () => { m.remove(); await save(''); done(); };
   $q(m, '#p1').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
-    i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const u = await squareJpeg(f); m.remove(); await save(u); toast('Picture saved'); route(); } catch { toast('Could not read that image'); } }; i.click(); };
-};
+    i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const u = await squareJpeg(f); m.remove(); await save(u); toast('Picture saved'); done(); } catch { toast('Could not read that image'); } }; i.click(); };
+}
