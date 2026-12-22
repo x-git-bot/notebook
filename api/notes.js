@@ -5,7 +5,12 @@ const URL_ = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 const PASSWORD = process.env.APP_PASSWORD;            // admin: uploads and edits content
 const USER_PASSWORD = process.env.USER_PASSWORD || ''; // learner (optional): read-only panel
-const USER_OK = ['ping','login','getTree','getPage','getFileChunk','getProgress','saveProgress','getPrompts','getLog'];
+// More learners (optional): USERS = "rahim:pass1,karim:pass2". Each password must be different.
+const USERS = String(process.env.USERS || '').split(',').map(s => {
+  const i = s.indexOf(':');
+  return { name: s.slice(0, i).trim().toLowerCase(), pw: s.slice(i + 1).trim() };
+}).filter(u => /^[a-z0-9_-]{1,24}$/.test(u.name) && u.pw);
+const USER_OK = ['ping','login','getTree','getPage','getFileChunk','getProgress','saveProgress','getPrompts','getLog','saveLog','getShared'];
 
 const TREE_KEY = 'notes:tree';
 const REV_KEY = 'notes:treerev';          // goes up by 1 on every tree save; used to detect a save from another device
@@ -32,12 +37,22 @@ async function redis(cmd) {
 // Login tokens: "<expiry>.<signature>". The signature depends on APP_PASSWORD, so changing the password signs every device out.
 const SECRET = () => crypto.createHash('sha256').update('notes-token|' + PASSWORD + '|' + (process.env.SESSION_SECRET || '')).digest();
 const sign = exp => crypto.createHmac('sha256', SECRET()).update(String(exp)).digest('base64url');
-function makeToken(role) { const exp = Date.now() + TOKEN_DAYS * 864e5; return role === 'user' ? exp + '.u.' + sign(exp + 'u') : exp + '.' + sign(exp); }
-function tokenRole(t) {   // returns 'admin', 'user' or null
-  const p = String(t || '').split('.'); const exp = p[0], user = p.length === 3 && p[1] === 'u', sig = p[p.length - 1];
-  if (!exp || !sig || !(Number(exp) > Date.now()) || (p.length !== 2 && !user)) return null;
-  const a = Buffer.from(sig), b = Buffer.from(sign(user ? exp + 'u' : exp));
-  return a.length === b.length && crypto.timingSafeEqual(a, b) ? (user ? 'user' : 'admin') : null;
+// admin: "exp.sig", shared learner: "exp.u.sig", named learner: "exp.u.name.sig"
+const userKey = name => { const u = USERS.find(x => x.name === name); return u ? name + ':' + u.pw : ''; };
+function makeToken(role, name) {
+  const exp = Date.now() + TOKEN_DAYS * 864e5;
+  if (role !== 'user') return exp + '.' + sign(exp);
+  return name ? exp + '.u.' + name + '.' + sign(exp + 'u:' + userKey(name)) : exp + '.u.' + sign(exp + 'u');
+}
+function readToken(t) {   // returns { role, name } or null
+  const p = String(t || '').split('.'); const exp = p[0], sig = p[p.length - 1];
+  if (!(Number(exp) > Date.now()) || !sig) return null;
+  let msg = exp, role = 'admin', name = '';
+  if (p.length === 3 && p[1] === 'u') { msg = exp + 'u'; role = 'user'; }
+  else if (p.length === 4 && p[1] === 'u' && userKey(p[2])) { name = p[2]; msg = exp + 'u:' + userKey(name); role = 'user'; }
+  else if (p.length !== 2) return null;
+  const a = Buffer.from(sig), b = Buffer.from(sign(msg));
+  return a.length === b.length && crypto.timingSafeEqual(a, b) ? { role, name } : null;
 }
 const clientId = req => crypto.createHash('sha256').update(String((req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'x')).digest('hex').slice(0, 24);
 const ALLOWED = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
@@ -75,7 +90,8 @@ module.exports = async (req, res) => {
 
   // 1) a valid login token, or 2) the password (login, and old app versions), with a lockout after repeated wrong passwords
   const pw = req.headers['x-password'], tk = req.headers['x-token'];
-  let lockKey = null, isLogin = false, role = tokenRole(tk);
+  let lockKey = null, isLogin = false;
+  let { role, name } = readToken(tk) || { role: null, name: '' };
   if (!role) {
     if (!pw) return res.status(401).json({ error: 'Please sign in again' });
     lockKey = 'notes:fail:' + clientId(req);
@@ -83,17 +99,23 @@ module.exports = async (req, res) => {
       if (Number(await redis(['GET', lockKey]) || 0) >= MAX_FAILS)
         return res.status(429).json({ error: 'Too many wrong passwords. Try again in 15 minutes.' });
     } catch (e) { /* if the counter is unavailable, do not block */ }
-    const isAdmin = sameText(pw, PASSWORD), isUser = !isAdmin && !!USER_PASSWORD && sameText(pw, USER_PASSWORD);
+    const isAdmin = sameText(pw, PASSWORD);
+    const named = isAdmin ? null : USERS.find(u => sameText(pw, u.pw));
+    const isUser = !isAdmin && (!!named || (!!USER_PASSWORD && sameText(pw, USER_PASSWORD)));
     if (!isAdmin && !isUser) {
       try { if (await redis(['INCR', lockKey]) === 1) await redis(['EXPIRE', lockKey, String(LOCK_SECONDS)]); } catch (e) {}
       return res.status(401).json({ error: 'Wrong password' });
     }
-    isLogin = true; role = isAdmin ? 'admin' : 'user';
+    isLogin = true; role = isAdmin ? 'admin' : 'user'; name = named ? named.name : '';
   }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   const { action } = body;
   if (role === 'user' && !USER_OK.includes(action)) return res.status(403).json({ error: 'Admins only' });
+
+  // every learner has their own progress, points and right/wrong counts
+  const mine = 'notes:u:' + (name || '_') + ':';
+  const myProg = id => role === 'user' ? mine + 'progress:' + id : progKey(id);
 
   try {
     switch (action) {
@@ -101,13 +123,24 @@ module.exports = async (req, res) => {
         return res.json({ ok: true });
 
       case 'login': {
-        if (!isLogin) return res.json({ token: makeToken(role), role });
+        if (!isLogin) return res.json({ token: makeToken(role, name), role, name });
         try { await redis(['DEL', lockKey]); } catch (e) {}
-        return res.json({ token: makeToken(role), role });
+        return res.json({ token: makeToken(role, name), role, name });
       }
 
-      case 'getTree':
-        return res.json(await readTree());
+      case 'getTree': {
+        const out = await readTree();
+        if (role !== 'user') return res.json(out);
+        const flat = (await redis(['HGETALL', mine + 'stats'])) || [];
+        const st = {};
+        for (let i = 0; i < flat.length; i += 2) st[flat[i]] = JSON.parse(flat[i + 1]);
+        for (const s of out.tree.subjects) for (const t of s.topics) for (const x of t.subs) {
+          x.stats = st[x.id] || null;
+          x.status = x.stats ? 'completed' : 'incomplete';
+          x.done = []; delete x.date;
+        }
+        return res.json(out);
+      }
 
       case 'saveTree': {
         if (!body.tree || !Array.isArray(body.tree.subjects))
@@ -144,7 +177,7 @@ module.exports = async (req, res) => {
       }
 
       case 'getLog': {
-        const raw = await redis(['GET', LOG_KEY]);
+        const raw = await redis(['GET', role === 'user' ? mine + 'log' : LOG_KEY]);
         return res.json({ log: raw ? JSON.parse(raw) : {} });
       }
 
@@ -152,7 +185,7 @@ module.exports = async (req, res) => {
         if (!body.log || typeof body.log !== 'object' || Array.isArray(body.log)) return res.status(400).json({ error: 'Bad log' });
         const str = JSON.stringify(body.log);
         if (str.length > 900_000) return res.status(413).json({ error: 'Log too large' });
-        await redis(['SET', LOG_KEY, str]);
+        await redis(['SET', role === 'user' ? mine + 'log' : LOG_KEY, str]);
         return res.json({ ok: true });
       }
 
@@ -201,9 +234,20 @@ module.exports = async (req, res) => {
         return res.json({ ok: true });
       }
 
+      case 'getShared': {   // the admin's content, read only
+        if (body.id === 'deadlines') {
+          const raw = await redis(['GET', LOG_KEY]);
+          const l = (raw && JSON.parse(raw).deadlines) || [];
+          return res.json({ data: { list: l.map(d => ({ ...d, files: [], fired: false })) } });
+        }
+        if (!validId(body.id) || !(body.id === 'shelf' || body.id.startsWith('si_'))) return res.status(400).json({ error: 'Bad id' });
+        const raw = await redis(['GET', progKey(body.id)]);
+        return res.json({ data: raw ? JSON.parse(raw) : {} });
+      }
+
       case 'getProgress': {
         if (!validId(body.id)) return res.status(400).json({ error: 'Bad id' });
-        const raw = await redis(['GET', progKey(body.id)]);
+        const raw = await redis(['GET', myProg(body.id)]);
         return res.json({ data: raw ? JSON.parse(raw) : {} });
       }
 
@@ -212,7 +256,13 @@ module.exports = async (req, res) => {
           return res.status(400).json({ error: 'Bad request' });
         const str = JSON.stringify(body.data);
         if (str.length > 500_000) return res.status(413).json({ error: 'Progress too large' });
-        await redis(['SET', progKey(body.id), str]);
+        await redis(['SET', myProg(body.id), str]);
+        if (role === 'user' && body.id !== 'points') {
+          let c = 0, w = 0;
+          for (const v of Object.values(body.data)) { c += Number(v && v.c) || 0; w += Number(v && v.w) || 0; }
+          if (c + w) await redis(['HSET', mine + 'stats', body.id, JSON.stringify({ c, w })]);
+          else await redis(['HDEL', mine + 'stats', body.id]);
+        }
         return res.json({ ok: true });
       }
 
