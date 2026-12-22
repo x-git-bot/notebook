@@ -44,7 +44,7 @@
   }
   window.addEventListener('error', function (e) { fail('Error: ' + (e.message || 'unknown')); });
   window.addEventListener('unhandledrejection', function (e) { fail('Error: ' + ((e.reason && e.reason.message) || e.reason)); });
-  setTimeout(function () { fail('The app did not start (build 15).'); }, 6000);
+  setTimeout(function () { fail('The app did not start (build 16).'); }, 6000);
 })();
 </script>
 <script src="/js/merge.js"></script>
@@ -58,6 +58,8 @@
 <script src="/js/planner.js"></script>
 <script src="/js/files.js"></script>
 <script src="/js/admin.js"></script>
+<script src="/js/habits.js"></script>
 <script src="/js/progress.js"></script>
+<script src="/js/extras.js"></script>
 </body>
 </html>

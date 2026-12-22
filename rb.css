@@ -31,3 +31,89 @@ body:not(.editing) .add[data-a="addSub"],body:not(.editing) .add[data-a="addFile
 .pg{background:#fff;position:relative;contain:layout paint;transform:translateZ(0)}
 .pg canvas{position:absolute;inset:0;height:100%}
 .pgno{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(20,24,29,.78);color:#fff;font:800 12px system-ui,sans-serif;padding:6px 11px;border-radius:999px;pointer-events:none}
+
+/* ---- add buttons only while editing ---- */
+body:not(.editing) .add[data-a="addSubject"],body:not(.editing) .add[data-a="addTopic"]{display:none!important}
+/* ---- home transition ---- */
+#app.to-home{animation:toHome .28s ease-out}
+#app.from-home{animation:fromHome .28s ease-out}
+@keyframes toHome{from{opacity:0;transform:translateX(-28px)}}
+@keyframes fromHome{from{opacity:0;transform:translateX(28px)}}
+@media(prefers-reduced-motion:reduce){#app.to-home,#app.from-home{animation:none}}
+
+/* ---- streak page: consistency, pause, GitHub-style task heatmap ---- */
+.cons{display:flex;gap:10px;margin:12px 0}.cons>div{flex:1;border:2px solid var(--ol);border-radius:14px;padding:8px;display:flex;flex-direction:column}.cons b{font-size:22px}.cons span{font-weight:800;font-size:12px}.cons small{color:var(--mu);font-size:11px}
+.pzi{font-style:normal;font-size:17px;line-height:22px}
+.ghbar,.ghsel{display:flex;justify-content:space-between;align-items:center;gap:8px}.ghsel{margin-top:10px;min-height:36px;font-size:13px}.ghadj{display:flex;align-items:center;gap:10px}
+.ghw{overflow-x:auto;margin-top:10px;padding:2px 2px 6px;direction:ltr}
+.gh,.ghm{display:grid;grid-auto-flow:column;grid-auto-columns:14px;gap:3px;width:max-content}.gh{grid-template-rows:repeat(7,14px)}
+.ghm{font-size:10px;font-weight:700;color:var(--mu);height:15px}.ghm span{white-space:nowrap}
+.gh i,.ghkey i{width:14px;height:14px;border-radius:3px;box-sizing:border-box;background:#e6eaee}
+.gh i.l1,.ghkey i.l1{background:#9be9a8}.gh i.l2,.ghkey i.l2{background:#40c463}.gh i.l3,.ghkey i.l3{background:#30a14e}.gh i.l4,.ghkey i.l4{background:#216e39}
+:root[data-theme=dark] .gh i,:root[data-theme=dark] .ghkey i{background:#21303a}
+:root[data-theme=dark] .gh i.l1,:root[data-theme=dark] .ghkey i.l1{background:#0e4429}:root[data-theme=dark] .gh i.l2,:root[data-theme=dark] .ghkey i.l2{background:#006d32}:root[data-theme=dark] .gh i.l3,:root[data-theme=dark] .ghkey i.l3{background:#26a641}:root[data-theme=dark] .gh i.l4,:root[data-theme=dark] .ghkey i.l4{background:#39d353}
+.gh i.pz{background:repeating-linear-gradient(45deg,#8fb8d8 0 2px,transparent 2px 5px)}.gh i.fut{visibility:hidden}.gh i.sel{outline:2px solid var(--tx);outline-offset:1px}
+.ghkey{display:flex;justify-content:flex-end;align-items:center;gap:3px;font-size:10px;color:var(--mu)}
+/* ---- league: swipe carousel, colour per league ---- */
+@property --lc{syntax:'<color>';inherits:true;initial-value:#5c5c5c}
+.lgcard{transition:--lc .45s ease;overflow:hidden}
+.lgrow{position:relative;gap:0;justify-content:flex-start;padding:4px 0 8px;scroll-snap-type:x mandatory}
+.lgrow::before,.lgrow::after{content:'';flex:0 0 31%}
+.lgrow .lgb{flex:0 0 38%;height:142px;scroll-snap-align:center;transition:none}.lgrow .bdg{max-width:100%;transition:none}
+.lgrow .sel .bdg{animation:lgfloat 2.4s ease-in-out infinite}
+@keyframes lgfloat{50%{translate:0 -6px}}
+.lgname{color:color-mix(in srgb,var(--tc) 80%,var(--tx));animation:lgpop .3s ease;font-size:22px}
+.lgl span.lgt{color:color-mix(in srgb,var(--tc) 80%,var(--tx))}
+@keyframes lgpop{from{opacity:0;transform:translateY(8px)}}
+
+/* ---- subject screen: compact topic cards in two columns ---- */
+.wrap.wide [data-box="topic"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.tcard.card{display:flex;flex-direction:column;min-width:0;margin:0;padding:10px 8px}
+.tcard .topic-h .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:900;padding-top:0}
+.tcard .sub{align-items:center;gap:4px;padding:6px 6px 6px 8px}
+.tcard .sub .nm{display:block;padding:0;overflow-wrap:anywhere;font-size:13.5px}
+.tcard .rw{display:block;font-size:10.5px}.tcard .rw b{color:var(--green)}.tcard .rw i{color:var(--red);font-style:normal}
+.tick{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid;font:900 14px system-ui,sans-serif;color:#fff;cursor:pointer;padding:0}
+.tick.ok{background:#3fa800;border-color:#2f7d00}.tick.no{background:#e5383b;border-color:#b4232a}
+.tcard .add{font-size:11px;padding:8px 4px}
+.tprog{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:8px;font-size:11px;font-weight:800;color:var(--mu)}
+.tbar{flex:1;height:9px;border:1.5px solid var(--ol);border-radius:999px;overflow:hidden}
+.tbar i{display:block;height:100%;background:#3fa800;transition:width .35s}
+body:not(.editing) .tcard .grip,body:not(.editing) .tcard .ted{display:none}
+.tcard .files .sub{flex-wrap:wrap}.tcard .files .fico{min-width:0;width:auto;height:auto;padding:4px 6px;margin:0}
+.tcard .files .nm{flex:1 1 60px}.tcard .files .nm small{display:none}
+body:not(.editing) .tcard .files .btn{display:none}
+body.editing .wrap.wide [data-box="topic"]{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){body.editing .wrap.wide [data-box="topic"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* all sub topics done: the topic name burns */
+.tcard.full .tname{background:linear-gradient(0deg,#d7141a,#ff6a00 45%,#ffb300 75%,#ff6a00);background-size:100% 300%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 -1px 4px rgba(255,120,0,.55));animation:burn 1.1s ease-in-out infinite alternate}
+.fire{display:inline-block;margin-left:3px;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+@keyframes burn{from{background-position:0 0;filter:drop-shadow(0 0 2px rgba(255,120,0,.45))}to{background-position:0 100%;filter:drop-shadow(0 -3px 7px rgba(255,80,0,.8))}}
+@keyframes flick{from{transform:scale(1) rotate(-6deg)}to{transform:scale(1.2,1.3) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.tcard.full .tname,.fire{animation:none}}
+.tcard .sub .nm small.rw{display:flex;gap:6px;margin:0}
+
+/* shelf cards, deadline columns */
+.sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.sh-it{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sh-ph{position:relative}
+.sh-pic{display:block;position:relative;width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:var(--s1);color:var(--mu);overflow:hidden;padding:0}
+.sh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sh-pill{position:absolute;left:8px;right:8px;bottom:8px;border:0;border-radius:999px;padding:6px;font-family:inherit;font-weight:700;font-size:12px;background:#555;color:#fff}
+.sh-pill.s1{background:#2563a8}.sh-pill.s2{background:#9a5b00}.sh-pill.s3{background:#2e7d4f}
+.sh-name{background:none;border:0;padding:2px 0;text-align:left;font-family:inherit;font-weight:800;font-size:15px;color:inherit}
+.sh-name em{float:right;color:var(--mu);font-style:normal}
+.sh-it p{white-space:pre-wrap;margin:4px 0}
+.dl-cols{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;margin-top:6px;font-size:11px;color:var(--mu);align-items:center}
+.dl-cols b{display:block;font-size:12px}
+
+/* habits */
+.hb{margin-bottom:10px;padding:12px}
+.hb-r{display:flex;align-items:center;gap:8px}
+.hb-n{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hb-n b{width:100%}
+.hb-c{width:42px;height:42px;flex:none;border-radius:50%;border:2px solid var(--mu);background:none;color:transparent;font-size:20px}
+.hb-c.on{background:#2e7d4f;border-color:#2e7d4f;color:#fff}
+.hb-g{display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:10px}
+.hb-g i{flex:1;background:var(--line2);border-radius:2px}
+.hb-g i.ok{background:#2e7d4f}
