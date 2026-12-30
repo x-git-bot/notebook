@@ -87,3 +87,6 @@ sw.js
 - Vercel > Settings > Environment Variables: add USERS, then Redeploy.
 - .github/workflows/apk.yml: make the changes shown in android-app/apk.yml.txt
   (add ../rb.css to the cp line, and add the "Allow vibration" step before the icon step).
+
+## Session 6 (30 Dec 2026)
+- Removed Routine, Habits, Shelf tabs (saved server data untouched). Added Exam tab (js/exam.js): timed exam, negative marking, weekly mix, wrong bank 1/3/7/21, result tags/report, question check. CACHE v48.

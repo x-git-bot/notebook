@@ -100,10 +100,10 @@ async function syncNow(silent) {
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(true); }, 60000);
 
 /* ---------- bottom tabs, collapsible topics, routine page ---------- */
-const NAV = [['home', 'Home', 'book'], ['routine', 'Routine', 'list'], ['habits', 'Habits', 'chart'], ['deadline', 'Deadlines', 'cal'], ['shelf', 'Shelf', 'shelf']];
+const NAV = [['home', 'Home', 'book'], ['exam', 'Exam', 'list'], ['deadline', 'Deadlines', 'cal']];
 function setNav(k, id) {
   const n = document.getElementById('nav'); if (!n) return;
-  const cur = k === 'dl' ? 'deadline' : k === 'routine' ? 'routine' : k === 'habits' ? 'habits' : k === 'shelf' ? 'shelf' : 'home', idx = NAV.findIndex(x => x[0] === cur);
+  const cur = k === 'dl' ? 'deadline' : k === 'exam' ? 'exam' : 'home', idx = NAV.findIndex(x => x[0] === cur);
   n.className = (k === 'e' || k === 'v' || k === 'f') ? '' : 'on';
   if (n.children.length !== NAV.length) n.innerHTML = NAV.map(([a, l, i]) => `<button data-a="nav" data-id="${a}">${ic(i)}<span>${l}</span></button>`).join('');
   n.style.setProperty('--idx', idx);
@@ -120,13 +120,6 @@ function ctxOf(id) {
   if (id === 'routine') { const x = tree.routine || (tree.routine = { locked: false }); x.name = 'Routine'; return { s: { id: '', name: 'Routine' }, t: { name: 'Direct page' }, x }; }
   return findSub(id);
 }
-function viewRoutine() {
-  if (tree.routine && tree.routine.locked) return viewPage('routine');
-  app.innerHTML = `<div class="wrap"><h1 class="t">Routine</h1>
-    <p style="color:var(--mu);margin:10px 0 22px">Add your own HTML page here, such as a daily routine or timetable. No topic or sub topic needed.</p>
-    ${role === 'user' ? '' : '<button class="btn" data-a="editSub" data-id="routine">Add HTML</button>'}</div>`;
-}
-
 /* ---------- edit mode: one Edit button per page, one pencil per row ---------- */
 let editing = false;
 const editLbl = () => `<button class="btn ghost mini ${editing ? 'on' : ''}" data-a="toggleEdit">${editing ? 'Done' : 'Edit'}</button>`;

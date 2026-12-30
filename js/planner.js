@@ -112,65 +112,6 @@ app.addEventListener('click', async e => {
   }
 });
 
-/* ---------- shelf: books, milestones, projects, skills, moments, dreams (progress id 'shelf') ---------- */
-const SH = [['book', 'Books'], ['mile', 'Milestones'], ['proj', 'Projects'], ['skill', 'Skills'], ['moment', 'Moments'], ['dream', 'Dreams']];
-const SH_ST = ['Not started', 'Started', 'Pending', 'Completed'];
-const SH_OLD = { Reading: 'Started', Building: 'Started', Learning: 'Started', 'Working on it': 'Started', Finished: 'Completed', Shipped: 'Completed', 'Got it': 'Completed', Done: 'Completed', Paused: 'Pending' };
-const shSt = x => SH_ST.includes(x.st) ? x.st : SH_OLD[x.st] || 'Not started';
-let shelf = { items: [] }, shOk = false, shCat = '', shAdm = [];
-const shAll = () => shAdm.map(x => ({ ...x, adm: true, st: (shelf.mine || {})[x.id] || x.st })).concat(shelf.items);
-const shSave = () => api('saveProgress', { id: 'shelf', data: shelf }).catch(e => toast('Save failed: ' + e.message));
-const shPic = (key, label) => `<button class="sh-pic" data-s="pic" data-id="${key}" aria-label="Change picture"><span>${esc(label)}</span><img alt="" data-k="${key}" hidden></button>`;
-function shPaint() {
-  const c = SH.find(x => x[0] === shCat);
-  let body;
-  if (!c) body = `<h1 class="t">Shelf</h1><div class="sh-grid">${SH.map(([k, n]) => `<div class="sh-it">${shPic('sh_' + k, '+ Picture')}<button class="sh-name" data-s="cat" data-id="${k}">${n}<em>${shAll().filter(x => x.cat === k).length || ''}</em></button></div>`).join('')}</div>`;
-  else {
-    const l = shAll().filter(x => x.cat === shCat);
-    body = `<button class="back" data-s="back">← Shelf</button><h1 class="t">${c[1]}</h1><div class="sh-grid">${l.map(x => `<div class="sh-it"><div class="sh-ph">${shPic(x.id, '+ Picture')}<button class="sh-pill s${SH_ST.indexOf(shSt(x))}" data-s="st" data-id="${x.id}">${shSt(x)}</button></div>
-      <button class="sh-name" data-s="open" data-id="${x.id}">${esc(x.title)}</button><small>Date: ${x.date ? esc(x.date) : '—'}</small>${x.note ? `<details><summary>Note</summary><p>${esc(x.note)}</p></details>` : ''}</div>`).join('')}</div><button class="add" data-s="add">+ Add</button>`;
-  }
-  app.innerHTML = `<div class="wrap" id="sh">${body}</div>`;
-  app.querySelectorAll('#sh img[data-k]').forEach(async im => { const v = await simgGet(im.dataset.k); if (v && im.isConnected) { im.src = v; im.hidden = false; } });
-}
-async function viewShelf() {
-  if (!shOk) {
-    app.innerHTML = '<div class="wrap"><div class="empty">Loading…</div></div>';
-    try { const j = await api('getProgress', { id: 'shelf' }); shelf = j.data && Array.isArray(j.data.items) ? j.data : { items: [] }; shOk = true; }
-    catch (e) { if (location.hash === '#/shelf') app.innerHTML = `<div class="wrap"><div class="empty">Could not load. ${esc(e.message)}<br><br><button class="btn ghost" onclick="viewShelf()">Retry</button></div></div>`; return; }
-    if (location.hash !== '#/shelf') return;
-  }
-  if (role === 'user') { try { shAdm = (await api('getShared', { id: 'shelf' })).data.items || []; } catch {} if (location.hash !== '#/shelf') return; }
-  shPaint();
-}
-function shForm(it) {
-  const v = it || { title: '', date: '', note: '' };
-  return new Promise(res => {
-    const d = document.createElement('div'); d.className = 'modal';
-    d.innerHTML = `<div class="box"><h3>${it ? 'Edit' : 'Add'}</h3><input id="shT" maxlength="90" placeholder="Title"><select id="shS">${SH_ST.map(s => `<option>${s}</option>`).join('')}</select><input type="date" id="shD"><textarea id="shN" rows="4" maxlength="800" placeholder="Note"></textarea>
-      <div class="row">${it ? '<button class="btn ghost" id="shX" style="color:var(--red)">Remove</button>' : ''}<button class="btn ghost" id="mc">Cancel</button><button class="btn" id="mo">Save</button></div></div>`;
-    document.body.appendChild(d);
-    const q = k => d.querySelector(k), close = x => { d.remove(); res(x); };
-    q('#shT').value = v.title; q('#shS').value = shSt(v); q('#shD').value = v.date || ''; q('#shN').value = v.note || '';
-    q('#mc').onclick = () => close(null);
-    if (it) q('#shX').onclick = () => close({ del: true });
-    q('#mo').onclick = () => { const title = q('#shT').value.trim(); if (!title) return toast('Add a title'); close({ title, st: q('#shS').value, date: q('#shD').value, note: q('#shN').value.trim() }); };
-  });
-}
-app.addEventListener('click', async e => {
-  const el = e.target.closest('[data-s]'); if (!el || !el.closest('#sh')) return;
-  const a = el.dataset.s, id = el.dataset.id, it = shAll().find(x => x.id === id);
-  if (role === 'user' && a === 'pic' && (!it || it.adm)) return;
-  if (it && it.adm) { if (a === 'st') { (shelf.mine = shelf.mine || {})[id] = SH_ST[(SH_ST.indexOf(shSt(it)) + 1) % SH_ST.length]; await shSave(); shPaint(); } return; }
-  if (a === 'cat' || a === 'back') { shCat = a === 'cat' ? id : ''; shPaint(); return scrollTo(0, 0); }
-  if (a === 'pic') { const c = SH.find(x => 'sh_' + x[0] === id); return picModal(id, it ? it.title : c[1], shPaint); }
-  if (a === 'st') { it.st = SH_ST[(SH_ST.indexOf(shSt(it)) + 1) % SH_ST.length]; await shSave(); return shPaint(); }
-  const v = await shForm(a === 'open' ? it : null); if (!v) return;
-  if (v.del) { if (!await ask({ title: 'Remove from shelf?', input: false, ok: 'Remove', danger: true })) return; shelf.items = shelf.items.filter(x => x !== it); }
-  else if (a === 'open') Object.assign(it, v); else shelf.items.push({ id: uid(), cat: shCat, ...v });
-  await shSave(); shPaint();
-});
-
 function route() {   // keep the scroll position when the same page is redrawn (tick a chip, collapse a topic, pick a timeline...)
   const same = location.hash === lastHash, y = window.scrollY;
   routeInner();
@@ -184,16 +125,14 @@ function routeInner() {
   if (!pass) return viewLogin();
   const [, k, id] = (location.hash.slice(1) || '/').split('/');
   flush(); cur = null;
-  if (role === 'user' && !['learn', 'me', 'v', 'f', 'routine', 'habits', 'dl', 'shelf'].includes(k)) return go('/learn');
+  if (role === 'user' && !['learn', 'me', 'v', 'f', 'exam', 'dl'].includes(k)) return go('/learn');
   if (fresh) window.scrollTo(0, 0);
   setNav(k, id);
   if (k === 'learn') return viewLearn();
   if (k === 'me') return viewMe();
-  if (k === 'routine') return viewRoutine();
   if (k === 'wk') return go('/prog/spaced');
-  if (k === 'habits') return viewHabits();
+  if (k === 'exam') return viewExam();
   if (k === 'dl') return viewDeadlines();
-  if (k === 'shelf') return viewShelf();
   if (k === 'r') return viewRev();
   if (k === 's') return viewSubject(id);
   if (k === 'f') return viewFile(id);

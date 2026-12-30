@@ -1,6 +1,6 @@
 /* ---------- actions ---------- */
 const actions = {
-  nav: id => go(id === 'home' ? '/' : id === 'routine' ? '/routine' : id === 'habits' ? '/habits' : id === 'weekly' ? '/wk' : id === 'deadline' ? '/dl' : id === 'shelf' ? '/shelf' : '/'),
+  nav: id => go(id === 'exam' ? '/exam' : id === 'deadline' ? '/dl' : id === 'weekly' ? '/wk' : '/'),
   toggleTopic: id => { colSet.has(id) ? colSet.delete(id) : colSet.add(id); saveCol(); route(); },
   colAll: id => { findSubject(id).topics.forEach(t => colSet.add(t.id)); saveCol(); route(); },
   expAll: id => { findSubject(id).topics.forEach(t => colSet.delete(t.id)); saveCol(); route(); },
@@ -146,7 +146,7 @@ const actions = {
     await flushOutbox().catch(() => {}); localStorage.removeItem('nn_tok'); localStorage.setItem('nn_locked', '1'); pass = ''; viewLogin();   // the salted hash stays so the phone can unlock offline
   },
   openSubject: id => go('/s/' + id),
-  backSubject: id => go(id ? '/s/' + id : '/routine'),
+  backSubject: id => go(id ? '/s/' + id : '/'),
   openSub: id => { const f = findSub(id); go((f.x.locked ? '/v/' : '/e/') + id); },
 
   async addSubject() {

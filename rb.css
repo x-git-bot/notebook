@@ -117,3 +117,10 @@ body.editing .wrap.wide [data-box="topic"]{grid-template-columns:minmax(0,1fr)}
 .hb-g{display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:10px}
 .hb-g i{flex:1;background:var(--line2);border-radius:2px}
 .hb-g i.ok{background:#2e7d4f}
+
+/* exam */
+.ex-card{border:2px solid var(--line2);border-radius:14px;padding:12px;margin:10px 0;background:var(--s1)}
+.ex-card label{display:flex;gap:8px;align-items:center;padding:7px 0}
+.ex-card input[type=number]{width:90px;margin-left:auto;padding:6px;border:2px solid var(--line2);border-radius:8px;background:var(--in);color:var(--tx)}
+.ex-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:8px 0;font-size:20px}
+.ex-yes{color:var(--green)} .ex-no{color:var(--red)}
