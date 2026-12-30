@@ -90,3 +90,14 @@ sw.js
 
 ## Session 6 (30 Dec 2026)
 - Removed Routine, Habits, Shelf tabs (saved server data untouched). Added Exam tab (js/exam.js): timed exam, negative marking, weekly mix, wrong bank 1/3/7/21, result tags/report, question check. CACHE v48.
+
+## Session 4 (30 Dec)
+DONE (not tested in browser/APK): no edit/admin password; no haptics; home: streak/points hidden, subject cards = name + bar; icon Edit/Admin; topic "Take exam" scrolls into view; subject PDF = Drive link only; deadlines: after apply date, exam countdown in red. sw v48.
+Also done (session 4b): exam tab redesign with pickers and wrong bank, KaTeX in exam, study mistakes in wrong bank, MCQ shuffle and title, Drive-only deadline PDFs, spaced/streak/league screens closed. sw v49.
+Open: dead streak/league code not deleted; "tick button for slides" needs the user to say which screen; nothing tested on a phone.
+## Files to upload (add to earlier list)
+js/exam.js js/planner.js rb.css
+
+## Session 4c: faster (exam loads in parallel from saved copy, offline prefetch max every 10 min, non-blocking fonts, short animations), points writes stopped. sw v50. Changed also: index.html.
+
+## Session 4d: green/red tick on PDF rows under a topic (f.done). sw v51. All requested items done.

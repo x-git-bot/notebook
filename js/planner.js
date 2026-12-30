@@ -130,7 +130,7 @@ function routeInner() {
   setNav(k, id);
   if (k === 'learn') return viewLearn();
   if (k === 'me') return viewMe();
-  if (k === 'wk') return go('/prog/spaced');
+  if (['wk', 'prog', 'r'].includes(k)) return go('/');
   if (k === 'exam') return viewExam();
   if (k === 'dl') return viewDeadlines();
   if (k === 'r') return viewRev();

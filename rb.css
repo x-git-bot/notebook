@@ -124,3 +124,6 @@ body.editing .wrap.wide [data-box="topic"]{grid-template-columns:minmax(0,1fr)}
 .ex-card input[type=number]{width:90px;margin-left:auto;padding:6px;border:2px solid var(--line2);border-radius:8px;background:var(--in);color:var(--tx)}
 .ex-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:8px 0;font-size:20px}
 .ex-yes{color:var(--green)} .ex-no{color:var(--red)}
+
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.ex-sq{aspect-ratio:1;border:2px solid var(--line2);border-bottom-width:4px;border-radius:18px;color:#fff;background:#2563c9;font:800 18px var(--head);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:14px}.ex-sq.week{background:#12805c}.ex-sq.bank{background:#b8336a}.ex-sq span{font-size:13px;opacity:.85}
+.ex-node{margin-left:6px}.ex-node .ex-node{margin-left:18px}.ex-node summary{padding:8px 0;cursor:pointer}.ex-q{margin:6px 0 6px 22px}

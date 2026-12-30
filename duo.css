@@ -113,3 +113,7 @@ textarea.code{border-radius:16px;border:2px solid var(--line)}
 .sg{background:var(--s1);border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;padding:14px}.sg b{display:block;font-size:26px;font-weight:900;color:var(--blue)}.sg span{font-weight:800;color:var(--mu);font-size:13px}
 @media(prefers-reduced-motion:reduce){.node.now,.start{animation:none}}
 .okc{padding:2px 9px;border-radius:99px;font-weight:800}
+
+.top{flex-wrap:nowrap}.scard .sbot .snm{margin-bottom:10px}
+
+.enter *{animation-delay:0s!important}.enter>*,.to-home,.from-home{animation-duration:.15s!important}

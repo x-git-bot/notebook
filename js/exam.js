@@ -1,62 +1,74 @@
 /* ---------- exam mode + wrong bank (progress id 'exam') ---------- */
 let exData = null, exRun = null, exTimer = 0;
-const EX_GAP = [1, 3, 7, 21], DAY = 864e5;
+const DAY = 864e5;
 const exSave = () => api('saveProgress', { id: 'exam', data: exData }).catch(e => toast('Save failed: ' + e.message));
 const exMix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const exDue = q => { const b = exData.bank[q.key]; return b && b.due && b.due <= today(); };
-const exAfter = n => ymd(new Date(Date.now() + n * DAY));
 
 async function exQuestions() {
-  const out = [];
-  for (const s of tree.subjects) for (const t of s.topics) for (const x of t.subs) {
-    if (!x.locked) continue;
+  const all = tree.subjects.flatMap(s => s.topics.flatMap(t => t.subs.map(x => ({ s, t, x }))));
+  const got = await Promise.all(all.map(async ({ s, t, x }) => {   // all at once, saved copy first
+    const out = [];
     try {
-      const h = await loadPage(x.id); if (!isNd(h)) continue;
-      for (const n of ndParse(h)) for (const m of n.mcqs) out.push({ ...m, key: x.id + ':' + m.id, sid: s.id, subject: s.name, topic: t.name, fresh: (x.v || 0) > Date.now() - 7 * DAY });
+      const h = await loadPage(x.id); if (!isNd(h)) return out;
+      let p = (await idbGet('prog:' + x.id) || {}).data;
+      if (!p) try { p = (await api('getProgress', { id: x.id })).data; } catch (e) {}
+      p = p || {};
+      for (const n of ndParse(h)) for (const m of n.mcqs) {
+        const key = x.id + ':' + m.id;
+        out.push({ ...m, key, sid: s.id, subject: s.name, tid: t.id, topic: t.name, xid: x.id, sub: x.name, fresh: (x.v || 0) > Date.now() - 7 * DAY, bad: !!(exData.bank[key] || (p[m.id] && p[m.id].w > 0)) });
+      }
     } catch (e) { /* page not saved on this device */ }
-  }
-  return out;
+    return out;
+  }));
+  return got.flat();
+}
+
+function exMath() {   // same KaTeX as the note pages
+  const add = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  if (!document.querySelector('link[href="/katex/katex.min.css"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/katex/katex.min.css">');
+  add('/katex/katex.min.js').then(() => add('/katex/contrib/auto-render.min.js').catch(() => add('/katex/auto-render.min.js'))).then(() => renderMathInElement(app, { throwOnError: false, delimiters: [['$$', '$$', true], ['\\[', '\\]', true], ['\\(', '\\)', false], ['$', '$', false]].map(([left, right, display]) => ({ left, right, display })) })).catch(() => {});
 }
 
 async function viewExam() {
   clearInterval(exTimer);
   app.innerHTML = '<div class="wrap"><h1 class="t">Exam</h1><p>Loading questions…</p></div>';
-  try { const j = await api('getProgress', { id: 'exam' }); exData = j.data || {}; } catch (e) { exData = {}; }
+  try { exData = (await api('getProgress', { id: 'exam' })).data || {}; } catch (e) { exData = {}; }
   exData.bank = exData.bank || {}; exData.hist = exData.hist || [];
   const all = await exQuestions();
-  if (location.hash !== '#/exam') return;
-  const due = all.filter(exDue), flagged = all.filter(q => (exData.bank[q.key] || {}).flag);
-  const subs = tree.subjects.filter(s => all.some(q => q.sid === s.id));
-  const seen = {}, issues = [];
-  for (const q of all) {
-    if (new Set(q.o).size < q.o.length) issues.push(q.subject + ': repeated option in “' + q.q + '”');
-    if (seen[q.q]) issues.push(q.subject + ': duplicate question “' + q.q + '”'); seen[q.q] = 1;
-  }
-  flagged.forEach(q => issues.push(q.subject + ': reported “' + q.q + '”'));
-  app.innerHTML = `<div class="wrap"><h1 class="t">Exam</h1>
-    <p>${all.length} MCQs · ${due.length} due in wrong bank</p>
-    <div class="ex-card"><b>Subjects</b>${subs.map(s => `<label><input type="checkbox" class="exs" value="${esc(s.id)}" checked> ${esc(s.name)}</label>`).join('')}
-    <label>Questions <input id="exn" type="number" value="50" min="1"></label>
-    <label>Minutes <input id="exm" type="number" value="30" min="1"></label>
-    <label>Minus per wrong <input id="exneg" type="number" value="0.5" step="0.25" min="0"></label></div>
-    <button class="btn" id="exgo">Start exam</button>
-    <button class="btn ghost" id="exweek">Weekly exam</button>
-    <button class="btn ghost" id="exbank">Wrong bank (${due.length})</button>
-    ${exData.hist.length ? '<h3>Last results</h3>' + exData.hist.slice(-8).reverse().map(h => `<p>${h.d}: <b>${h.score}/${h.total}</b></p>`).join('') : ''}
-    ${issues.length ? `<details><summary>Check questions (${issues.length})</summary>${issues.slice(0, 40).map(i => `<p>${esc(i)}</p>`).join('')}</details>` : ''}</div>`;
+  if (location.hash === '#/exam') exHome(all);
+}
+
+function exHome(all) {
+  const card = (id, name, n) => `<button class="ex-sq ${id}" data-m="${id}"><b>${name}</b><span>${n}</span></button>`;
+  app.innerHTML = `<div class="wrap"><h1 class="t">Exam</h1><div class="ex-grid">${card('start', 'Start exam', all.length)}${card('week', 'Weekly exam', all.filter(q => q.fresh).length + ' new')}${card('bank', 'Wrong bank', all.filter(q => q.bad).length)}</div>
+    ${exData.hist.length ? '<h3>Last results</h3>' + exData.hist.slice(-8).reverse().map(h => `<p>${h.d}: <b>${h.score}/${h.total}</b></p>`).join('') : ''}</div>`;
+  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => exPick(all, b.dataset.m));
+}
+
+function exPick(all, mode) {
+  const src = mode === 'bank' ? all.filter(q => q.bad) : all;
+  const group = (list, k) => [...list.reduce((m, q) => m.set(q[k], [...(m.get(q[k]) || []), q]), new Map()).values()];
+  const box = (name, n, inner) => `<details class="ex-node"><summary><input type="checkbox" checked> ${esc(name)} <small>${n}</small></summary>${inner}</details>`;
+  const list = l => mode === 'bank' ? l.map(q => `<p class="ex-q">${ndTxt(q.q)}<br><span class="ex-yes">${ndTxt(q.o[q.a])}</span></p>`).join('') : '';
+  const html = group(src, 'sid').map(a => box(a[0].subject, a.length, group(a, 'tid').map(b => box(b[0].topic, b.length, group(b, 'xid').map(c => box(c[0].sub, c.length, `<i data-x="${esc(c[0].xid)}"></i>` + list(c))).join(''))).join(''))).join('');
+  app.innerHTML = `<div class="wrap"><button class="back" id="exb">← Exam</button><h1 class="t">${{ start: 'Start exam', week: 'Weekly exam', bank: 'Wrong bank' }[mode]}</h1>
+    <div class="ex-card">${html || 'No questions here yet.'}</div>
+    <div class="ex-card"><label>Questions <input id="exn" type="number" value="50" min="1"></label><label>Minutes <input id="exm" type="number" value="30" min="1"></label><label>Minus per wrong <input id="exneg" type="number" value="0.5" step="0.25" min="0"></label></div>
+    <button class="btn" id="exgo">Start</button></div>`;
+  app.querySelectorAll('.ex-node > summary input').forEach(c => c.onclick = e => {
+    e.stopPropagation();
+    c.closest('details').querySelectorAll('input').forEach(k => k.checked = c.checked);
+    for (let d = c.closest('details').parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.querySelector('input').checked = [...d.querySelectorAll('details input')].some(k => k.checked);
+  });
   const val = id => +document.getElementById(id).value || 0;
-  const pool = () => { const on = [...document.querySelectorAll('.exs:checked')].map(c => c.value); return all.filter(q => on.includes(q.sid)); };
-  document.getElementById('exgo').onclick = () => exStart(exMix(pool()).slice(0, val('exn')), val('exm'), val('exneg'));
-  document.getElementById('exbank').onclick = () => exStart(exMix(due), val('exm'), val('exneg'));
-  document.getElementById('exweek').onclick = () => {
-    const p = pool(), n = val('exn'), picked = new Set();
-    const take = (list, k) => exMix(list.filter(q => !picked.has(q.key))).slice(0, Math.max(0, k)).forEach(q => picked.add(q.key));
-    take(p.filter(q => q.fresh), Math.round(n * .6));
-    take(p.filter(exDue), Math.round(n * .25));
-    take(p.filter(q => !q.fresh), n - picked.size);
-    take(p, n - picked.size);
-    exStart(exMix(p.filter(q => picked.has(q.key))), val('exm'), val('exneg'));
+  document.getElementById('exb').onclick = () => exHome(all);
+  document.getElementById('exgo').onclick = () => {
+    const on = new Set([...app.querySelectorAll('i[data-x]')].filter(i => i.closest('details').querySelector('input').checked).map(i => i.dataset.x));
+    let p = exMix(src.filter(q => on.has(q.xid)));
+    if (mode === 'week') p.sort((a, b) => (b.fresh * 2 + b.bad) - (a.fresh * 2 + a.bad));
+    exStart(exMix(p.slice(0, val('exn'))), val('exm'), val('exneg'));
   };
+  exMath();
 }
 
 function exStart(list, mins, neg) {
@@ -64,7 +76,7 @@ function exStart(list, mins, neg) {
   const run = exRun = { list, neg, ans: {}, start: Date.now(), end: Date.now() + mins * 60000 };
   app.innerHTML = `<div class="wrap"><div class="ex-top"><b id="exclock"></b><button class="btn" id="exsub">Submit</button></div>
     ${list.map((q, i) => `<div class="ex-card"><p><b>${i + 1}.</b> ${ndTxt(q.q)}</p>${q.o.map((o, k) => `<label><input type="radio" name="ex${i}" value="${k}"> <span>${ndTxt(o)}</span></label>`).join('')}</div>`).join('')}</div>`;
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); exMath();
   app.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => { run.ans[r.name.slice(2)] = +r.value; });
   document.getElementById('exsub').onclick = async () => {
     const left = list.length - Object.keys(run.ans).length;
@@ -90,10 +102,9 @@ function exFinish(run) {
     const a = run.ans[i], b = exData.bank[q.key];
     if (a === q.a) {
       right++;
-      if (b && exDue(q)) { b.step++; if (b.step < EX_GAP.length) b.due = exAfter(EX_GAP[b.step]); else if (b.flag) b.due = ''; else delete exData.bank[q.key]; }
       return;
     }
-    if (a != null) { wrong++; exData.bank[q.key] = { ...b, step: 0, due: exAfter(1) }; }
+    if (a != null) { wrong++; exData.bank[q.key] = { ...b, w: ((b && b.w) || 0) + 1 }; }
     bad.push({ q, a }); weak[q.topic] = (weak[q.topic] || 0) + 1;
   });
   const score = +(right - wrong * run.neg).toFixed(2), mins = Math.round((Date.now() - run.start) / 60000);
@@ -105,11 +116,11 @@ function exFinish(run) {
     ${bad.map(({ q, a }, i) => `<div class="ex-card"><p>${ndTxt(q.q)}</p><p class="ex-no">Yours: ${a == null ? 'skipped' : ndTxt(q.o[a])}</p><p class="ex-yes">Correct: ${ndTxt(q.o[q.a])}</p>${q.e ? `<p>${ndTxt(q.e)}</p>` : ''}
       ${a == null ? '' : ['Didn’t know', 'Confused', 'Careless'].map(t => `<button class="btn ghost mini" data-i="${i}" data-tag="${t}">${t}</button>`).join('')}
       <button class="btn ghost mini" data-i="${i}" data-flag="1">Report answer</button></div>`).join('')}</div>`;
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); exMath();
   document.getElementById('exback').onclick = () => viewExam();
   const re = document.getElementById('exre'); if (re) re.onclick = () => exStart(exMix(bad.map(x => x.q)), Math.max(1, bad.length), run.neg);
   app.querySelectorAll('[data-i]').forEach(btn => btn.onclick = () => {
-    const key = bad[btn.dataset.i].q.key, b = exData.bank[key] || (exData.bank[key] = { step: 0, due: '' });
+    const key = bad[btn.dataset.i].q.key, b = exData.bank[key] || (exData.bank[key] = {});
     if (btn.dataset.flag) b.flag = 1; else b.tag = btn.dataset.tag;
     exSave(); toast('Saved');
   });

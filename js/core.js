@@ -194,9 +194,9 @@ async function loadPage(id) {
   try { const j = await api('getPage', { id }); await idbSet('page:' + id, { html: j.html, v }); return j.html; }
   catch (e) { if (c) return c.html; throw e; }
 }
-let pf = false;
+let pf = false, pfAt = 0;
 async function prefetchAll() {
-  if (pf || !navigator.onLine) return; pf = true;
+  if (pf || !navigator.onLine || Date.now() - pfAt < 6e5) return; pf = true; pfAt = Date.now();   // at most every 10 minutes
   const subs = tree.subjects.flatMap(s => s.topics.flatMap(t => t.subs)).concat(tree.routine ? [{ id: 'routine' }] : []).filter(x => x.id === 'routine' ? tree.routine.locked : x.locked);
   let n = 0, bad = 0; setOff(`Saving offline 0/${subs.length}`);
   for (let i = 0; i < subs.length; i += 3)
@@ -299,7 +299,6 @@ function viewHome() {
     <div class="top"><div class="logo">${markSvg()}<span>Job Insights</span></div>
       ${topCtl()}</div>
     <div class="label" style="margin:-6px 2px 4px">${greet()} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div>
-    ${progStrip()}
     <div class="sec">Subjects<em>${tree.subjects.length}</em></div>
     ${list ? `<div class="sgrid" data-box="subject">${list}</div>` : `<div class="empty">No subjects yet.<br>Add one to start organising your notes.</div>`}
     <button class="add" data-a="addSubject">+ Add subject</button></div>`;
@@ -332,7 +331,7 @@ function viewSubject(sid) {
     <button class="back" data-a="home">← Subjects</button>
     <h1 class="t">${esc(s.name)}</h1>
     <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn ghost mini" data-a="dlSubject" data-id="${s.id}">Download subject</button></div>
-    <div class="label" style="margin:20px 2px 12px;display:flex;justify-content:space-between"><span>Topics</span><span><span data-a="colAll" data-id="${s.id}" style="cursor:pointer">Collapse all</span> · <span data-a="expAll" data-id="${s.id}" style="cursor:pointer">Expand all</span></span></div>
+    <div class="label" style="margin:20px 2px 12px;display:flex;justify-content:space-between"><span>Topics</span><span><span class="btn ghost mini" data-a="colAll" data-id="${s.id}">Collapse all</span> · <span class="btn ghost mini" data-a="expAll" data-id="${s.id}">Expand all</span></span></div>
     ${s.topics.length ? `<div data-box="topic">${topics}</div>` : `<div class="empty">No topics yet.<br>Add a topic to group your sub topics.</div>`}
     <button class="add" data-a="addTopic" data-id="${s.id}">+ Add topic</button></div>`;
 }
@@ -401,7 +400,7 @@ async function viewPage(id) {
   try {
     const [pgHtml, pr] = await Promise.all([loadPage(id), api('getProgress', { id })]);
     cur = { id, frame: 'fr', prog: pr.data || {}, save: true }; updStat();
-    document.getElementById('fr').srcdoc = wrap(pgHtml || '<p style="font-family:sans-serif;padding:20px">Empty page.</p>');
+    document.getElementById('fr').srcdoc = wrap(pgHtml || '<p style="font-family:sans-serif;padding:20px">Empty page.</p>').replace(/<h1>[\s\S]*?<\/h1>/, m => { let n = ''; for (const s of tree.subjects) for (const t of s.topics) for (const x of t.subs) if (x.id === id) n = t.name + ' › ' + x.name; return n ? `<h1>${esc(n)}</h1>` : m; });
   }
   catch (e) { toast(e.message); }
 }

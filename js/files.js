@@ -23,6 +23,7 @@ function fileRows(t) {
     <span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'} ${f.no}</span>
     <div class="nm">${esc(f.name)}<small><span>${f.url ? 'Google Drive' : fmtSize(f.size)}</span></small></div>
     ${f.url ? '' : `<button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button>`}
+    ${role === 'user' ? '' : `<button class="tick ${f.done ? 'ok' : 'no'}" data-a="fileTick" data-id="${f.id}" aria-label="Completed" aria-pressed="${!!f.done}">${f.done ? '✓' : '✗'}</button>`}
     <button class="ic ted" data-a="rowEdit" data-kind="File" data-id="${f.id}">${ic('edit')}</button></div>`).join('')}</div>`;
 }
 let upEl = null;
@@ -192,20 +193,10 @@ function pickPdf(tid) {
   inp.click();
 }
 Object.assign(actions, {
-  addFile(tid) {
-    const m = document.createElement('div'); m.className = 'modal';
-    m.innerHTML = `<div class="box" style="max-width:300px"><div class="seg" style="flex-direction:column;margin:0">
-      <button class="btn ghost" id="p1" style="width:100%;padding:14px">Upload from phone</button>
-      <button class="btn ghost" id="p2" style="width:100%;padding:14px">Google Drive link</button>
-      <button class="btn ghost" id="mc" style="width:100%;padding:14px">Cancel</button></div></div>`;
-    document.body.appendChild(m);
-    m.querySelector('#mc').onclick = () => m.remove();
-    m.querySelector('#p1').onclick = () => { m.remove(); pickPdf(tid); };
-    m.querySelector('#p2').onclick = () => { m.remove(); addDriveLink(tid); };
-    m.onclick = e => { if (e.target === m) m.remove(); };
-  },
+  addFile(tid) { addDriveLink(tid); },
+  async fileTick(id) { const h = findFile(id); if (!h) return; h.f.done = !h.f.done; await persist(); route(); },
   openFile(id) {
-    const h = findFile(id); if (!h) return;
+    const h = findFile(id) || (f => f && { f })(dlList().flatMap(d => d.files || []).find(f => f.id === id)); if (!h) return;
     if (h.f.url) return void window.open(h.f.url, '_blank', 'noopener');   // opens in Drive, nothing is saved
     if (h.f.mime === 'application/pdf' && nativePdf()) return void openOutside(h.f);
     go('/f/' + id);

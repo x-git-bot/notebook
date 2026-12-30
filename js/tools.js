@@ -75,10 +75,10 @@ const topCtl = () => role === 'user'
   <button class="cb th" data-a="theme" title="Light / dark">${ic(resolvedTheme() === 'light' ? 'moon' : 'sun')}</button><span class="sep"></span>
   <button class="cb out" data-a="logout" title="Log out">${ic('power')}</button></div></div>`
   : `<div style="display:flex;align-items:center;gap:8px"><span class="sync" id="off" data-a="prefetch"></span><div class="ctl">
-  <button class="cb ed ${editing ? 'on' : ''}" data-a="toggleEdit" title="Edit everything">${editing ? 'Done' : 'Edit'}</button><span class="sep"></span>
+  <button class="cb ed ${editing ? 'on' : ''}" data-a="toggleEdit" title="Edit everything">${editing ? 'Done' : ic('edit')}</button><span class="sep"></span>
   <button class="cb ${syncing ? 'spin' : ''}" data-a="syncNow" title="Sync (auto every minute)">${ic('sync')}</button><span class="sep"></span>
   <button class="cb th" data-a="theme" title="Light / dark">${ic(resolvedTheme() === 'light' ? 'moon' : 'sun')}</button><span class="sep"></span>
-  <button class="cb adm" data-a="adminMenu" title="Admin: add notes, backup, restore">Admin</button></div></div>`;
+  <button class="cb adm" data-a="adminMenu" title="Admin: add notes, backup, restore"><svg class="si" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></button></div></div>`;
 async function syncNow(silent) {
   if (syncing || !pass || !navigator.onLine) return;
   const k = (location.hash.split('/')[1] || '');

@@ -12,11 +12,7 @@ const ptsLoad = () => ptsP || (ptsP = (async () => {
   if (!ptsOk) ptsP = null;   // not signed in / offline: try again later; until then points are kept on this phone only
   return d;
 })());
-async function ptAdd() {
-  const d = await ptsLoad(), k = today(); d[k] = (d[k] || 0) + 1; idbSet('pts', { d });
-  if (!ptsOk) return;
-  clearTimeout(ptsT); ptsT = setTimeout(() => { ptsT = null; api('saveProgress', { id: 'points', data: d }).catch(() => {}); }, 2500);
-}
+async function ptAdd() {}   // points removed
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'hidden' || !ptsT || !pts) return;
   clearTimeout(ptsT); ptsT = null; queue('saveProgress', { id: 'points', data: pts });
@@ -183,7 +179,6 @@ function lgInit() {   // swipeable badges: the middle one grows, the card takes 
     if (best === cur) return;
     bs[cur].classList.remove('sel'); cur = best; bs[cur].classList.add('sel');
     card.style.setProperty('--lc', LG[cur].c[1]); document.getElementById('lginfo').innerHTML = lgInfo(cur);
-    if (navigator.vibrate) navigator.vibrate(8);
   };
   row.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true });
   row.scrollLeft = lgLeft(row, bs[cur]); frame();
@@ -231,11 +226,8 @@ function subjCards() {
   return tree.subjects.map(s => {
     const tc = s.topics.length, dn = s.topics.filter(topicDone).length, ids = subIdsOfSubject(s), pd = s.topics.reduce((c, t) => c + doneN(t), 0), f = ids.length ? pd / ids.length : 0;
     return `<div class="scard drag-item" style="--n:${n++};--h:${tileOf(s.name)}" data-type="subject" data-a="openSubject" data-id="${s.id}">
-      <div class="sph">${esc(Array.from(s.name.trim())[0] || '?').toUpperCase()}</div><img class="simg" alt="" data-sid="${s.id}" hidden>
-      <div class="sshade"></div>
       <div class="stop"><button class="ic grip" data-a="noop">${ic('grip')}</button><span><button class="ic" data-a="rowEdit" data-kind="Subject" data-id="${s.id}">${ic('edit')}</button></span></div>
       <div class="sbot"><div class="snm">${esc(s.name)}</div>
-        <div class="sst"><span>${tc} topic${tc === 1 ? '' : 's'}</span><span class="${dn ? 'okc' : ''}">${dn} done</span><span>${Math.round(f * 100)}%</span></div>
         <div class="meter sm2"><i class="${f >= 1 ? 'ok' : ''}" style="--f:${f.toFixed(3)}"></i></div></div></div>`;
   }).join('');
 }

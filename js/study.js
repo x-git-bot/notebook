@@ -109,7 +109,7 @@ function dlForm(id) {
     if (!id) q('#dlT').focus();
   });
 }
-const dlFiles = d => (d.files || []).length ? `<div class="dlfs">${d.files.map(f => `<div class="dlf"><span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span><div class="nm" data-a="openFile" data-id="${f.id}">${esc(f.name)}<small>${fmtSize(f.size)}</small></div><button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button></div>`).join('')}</div>` : '';
+const dlFiles = d => (d.files || []).length ? `<div class="dlfs">${d.files.map(f => `<div class="dlf"><span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span><div class="nm" data-a="openFile" data-id="${f.id}">${esc(f.name)}<small>${f.url ? 'Google Drive' : fmtSize(f.size)}</small></div>${f.url ? '' : `<button class="btn ghost mini" data-a="dlFile" data-id="${f.id}">Download</button>`}</div>`).join('')}</div>` : '';
 async function dlUpload(did, list) {
   const d = dlList().find(x => x.id === did); if (!d) return;
   if (!navigator.onLine) return toast('Connect to the internet to add files');
@@ -131,7 +131,7 @@ async function dlUpload(did, list) {
   }
   upEnd(); if (ok) { toast(ok === 1 ? 'File added' : ok + ' files added'); if (location.hash === '#/dl') viewDeadlines(); }
 }
-const dlCls = ms => ms <= 0 ? 'bad' : ms < 86400000 ? 'warn' : 'ok';
+const dlCls = ms => ms <= 0 ? 'bad' : 'ok';
 const dlD = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
 const payChip = d => d.pay ? `<span class="chip pay ${d.pay === 'paid' ? 'ok' : 'late'}">${d.pay === 'paid' ? 'Paid' : 'Pending'}${d.amt ? ' · ' + esc(d.amt) : ''}</span>` : '';
 let dlAdm = [];
@@ -146,7 +146,8 @@ function viewDeadlines() {
   const rows = list.map(d => {
     const due = dlDue(d), ms = due === null ? null : due - now, r = DL_REM.find(x => x[0] === d.rem), open = dlOpen.has(d.id), nf = (d.files || []).length;
     const when = due === null ? 'No date' : new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (d.time ? ' · ' + d.time : '');
-    return `<div class="card dlc ${open ? 'open' : ''}"><button type="button" class="dl-h" data-a="dlToggle" data-id="${d.id}"><div class="dl-t"><div class="nm">${esc(d.title)}</div><div class="dl-cols"><span>${payChip(d) || '—'}</span><span>Apply by<b>${dlD(d.date)}</b></span><span>Exam<b>${dlD(d.exam)}</b></span></div></div>${ms === null ? '' : `<div class="left ${dlCls(ms)}" data-due="${due}">${dlLeft(ms)}</div>`}<svg class="dl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    const xm = d.exam ? new Date(d.exam + 'T23:59:59').getTime() : 0, ux = ms !== null && ms <= 0 && xm > now;
+    return `<div class="card dlc ${open ? 'open' : ''}"><button type="button" class="dl-h" data-a="dlToggle" data-id="${d.id}"><div class="dl-t"><div class="nm">${esc(d.title)}</div><div class="dl-cols"><span>${payChip(d) || '—'}</span><span>Apply by<b>${dlD(d.date)}</b></span><span>Exam<b>${dlD(d.exam)}</b></span></div></div>${ms === null ? '' : `<div class="left ${ux ? 'bad' : dlCls(ms)}" data-due="${ux ? xm : due}" ${ux ? 'data-x="1"' : ''}>${ux ? 'Exam: ' : ''}${dlLeft(ux ? xm - now : ms)}</div>`}<svg class="dl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     ${open ? `<div class="dl-b"><div class="dl-kv"><span>Application deadline</span><b>${when}</b></div><div class="dl-kv"><span>Exam date</span><b>${dlD(d.exam)}</b></div>${d.pay ? `<div class="dl-kv"><span>Payment</span><b>${payChip(d)}</b></div>` : ''}${r && r[0] && due !== null ? `<div class="dl-kv"><span>Reminder</span><b>${r[1]}</b></div>` : ''}${d.adm ? (d.pay ? `<button class="btn ghost mini" data-a="dlMyPay" data-id="${d.id}">${d.pay === 'paid' ? 'Mark pending' : 'I have paid'}</button>` : '') : `${dlFiles(d)}<div class="row" style="justify-content:flex-start;gap:8px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}" style="color:var(--red)">Delete</button></div>`}</div>` : ''}</div>`;
   }).join('');
   app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Deadlines</h1></div>
@@ -156,7 +157,7 @@ function viewDeadlines() {
 }
 function dlTick() {
   const now = Date.now();
-  document.querySelectorAll('.left[data-due]').forEach(el => { const ms = +el.dataset.due - now; el.textContent = dlLeft(ms); el.className = 'left ' + dlCls(ms); });
+  document.querySelectorAll('.left[data-due]').forEach(el => { const ms = +el.dataset.due - now; el.textContent = (el.dataset.x ? 'Exam: ' : '') + dlLeft(ms); el.className = 'left ' + (el.dataset.x ? 'bad' : dlCls(ms)); });
   let ch = false;
   dlList().forEach(d => {
     const due = dlDue(d); if (!d.rem || d.fired || due === null) return;
@@ -180,10 +181,13 @@ Object.assign(actions, {
   async dlMyPay(id) { const m = studyLog.mypay || (studyLog.mypay = {}); m[id] = m[id] === 'paid' ? 'pending' : 'paid'; await saveSL(); viewDeadlines(); },
   async dlPay(id) { const o = dlList().find(x => x.id === id); if (!o) return; o.pay = o.pay === 'paid' ? 'pending' : 'paid'; await saveSL(); viewDeadlines(); },
   dlToggle: id => { dlOpen.has(id) ? dlOpen.delete(id) : dlOpen.add(id); viewDeadlines(); },
-  dlAttach(id) {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'application/pdf,image/*';
-    inp.onchange = () => { const l = [...inp.files]; if (l.length) dlUpload(id, l); };
-    inp.click();
+  async dlAttach(id) {
+    const url = String(await ask({ title: 'Google Drive link', ok: 'Next', msg: 'In Drive: Share → Copy link, then paste it here.' }) || '').trim();
+    if (!url) return;
+    if (!/^https:\/\/(drive|docs)\.google\.com\//.test(url)) return toast('That is not a Google Drive link');
+    const name = await ask({ title: 'PDF name', ok: 'Add' }), d = dlList().find(x => x.id === id); if (!name || !d) return;
+    (d.files || (d.files = [])).push({ id: uid(), name, mime: 'application/pdf', url, size: 0, n: 0 });
+    await saveSL(); viewDeadlines();
   },
   async dlDel(id) { if (!await ask({ title: 'Delete deadline?', input: false, ok: 'Delete', danger: true })) return; { const o = dlList().find(x => x.id === id); if (o && o.files) dropFiles(o.files.map(f => ({ id: f.id, n: f.n }))); } studyLog.deadlines = dlList().filter(x => x.id !== id); await saveSL(); viewDeadlines(); },
   dlSort: () => { dlOrder = dlOrder === 'asc' ? 'desc' : 'asc'; localStorage.setItem('nn_dlsort', dlOrder); viewDeadlines(); }
