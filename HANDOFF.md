@@ -101,3 +101,14 @@ js/exam.js js/planner.js rb.css
 ## Session 4c: faster (exam loads in parallel from saved copy, offline prefetch max every 10 min, non-blocking fonts, short animations), points writes stopped. sw v50. Changed also: index.html.
 
 ## Session 4d: green/red tick on PDF rows under a topic (f.done). sw v51. All requested items done.
+
+## Session 6: redesign from "Job Insights redesign.pdf" (30 Dec 2026). Cache now v52.
+Done: empty tick for unfinished sub topics; "Continue" card on Home; original Pata icon (old Pikachu removed); reduced motion.
+Changed: js/core.js, rb.css, duo.css, sw.js, icons/*, android-app/assets/logo.png. Only syntax checked.
+Remaining, in this order (PDF page):
+1. DONE (cache v53): Practise button, Check, feedback sheet, lesson complete (js/nd.js ndPractice). Notes saved as old HTML do not get it.
+2. DONE (cache v54): exam steppers + presets, one question per screen, flags, question map, history bars. Not done: score ring on result, topic picker restyle.
+3. DONE (cache v55): deadline countdown badges, three payment buttons.
+4. DONE (cache v56): skeleton loading, mascot empty state, "Keep it" on delete, offline chip, desktop next-deadline card. Dark mode new screens not visually checked. No wrong-bank card in desktop panel.
+5. DONE (cache v57): bottom sheets on phones, topic card progress/gold. Admin already had numbered steps; editor unchanged. Next: fix what the user finds after deploying.
+Parked ideas (p23-24): only if the user asks.

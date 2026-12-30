@@ -71,6 +71,13 @@ function dlLeft(ms) {
   const t = d ? `${d}d ${h}h` : h ? `${h}h ${mi}m` : `${mi}m`;
   return ms <= 0 ? 'Overdue ' + t : t + ' left';
 }
+// Countdown badge: days (or hours on the last day) with a colour for urgency.
+function dlBadge(ms, exam) {
+  if (ms <= 0) return '<b>!</b><small>Overdue</small>';
+  const h = Math.ceil(ms / 36e5), n = h > 24 ? Math.ceil(ms / 864e5) : h, u = h > 24 ? (n === 1 ? 'day' : 'days') : (n === 1 ? 'hour' : 'hours');
+  return `<b>${n}</b><small>${exam ? 'exam in ' + u : u + ' left'}</small>`;
+}
+const dlTone = (ms, exam) => ms <= 0 ? 'over' : exam ? 'exam' : ms <= 7 * 864e5 ? 'soon' : 'later';
 function dlForm(id) {
   const e = dlList().find(x => x.id === id) || {};
   const opts = DL_REM.map(r => `<option value="${r[0]}"
@@ -87,12 +94,14 @@ function dlForm(id) {
       <label class="mu sm">Exam date<input type="date" id="dlX" value="${e.exam || ''}"></label>
       <div class="fld"><button type="button" class="btn ghost mini" id="dlC">No date</button></div>
       <div class="fld"><select id="dlR">${opts}</select></div>
-      <div class="fld"><select id="dlP"><option value="">No payment</option><option value="pending" ${e.pay === 'pending' ? 'selected' : ''}>Payment pending</option><option value="paid" ${e.pay === 'paid' ? 'selected' : ''}>Payment done</option></select><input id="dlA" placeholder="Amount (optional)" maxlength="20" value="${esc(e.amt || '')}"></div>
+      <div class="dl-pay">${[['', 'None'], ['pending', 'Pending'], ['paid', 'Done']].map(([v, l]) => `<button type="button" data-pay="${v}" aria-pressed="${(e.pay || '') === v}">${l}</button>`).join('')}</div>
+      <div class="fld"><select id="dlP" hidden><option value="">No payment</option><option value="pending" ${e.pay === 'pending' ? 'selected' : ''}>Payment pending</option><option value="paid" ${e.pay === 'paid' ? 'selected' : ''}>Payment done</option></select><input id="dlA" placeholder="Amount (optional)" maxlength="20" value="${esc(e.amt || '')}"></div>
       ${(e.files || []).length ? `<div class="dlrm">${e.files.map(f => `<div class="dlf" data-fid="${f.id}"><span class="fico">${f.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span><div class="nm">${esc(f.name)}</div><button class="btn ghost mini" data-rm="${f.id}">Remove</button></div>`).join('')}</div>` : ''}
       <div class="row"><button class="btn ghost" id="mc">Cancel</button>
       <button class="btn" id="mo">${id ? 'Update' : 'Add'}</button></div></div>`;
     document.body.appendChild(d);
     const q = k => d.querySelector(k), close = v => { d.remove(); res(v); };
+    d.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => { q('#dlP').value = b.dataset.pay; d.querySelectorAll('[data-pay]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
     q('#mc').onclick = () => close(null);
     q('#dlC').onclick = () => { q('#dlD').value = ''; q('#dlM').value = ''; };
     d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const r = b.closest('.dlf'); r.classList.toggle('gone'); b.textContent = r.classList.contains('gone') ? 'Undo' : 'Remove'; });
@@ -147,7 +156,7 @@ function viewDeadlines() {
     const due = dlDue(d), ms = due === null ? null : due - now, r = DL_REM.find(x => x[0] === d.rem), open = dlOpen.has(d.id), nf = (d.files || []).length;
     const when = due === null ? 'No date' : new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (d.time ? ' · ' + d.time : '');
     const xm = d.exam ? new Date(d.exam + 'T23:59:59').getTime() : 0, ux = ms !== null && ms <= 0 && xm > now;
-    return `<div class="card dlc ${open ? 'open' : ''}"><button type="button" class="dl-h" data-a="dlToggle" data-id="${d.id}"><div class="dl-t"><div class="nm">${esc(d.title)}</div><div class="dl-cols"><span>${payChip(d) || '—'}</span><span>Apply by<b>${dlD(d.date)}</b></span><span>Exam<b>${dlD(d.exam)}</b></span></div></div>${ms === null ? '' : `<div class="left ${ux ? 'bad' : dlCls(ms)}" data-due="${ux ? xm : due}" ${ux ? 'data-x="1"' : ''}>${ux ? 'Exam: ' : ''}${dlLeft(ux ? xm - now : ms)}</div>`}<svg class="dl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    return `<div class="card dlc ${open ? 'open' : ''}"><button type="button" class="dl-h" data-a="dlToggle" data-id="${d.id}"><div class="dl-t"><div class="nm">${esc(d.title)}</div><div class="dl-cols"><span>${payChip(d) || '—'}</span><span>Apply by<b>${dlD(d.date)}</b></span><span>Exam<b>${dlD(d.exam)}</b></span></div></div>${ms === null ? '' : `<div class="left dl-badge ${dlTone(ux ? xm - now : ms, ux)}" data-due="${ux ? xm : due}" ${ux ? 'data-x="1"' : ''}>${dlBadge(ux ? xm - now : ms, ux)}</div>`}<svg class="dl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     ${open ? `<div class="dl-b"><div class="dl-kv"><span>Application deadline</span><b>${when}</b></div><div class="dl-kv"><span>Exam date</span><b>${dlD(d.exam)}</b></div>${d.pay ? `<div class="dl-kv"><span>Payment</span><b>${payChip(d)}</b></div>` : ''}${r && r[0] && due !== null ? `<div class="dl-kv"><span>Reminder</span><b>${r[1]}</b></div>` : ''}${d.adm ? (d.pay ? `<button class="btn ghost mini" data-a="dlMyPay" data-id="${d.id}">${d.pay === 'paid' ? 'Mark pending' : 'I have paid'}</button>` : '') : `${dlFiles(d)}<div class="row" style="justify-content:flex-start;gap:8px"><button class="btn ghost mini" data-a="dlEdit" data-id="${d.id}">Edit</button><button class="btn ghost mini" data-a="dlAttach" data-id="${d.id}">Upload</button><button class="btn ghost mini" data-a="dlDel" data-id="${d.id}" style="color:var(--red)">Delete</button></div>`}</div>` : ''}</div>`;
   }).join('');
   app.innerHTML = `<div class="wrap"><div class="top"><h1 class="t" style="margin:0">Deadlines</h1></div>
@@ -157,7 +166,7 @@ function viewDeadlines() {
 }
 function dlTick() {
   const now = Date.now();
-  document.querySelectorAll('.left[data-due]').forEach(el => { const ms = +el.dataset.due - now; el.textContent = (el.dataset.x ? 'Exam: ' : '') + dlLeft(ms); el.className = 'left ' + (el.dataset.x ? 'bad' : dlCls(ms)); });
+  document.querySelectorAll('.left[data-due]').forEach(el => { const ms = +el.dataset.due - now; el.innerHTML = dlBadge(ms, el.dataset.x); el.className = 'left dl-badge ' + dlTone(ms, el.dataset.x); });
   let ch = false;
   dlList().forEach(d => {
     const due = dlDue(d); if (!d.rem || d.fired || due === null) return;

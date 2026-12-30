@@ -98,10 +98,59 @@ function ndSection(s) {
   const tb = s.table ? `<div style="overflow-x:auto"><table>${s.table.head.length ? `<tr>${s.table.head.map(h => `<th>${ndTxt(h)}</th>`).join('')}</tr>` : ''}${s.table.rows.map(r => `<tr>${r.map(c => `<td>${ndTxt(c)}</td>`).join('')}</tr>`).join('')}</table></div>` : '';
   return `<section class="note">${s.h ? `<h2>${ndTxt(s.h)}</h2>` : ''}${s.text ? `<p>${ndTxt(s.text)}</p>` : ''}${s.pre ? `<pre style="white-space:pre-wrap;font:inherit;margin:0">${esc(s.pre)}</pre>` : ''}${s.points && s.points.length ? `<ul>${s.points.map(li).join('')}</ul>` : ''}${tb}</section>`;
 }
+// Practice: one question, pick, Check, feedback sheet, lesson complete. Runs inside the note page.
+function ndPractice() {
+  var p = null, oldBar = bar, oldRender = render;
+  var css = document.createElement('style');
+  css.textContent = '.pbar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 16px}.pbar i{display:block;height:100%;background:#58cc02;transition:width .6s}'
+    + '.pbtn{display:block;width:100%;margin-top:12px;min-height:50px;border:0;border-bottom:4px solid #1899d6;border-radius:16px;background:#1cb0f6;color:#fff;font:900 15px Nunito,sans-serif;cursor:pointer}.pbtn:disabled{opacity:.4}'
+    + '.psheet{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:16px;max-height:55vh;overflow:auto;background:#d7ffb8;color:#245200}.psheet.no{background:#ffdfe0;color:#8f1414}.psheet h2{margin:0 0 4px}.ppad{height:55vh}';
+  document.head.appendChild(css);
+  bar = function () {
+    oldBar();
+    if (!p && !ex) document.querySelector('#bar').insertAdjacentHTML('beforeend', '<button class="tab go" data-prac="1">Practise</button>');
+  };
+  render = function () { return p && !ex ? draw() : oldRender(); };
+  function start(ids) { if (!ids.length) return; p = { ids: ids, i: 0, sel: null, done: false, miss: [], t0: Date.now() }; draw(); scrollTo(0, 0); }
+  function draw() {
+    var box = document.querySelector('#qs'), n = p.ids.length;
+    document.querySelector('#bar').innerHTML = '<button class="tab" data-pq="1">Close</button>';
+    if (p.i >= n) {
+      var right = n - p.miss.length;
+      box.innerHTML = '<div class="res"><h2>Lesson complete!</h2><div class="rg"><span><b class="g">' + right + '</b>Right</span><span><b>' + Math.round(right / n * 100) + '%</b>Accuracy</span><span><b>' + fmt((Date.now() - p.t0) / 1000) + '</b>Time</span></div>'
+        + (p.miss.length ? '<button class="pbtn" data-pm="1">Review ' + p.miss.length + ' mistakes</button>' : '') + '<button class="pbtn" data-pq="1">Continue</button></div>';
+      return;
+    }
+    var m = byId(p.ids[p.i]), ok = p.sel === m.a;
+    var opts = m.o.map(function (o, j) {
+      var c = p.done ? (j === m.a ? 'right' : j === p.sel ? 'wrong' : '') : j === p.sel ? 'sel' : '';
+      return '<button class="opt ' + c + '" data-pj="' + j + '">' + F(o) + '</button>';
+    }).join('');
+    box.innerHTML = '<div class="pbar"><i style="width:' + (p.i + (p.done ? 1 : 0)) / n * 100 + '%"></i></div><div class="q"><div class="qt">' + F(m.q) + '</div>' + opts + '</div>'
+      + (p.done ? '<div class="ppad"></div><div class="psheet' + (ok ? '' : ' no') + '" role="status"><h2>' + (ok ? 'Excellent!' : 'Not quite') + '</h2>' + (ok ? '' : '<div>Correct answer: ' + F(m.o[m.a]) + '</div>') + '<div>' + F(m.e || '') + '</div><button class="pbtn" data-pn="1">' + (ok ? 'Continue' : 'Got it') + '</button></div>'
+        : '<button class="pbtn" data-pc="1"' + (p.sel === null ? ' disabled' : '') + '>Check</button>');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-prac],[data-pq],[data-pm],[data-pj],[data-pc],[data-pn]');
+    if (!t) return;
+    var d = t.dataset;
+    if (d.prac) {
+      var data = D();
+      return start(MCQS.filter(function (m) { var x = data[m.id]; return filter === 'all' || (filter === 'star' && x && x.s) || (x && x.last === (filter === 'right') && filter !== 'star'); }).map(function (m) { return m.id; }));
+    }
+    if (d.pm) return start(p.miss);
+    if (d.pq) { p = null; return oldRender(); }
+    if (d.pj !== undefined) { if (p.done) return; p.sel = +d.pj; }
+    if (d.pc) { var m = byId(p.ids[p.i]); p.done = true; if (p.sel !== m.a) p.miss.push(m.id); NP.record(m.id, p.sel === m.a, p.sel); }
+    if (d.pn) { p.i++; p.sel = null; p.done = false; scrollTo(0, 0); }
+    draw();
+  });
+  if (!ex) bar();
+}
 function renderNd(str, ext) {
   let d; try { d = ndNorm(JSON.parse(str), 1); } catch (e) { return `<p style="font-family:sans-serif;padding:20px;color:#c4413a">This note could not be drawn: ${esc(e.message)}<br>Open Edit to fix the data.</p>`; }
   const quiz = d.mcqs.length ? `<div class="bar" id="bar"></div><div id="qs"></div>` : '';
-  const script = d.mcqs.length ? `<script>const MCQS=${JSON.stringify(d.mcqs).replace(/</g, '\\u003c')};\n${ND_ENGINE}<\/script>` : '';
+  const script = d.mcqs.length ? `<script>const MCQS=${JSON.stringify(d.mcqs).replace(/</g, '\\u003c')};\n${ND_ENGINE}\n;(${ndPractice})();<\/script>` : '';
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(d.title)}</title><link href="${ND_FONTS}" rel="stylesheet"><style>${ND_CSS}</style><style>${ND_RICH_CSS}#bar{flex-wrap:nowrap;overflow-x:auto}#bar .tab{white-space:nowrap;flex:none;padding-left:10px;padding-right:10px}</style><style id="duo"></style>${katexHead(ext)}</head><body><main><header>${d.subject || d.topic ? `<div class="label">${esc(d.subject)} › ${esc(d.topic)}</div>` : ''}<h1>${esc(d.title)}<span class="red">.</span></h1></header>${d.notes.map(ndSection).join('')}${quiz}</main>${script}</body></html>`;
 }
 

@@ -74,7 +74,8 @@ body:not(.editing) .add[data-a="addSubject"],body:not(.editing) .add[data-a="add
 .tcard .sub .nm{display:block;padding:0;overflow-wrap:anywhere;font-size:13.5px}
 .tcard .rw{display:block;font-size:10.5px}.tcard .rw b{color:var(--green)}.tcard .rw i{color:var(--red);font-style:normal}
 .tick{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid;font:900 14px system-ui,sans-serif;color:#fff;cursor:pointer;padding:0}
-.tick.ok{background:#3fa800;border-color:#2f7d00}.tick.no{background:#e5383b;border-color:#b4232a}
+.tick.ok{background:#3fa800;border-color:#2f7d00}.tick.no{background:none;border:3px solid var(--line)}
+.tick{width:36px;height:36px}.tick.ok{background:var(--green);border-color:#46a302}
 .tcard .add{font-size:11px;padding:8px 4px}
 .tprog{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:8px;font-size:11px;font-weight:800;color:var(--mu)}
 .tbar{flex:1;height:9px;border:1.5px solid var(--ol);border-radius:999px;overflow:hidden}
@@ -127,3 +128,9 @@ body.editing .wrap.wide [data-box="topic"]{grid-template-columns:minmax(0,1fr)}
 
 .ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.ex-sq{aspect-ratio:1;border:2px solid var(--line2);border-bottom-width:4px;border-radius:18px;color:#fff;background:#2563c9;font:800 18px var(--head);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:14px}.ex-sq.week{background:#12805c}.ex-sq.bank{background:#b8336a}.ex-sq span{font-size:13px;opacity:.85}
 .ex-node{margin-left:6px}.ex-node .ex-node{margin-left:18px}.ex-node summary{padding:8px 0;cursor:pointer}.ex-q{margin:6px 0 6px 22px}
+
+/* redesign: polish */
+@media (max-width:600px){.modal{align-items:flex-end;padding:0}.modal .box{max-width:none;border-radius:24px 24px 0 0;border-width:2px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
+.tcard.card.full{border-color:var(--gold)}
+.tcard .tbar{height:12px;border:0;background:var(--line)}.tcard .tbar i{background:var(--blue)}.tcard.full .tbar i{background:var(--gold)}
+.sgrid .subj{border-radius:20px}.sgrid .subj:focus-visible{outline:3px solid var(--blue)}

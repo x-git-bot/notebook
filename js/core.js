@@ -219,7 +219,7 @@ function ask({ title, value = '', type = 'text', input = true, ok = 'OK', danger
     const d = document.createElement('div'); d.className = 'modal';
     d.innerHTML = `<div class="box"><h3>${esc(title)}</h3>${msg ? `<p>${esc(msg)}</p>` : ''}
       ${input ? `<input id="mi" type="${type}" value="${esc(value)}" maxlength="80" autocomplete="off">` : ''}
-      <div class="row"><button class="btn ghost" id="mc">Cancel</button>
+      <div class="row"><button class="btn ghost" id="mc">${ok === 'Delete' ? 'Keep it' : 'Cancel'}</button>
       <button class="btn ${danger ? 'danger' : ''}" id="mo">${esc(ok)}</button></div></div>`;
     document.body.appendChild(d);
     const i = d.querySelector('#mi');
@@ -247,7 +247,7 @@ async function authSave(pw, tok) { if (!hasSubtle()) return idbSet('auth', { tok
 async function authCheck(pw) { const a = await idbGet('auth'); if (!a || !a.hash || !a.tok || !a.salt || !hasSubtle()) return null; if ((await pbk(pw, new Uint8Array(a.salt))) !== a.hash) return null; role = a.role || 'admin'; localStorage.setItem('nn_role', role); return a.tok; }
 /* ---------- visual helpers ---------- */
 function markSvg() {
-  return `<svg viewBox=\"0 0 1024 1024\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"1024\" height=\"1024\" rx=\"232\" fill=\"#1cb0f6\"/><polygon points=\"770,650 905,540 880,650 965,620 800,830 830,700\" fill=\"#111\" stroke=\"#fff\" stroke-width=\"10\" stroke-linejoin=\"round\"/><circle cx=\"372\" cy=\"262\" r=\"74\" fill=\"#111\"/><circle cx=\"652\" cy=\"262\" r=\"74\" fill=\"#111\"/><circle cx=\"372\" cy=\"262\" r=\"38\" fill=\"#49c0f8\"/><circle cx=\"652\" cy=\"262\" r=\"38\" fill=\"#49c0f8\"/><ellipse cx=\"512\" cy=\"660\" rx=\"226\" ry=\"236\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"18\"/><line x1=\"326\" y1=\"610\" x2=\"296\" y2=\"730\" stroke=\"#111\" stroke-width=\"78\" stroke-linecap=\"round\"/><line x1=\"326\" y1=\"610\" x2=\"296\" y2=\"730\" stroke=\"#fff\" stroke-width=\"48\" stroke-linecap=\"round\"/><line x1=\"698\" y1=\"600\" x2=\"782\" y2=\"450\" stroke=\"#111\" stroke-width=\"78\" stroke-linecap=\"round\"/><line x1=\"698\" y1=\"600\" x2=\"782\" y2=\"450\" stroke=\"#fff\" stroke-width=\"48\" stroke-linecap=\"round\"/><polyline points=\"340,650 410,700 480,650 550,700 620,650 690,700\" fill=\"none\" stroke=\"#111\" stroke-width=\"24\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"412\" cy=\"888\" rx=\"76\" ry=\"38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"16\"/><ellipse cx=\"612\" cy=\"888\" rx=\"76\" ry=\"38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"16\"/><circle cx=\"512\" cy=\"430\" r=\"212\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"18\"/><ellipse cx=\"436\" cy=\"432\" rx=\"32\" ry=\"44\" fill=\"#111\"/><ellipse cx=\"588\" cy=\"432\" rx=\"32\" ry=\"44\" fill=\"#111\"/><circle cx=\"447\" cy=\"414\" r=\"11\" fill=\"#fff\"/><circle cx=\"599\" cy=\"414\" r=\"11\" fill=\"#fff\"/><polygon points=\"532,236 482,326 514,326 498,386 556,306 522,306\" fill=\"#ffc800\"/><path d=\"M462 514 Q512 590 562 514 Z\" fill=\"#111\"/><path d=\"M490 548 Q512 574 534 548 Q512 536 490 548Z\" fill=\"#1cb0f6\"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#1cb0f6"/><path d="M136 96h176l72 72v240q0 24-24 24H136q-24 0-24-24V120q0-24 24-24z" fill="#fff"/><path d="M312 96l72 72h-72z" fill="#ddf4ff"/><circle cx="200" cy="248" r="26" fill="#3c3c3c"/><circle cx="312" cy="248" r="26" fill="#3c3c3c"/><path d="M208 320q48 48 96 0" fill="none" stroke="#3c3c3c" stroke-width="18" stroke-linecap="round"/></svg>`;
 }
 const TILES = ['#1cb0f6','#1899d6','#2b70c9','#49c0f8','#ce82ff','#ff9600'];
 const tileOf = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.codePointAt(0)) >>> 0; return TILES[h % TILES.length]; };
@@ -291,6 +291,24 @@ function viewLogin(err = '') {
   pw.focus();
 }
 
+// Home "Continue": remembers the last opened sub topic on this phone.
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]');
+  if (t && t.dataset.a === 'openSub' && t.dataset.id) localStorage.setItem('nn_last', t.dataset.id);
+}, true);
+function contCard() {
+  const id = localStorage.getItem('nn_last');
+  for (const s of tree.subjects) for (const t of s.topics) for (const x of t.subs)
+    if (x.id === id) return `<button class="cont" data-a="openSub" data-id="${x.id}"><small>Continue</small><b>${esc(x.name)}</b><span>${esc(s.name)}</span></button>`;
+  return '';
+}
+
+// Desktop side panel: the next upcoming deadline.
+function nextCard() {
+  const d = ((typeof studyLog === "object" && studyLog && studyLog.deadlines) || []).filter(x => dlDue(x) > Date.now()).sort((a, b) => dlDue(a) - dlDue(b))[0];
+  return d ? `<button class="nextdl" onclick="location.hash='#/dl'"><small>Next deadline</small><b>${esc(d.title)}</b><span>${dlLeft(dlDue(d) - Date.now())}</span></button>` : '';
+}
+
 function viewHome() {
   const td = today();
   let n = 0;
@@ -299,6 +317,7 @@ function viewHome() {
     <div class="top"><div class="logo">${markSvg()}<span>Job Insights</span></div>
       ${topCtl()}</div>
     <div class="label" style="margin:-6px 2px 4px">${greet()} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div>
+    ${contCard()}${nextCard()}
     <div class="sec">Subjects<em>${tree.subjects.length}</em></div>
     ${list ? `<div class="sgrid" data-box="subject">${list}</div>` : `<div class="empty">No subjects yet.<br>Add one to start organising your notes.</div>`}
     <button class="add" data-a="addSubject">+ Add subject</button></div>`;
@@ -321,7 +340,7 @@ function viewSubject(sid) {
       return `<div class="sub drag-item" data-type="sub" data-id="${x.id}" data-a="openSub">
       <button class="ic grip" data-a="noop">${ic('grip')}</button>
       <div class="nm">${esc(x.name)}${tr ? `<small class="rw"><b>✓${x.stats.c}</b> <i>✗${x.stats.w}</i></small>` : ''}</div>
-      <button class="tick ${ok ? 'ok' : 'no'}" data-a="setStatus" data-id="${x.id}" title="${stLabel(x)}" aria-label="${stLabel(x)}" aria-pressed="${ok}">${ok ? '✓' : '✗'}</button>
+      <button class="tick ${ok ? 'ok' : 'no'}" data-a="setStatus" data-id="${x.id}" title="${stLabel(x)}" aria-label="${stLabel(x)}" aria-pressed="${ok}">${ok ? '✓' : ''}</button>
       <button class="ic ted" data-a="rowEdit" data-kind="Sub" data-id="${x.id}">${ic('edit')}</button></div>`; }).join('')}</div>
     ${fileRows(t)}
     <button class="add" data-a="addSub" data-id="${t.id}" ${hide}>+ Add sub topic</button>

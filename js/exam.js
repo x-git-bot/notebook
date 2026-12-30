@@ -41,7 +41,7 @@ async function viewExam() {
 function exHome(all) {
   const card = (id, name, n) => `<button class="ex-sq ${id}" data-m="${id}"><b>${name}</b><span>${n}</span></button>`;
   app.innerHTML = `<div class="wrap"><h1 class="t">Exam</h1><div class="ex-grid">${card('start', 'Start exam', all.length)}${card('week', 'Weekly exam', all.filter(q => q.fresh).length + ' new')}${card('bank', 'Wrong bank', all.filter(q => q.bad).length)}</div>
-    ${exData.hist.length ? '<h3>Last results</h3>' + exData.hist.slice(-8).reverse().map(h => `<p>${h.d}: <b>${h.score}/${h.total}</b></p>`).join('') : ''}</div>`;
+    ${exData.hist.length ? '<h3>Last results</h3>' + exData.hist.slice(-8).reverse().map(h => `<p class="ex-hist">${h.d}: <b>${h.score}/${h.total}</b><i><u style="width:${Math.max(0, Math.min(100, h.score / h.total * 100))}%"></u></i></p>`).join('') : ''}</div>`;
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => exPick(all, b.dataset.m));
 }
 
@@ -53,7 +53,8 @@ function exPick(all, mode) {
   const html = group(src, 'sid').map(a => box(a[0].subject, a.length, group(a, 'tid').map(b => box(b[0].topic, b.length, group(b, 'xid').map(c => box(c[0].sub, c.length, `<i data-x="${esc(c[0].xid)}"></i>` + list(c))).join(''))).join(''))).join('');
   app.innerHTML = `<div class="wrap"><button class="back" id="exb">← Exam</button><h1 class="t">${{ start: 'Start exam', week: 'Weekly exam', bank: 'Wrong bank' }[mode]}</h1>
     <div class="ex-card">${html || 'No questions here yet.'}</div>
-    <div class="ex-card"><label>Questions <input id="exn" type="number" value="50" min="1"></label><label>Minutes <input id="exm" type="number" value="30" min="1"></label><label>Minus per wrong <input id="exneg" type="number" value="0.5" step="0.25" min="0"></label></div>
+    <div class="ex-card">${[['exn', 'Questions', 50, 5, 1], ['exm', 'Minutes', 30, 5, 1], ['exneg', 'Minus per wrong', 0.5, 0.25, 0]].map(([id, l, v, st, min]) => `<div class="ex-step"><span>${l}</span><button data-st="${-st}" aria-label="Less">−</button><input id="${id}" type="number" value="${v}" min="${min}" step="${st}" aria-label="${l}"><button data-st="${st}" aria-label="More">+</button></div>`).join('')}
+    <div class="ex-pre">${[[10, 6], [50, 30], [200, 120]].map(([n, m]) => `<button class="btn ghost mini" data-pre="${n},${m}">${n} Q · ${m} min</button>`).join('')}</div></div>
     <button class="btn" id="exgo">Start</button></div>`;
   app.querySelectorAll('.ex-node > summary input').forEach(c => c.onclick = e => {
     e.stopPropagation();
@@ -61,6 +62,8 @@ function exPick(all, mode) {
     for (let d = c.closest('details').parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.querySelector('input').checked = [...d.querySelectorAll('details input')].some(k => k.checked);
   });
   const val = id => +document.getElementById(id).value || 0;
+  app.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const i = b.parentNode.querySelector('input'); i.value = Math.max(+i.min, +i.value + +b.dataset.st); });
+  app.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { [document.getElementById('exn').value, document.getElementById('exm').value] = b.dataset.pre.split(','); });
   document.getElementById('exb').onclick = () => exHome(all);
   document.getElementById('exgo').onclick = () => {
     const on = new Set([...app.querySelectorAll('i[data-x]')].filter(i => i.closest('details').querySelector('input').checked).map(i => i.dataset.x));
@@ -73,22 +76,39 @@ function exPick(all, mode) {
 
 function exStart(list, mins, neg) {
   if (!list.length) return toast('No questions to ask');
-  const run = exRun = { list, neg, ans: {}, start: Date.now(), end: Date.now() + mins * 60000 };
-  app.innerHTML = `<div class="wrap"><div class="ex-top"><b id="exclock"></b><button class="btn" id="exsub">Submit</button></div>
-    ${list.map((q, i) => `<div class="ex-card"><p><b>${i + 1}.</b> ${ndTxt(q.q)}</p>${q.o.map((o, k) => `<label><input type="radio" name="ex${i}" value="${k}"> <span>${ndTxt(o)}</span></label>`).join('')}</div>`).join('')}</div>`;
-  window.scrollTo(0, 0); exMath();
-  app.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => { run.ans[r.name.slice(2)] = +r.value; });
-  document.getElementById('exsub').onclick = async () => {
-    const left = list.length - Object.keys(run.ans).length;
-    if (left && !await ask({ title: 'Submit exam?', input: false, ok: 'Submit', msg: left + ' not answered.' })) return;
-    exFinish(run);
+  const run = exRun = { list, neg, ans: {}, flag: {}, i: 0, map: false, start: Date.now(), end: Date.now() + mins * 60000 };
+  app.innerHTML = `<div class="wrap"><div class="ex-top"><button class="btn ghost mini" id="exmap">Question map</button><b id="exclock"></b><span id="excount"></span></div><div id="exbody"></div></div>`;
+  const body = document.getElementById('exbody');
+  const draw = () => {
+    const i = run.i, q = list[i];
+    document.getElementById('excount').textContent = (i + 1) + ' / ' + list.length;
+    body.innerHTML = run.map
+      ? `<div class="ex-map">${list.map((_, k) => `<button data-go="${k}" class="${run.flag[k] ? 'fl' : run.ans[k] != null ? 'an' : ''}">${k + 1}</button>`).join('')}</div><p>Blue = answered · Gold = flagged · ${list.length - Object.keys(run.ans).length} left</p><button class="btn ex-wide" data-sub="1">Submit exam</button>`
+      : `<div class="ex-card"><p>${ndTxt(q.q)}</p>${q.o.map((o, k) => `<button class="ex-opt ${run.ans[i] === k ? 'sel' : ''}" aria-pressed="${run.ans[i] === k}" data-k="${k}">${ndTxt(o)}</button>`).join('')}<button class="btn ghost mini" data-fl="1">${run.flag[i] ? 'Remove flag' : 'Flag'}</button></div>
+        <div class="ex-nav"><button class="btn ghost" data-go="${i - 1}" ${i ? '' : 'disabled'}>Prev</button>${i < list.length - 1 ? `<button class="btn" data-go="${i + 1}">Next</button>` : '<button class="btn" data-sub="1">Submit</button>'}</div>`;
+    exMath();
   };
+  document.getElementById('exmap').onclick = () => { run.map = !run.map; draw(); };
+  body.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sub) {
+      const left = list.length - Object.keys(run.ans).length;
+      if (left && !await ask({ title: 'Submit exam?', input: false, ok: 'Submit', msg: left + ' not answered.' })) return;
+      return exFinish(run);
+    }
+    if (b.dataset.k) { const k = +b.dataset.k; if (run.ans[run.i] === k) delete run.ans[run.i]; else run.ans[run.i] = k; }
+    else if (b.dataset.fl) run.flag[run.i] = !run.flag[run.i];
+    else if (b.dataset.go) { run.i = +b.dataset.go; run.map = false; window.scrollTo(0, 0); }
+    draw();
+  };
+  window.scrollTo(0, 0); draw();
   clearInterval(exTimer);
   const tick = () => {
     const el = document.getElementById('exclock');
     if (!el || exRun !== run) return clearInterval(exTimer);
     const s = Math.max(0, Math.round((run.end - Date.now()) / 1000));
     el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    el.classList.toggle('low', s <= 60);
     if (!s) exFinish(run);
   };
   exTimer = setInterval(tick, 1000); tick();
